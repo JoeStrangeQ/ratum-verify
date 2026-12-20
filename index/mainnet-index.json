@@ -1,5 +1,5 @@
 {
-  "schema": "ratum-verify/index/v2",
+  "schema": "ratum-verify/index/v3",
   "generatedAt": "2026-12-20T22:08:50.802Z",
   "cluster": "mainnet-beta",
   "programs": [
@@ -62,9 +62,11 @@
         "zeroPanicSyscalls": true
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -126,9 +128,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -188,9 +192,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -241,9 +247,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -308,9 +316,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "B",
-        "status": "REVIEW-CURVE-OPS",
-        "summary": "No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve/ElGamal syscalls — review whether auth delegates purely to native isSigner.",
+        "score": 1,
+        "maxScore": 5,
+        "tier": "P1",
+        "status": "CURVE-EXPOSED",
+        "summary": "No hardcoded Ed25519 precompile, but invokes elliptic-curve / ElGamal syscalls vulnerable to Shor’s algorithm — requires cryptographic review.",
         "findings": [
           {
             "kind": "syscall",
@@ -373,9 +383,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -417,9 +429,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -480,10 +494,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -539,9 +562,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "score": 3,
+        "maxScore": 5,
+        "tier": "P3",
+        "status": "ZERO-MIGRATION",
+        "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
       }
     },
@@ -605,10 +630,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -672,9 +706,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "C",
+        "score": 0,
+        "maxScore": 5,
+        "tier": "P0",
         "status": "CLASSICAL-LOCKED",
-        "summary": "Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.",
+        "summary": "Hardcodes Ed25519/Secp256k1/Secp256r1 or BN254 inside the ELF — remains broken even after Solana upgrades L1 signatures to PQC.",
         "findings": [
           {
             "kind": "syscall",
@@ -740,10 +776,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -807,10 +852,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -870,10 +924,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -932,10 +995,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -999,10 +1071,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1061,10 +1142,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1128,10 +1218,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1191,10 +1290,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1255,10 +1363,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1322,10 +1439,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1392,10 +1518,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1462,10 +1597,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1522,10 +1666,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1586,10 +1739,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1651,9 +1813,11 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "C",
+        "score": 0,
+        "maxScore": 5,
+        "tier": "P0",
         "status": "CLASSICAL-LOCKED",
-        "summary": "Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.",
+        "summary": "Hardcodes Ed25519/Secp256k1/Secp256r1 or BN254 inside the ELF — remains broken even after Solana upgrades L1 signatures to PQC.",
         "findings": [
           {
             "kind": "syscall",
@@ -1714,10 +1878,19 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     },
     {
@@ -1783,11 +1956,21 @@
         "zeroPanicSyscalls": false
       },
       "pqc": {
-        "grade": "A",
-        "status": "PQC-READY",
-        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
-        "findings": []
+        "score": 2,
+        "maxScore": 5,
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
+        "findings": [
+          {
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
+          }
+        ]
       }
     }
-  ]
+  ],
+  "pqcRubric": "0-5 Migration Readiness (5/5 PQC-NATIVE reserved for active on-chain PQC verifiers; max today without on-chain PQC is 3/5 ZERO-MIGRATION)"
 }

@@ -71,10 +71,53 @@ export async function buildPassport({
   if (anyProverFailed || parityFailed) {
     passport.verdict = 'FAIL';
   } else if (passport.onChain) {
-    passport.verdict = passport.onChain.immutable && passport.pqc?.grade === 'A' ? 'VERIFIED-PQC-IMMUTABLE' : 'AUDITED';
+    passport.verdict = passport.onChain.immutable && passport.pqc?.score >= 3 ? 'IMMUTABLE-ZERO-MIGRATION' : 'AUDITED';
   } else {
     passport.verdict = 'AUDITED';
   }
 
   return passport;
+}
+
+/**
+ * Generate a Markdown issue/bug report from a Verification Passport so builders
+ * can recursively file compiler/prover/program findings upstream.
+ */
+export function formatBugReportMarkdown(passport) {
+  const lines = [
+    `# Ratum Verify Findings Report`,
+    ``,
+    `- **Target:** \`${passport.target}\``,
+    `- **Verdict:** \`${passport.verdict}\``,
+    `- **Generated:** \`${passport.generatedAt}\``,
+  ];
+  if (passport.onChain) {
+    const c = passport.onChain;
+    lines.push(
+      `- **Loader:** ${c.loader}`,
+      `- **Immutable:** ${c.immutable ? 'YES (`upgradeAuthority = null`)' : `NO (\`${c.upgradeAuthority}\`)`}`,
+      `- **ELF:** \`${c.elf.elfBytes.toLocaleString()} B\` (${c.elf.sbpfVersion}, ${c.elf.instructionSlots.toLocaleString()} slots, \`${c.elf.writableBytes} B\` writable, ${c.elf.toolchain})`,
+      `- **SHA-256:** \`${c.elf.sha256}\``,
+    );
+  }
+  if (passport.pqc) {
+    lines.push(
+      ``,
+      `## PQC Migration Readiness: \`${passport.pqc.score}/${passport.pqc.maxScore} (${passport.pqc.status})\``,
+      passport.pqc.summary,
+    );
+    for (const f of passport.pqc.findings) {
+      lines.push(`- **[${f.severity.toUpperCase()}] \`${f.name}\`**: ${f.reason}`);
+    }
+  }
+  if (passport.provers.length > 0) {
+    lines.push(``, `## Prover / Compiler Matrix Results`);
+    for (const r of passport.provers) {
+      lines.push(`- **\`${r.checker}\`**: \`${r.status.toUpperCase()}\`${r.reason ? ` — ${r.reason}` : ''}`);
+      if (r.status === 'failed' && r.output) {
+        lines.push('```text', r.output, '```');
+      }
+    }
+  }
+  return lines.join('\n') + '\n';
 }

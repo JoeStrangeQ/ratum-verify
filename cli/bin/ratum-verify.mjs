@@ -4,10 +4,11 @@ import {
   buildPassport,
   DEFAULT_DEVNET_RPC,
   DEFAULT_MAINNET_RPC,
+  formatBugReportMarkdown,
 } from '../src/index.mjs';
 
 function printHelp() {
-  console.log(`ratum-verify v0.1.0 — Universal Solana sBPF Verifier & PQC-Readiness Auditor (Apache-2.0)
+  console.log(`ratum-verify v0.1.0 — Universal Solana sBPF Verifier, PQC Scorecard & Multi-Prover CLI (Apache-2.0)
 
 Usage:
   ratum-verify check <PROGRAM_ID | file.so | repo_dir> [options]
@@ -18,13 +19,14 @@ Options:
   --devnet            Use Solana Devnet RPC
   --local <file.so>   Compare live on-chain ELF SHA-256 against a local build
   --passport <file>   Write machine-readable JSON passport to file
+  --report <file.md>  Write upstream compiler/program findings Markdown report
   --json              Output raw JSON to stdout
   -h, --help          Show this help
 `);
 }
 
 function parseArgs(argv) {
-  const args = { cmd: null, target: null, rpc: DEFAULT_MAINNET_RPC, local: null, passport: null, json: false };
+  const args = { cmd: null, target: null, rpc: DEFAULT_MAINNET_RPC, local: null, passport: null, report: null, json: false };
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -40,6 +42,8 @@ function parseArgs(argv) {
       args.local = argv[++i];
     } else if (a === '--passport' && argv[i + 1]) {
       args.passport = argv[++i];
+    } else if (a === '--report' && argv[i + 1]) {
+      args.report = argv[++i];
     } else {
       pos.push(a);
     }
@@ -73,7 +77,7 @@ function printHuman(p) {
     console.log(`On-Chain ↔ Local SHA-256 Parity: ${p.parity.sha256Match ? 'EXACT MATCH ✓' : 'MISMATCH ✗'}`);
   }
   if (p.pqc) {
-    console.log(`PQC Readiness: Grade ${p.pqc.grade} (${p.pqc.status})`);
+    console.log(`PQC Migration Readiness: ${p.pqc.score}/${p.pqc.maxScore} (${p.pqc.tier} · ${p.pqc.status})`);
     console.log(`  ${p.pqc.summary}`);
     for (const f of p.pqc.findings) {
       console.log(`  - [${f.severity.toUpperCase()}] ${f.name}: ${f.reason}`);
@@ -103,6 +107,9 @@ try {
   });
   if (args.passport) {
     fs.writeFileSync(args.passport, JSON.stringify(passport, null, 2) + '\n');
+  }
+  if (args.report) {
+    fs.writeFileSync(args.report, formatBugReportMarkdown(passport));
   }
   if (args.json) {
     console.log(JSON.stringify(passport, null, 2));

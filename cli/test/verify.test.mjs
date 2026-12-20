@@ -30,11 +30,12 @@ test('analyzeElf parses Ratum certified sBPF v3 binary bit-for-bit', async () =>
   assert.equal(info.instructionSlots, 1143);
   assert.equal(info.writableBytes, 0);
   assert.equal(info.syscallCount, 6);
-  assert.equal(info.pqc.grade, 'A');
-  assert.equal(info.pqc.status, 'PQC-READY');
+  assert.equal(info.pqc.score, 3);
+  assert.equal(info.pqc.tier, 'P3');
+  assert.equal(info.pqc.status, 'BYTECODE-READY');
 });
 
-test('analyzeElf flags embedded Ed25519SigVerify precompile as Grade C CLASSICAL-LOCKED', async () => {
+test('analyzeElf flags embedded Ed25519SigVerify precompile as 0/5 CLASSICAL-LOCKED', async () => {
   const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
   if (!fs.existsSync(ratumSo)) return;
   const orig = fs.readFileSync(ratumSo);
@@ -43,7 +44,8 @@ test('analyzeElf flags embedded Ed25519SigVerify precompile as Grade C CLASSICAL
   // Patch 32 bytes inside .rodata area (without breaking ELF headers)
   mutated.set(ed25519, 128);
   const info = await analyzeElf(mutated);
-  assert.equal(info.pqc.grade, 'C');
+  assert.equal(info.pqc.score, 0);
+  assert.equal(info.pqc.tier, 'P0');
   assert.equal(info.pqc.status, 'CLASSICAL-LOCKED');
   assert.ok(info.pqc.findings.some((f) => f.name === 'Ed25519SigVerify'));
 });

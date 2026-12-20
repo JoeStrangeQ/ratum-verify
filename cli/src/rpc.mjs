@@ -1,5 +1,5 @@
 import { encodeBase58, isValidPubkey } from './base58.mjs';
-import { analyzeElf } from './elf.mjs';
+import { analyzeElf, evaluatePqc } from './elf.mjs';
 
 export const DEFAULT_MAINNET_RPC = 'https://api.mainnet-beta.solana.com';
 export const DEFAULT_DEVNET_RPC = 'https://api.devnet.solana.com';
@@ -116,6 +116,7 @@ export async function inspectOnChainProgram(programId, rpcUrl = DEFAULT_MAINNET_
   }
 
   const elf = await analyzeElf(elfRaw);
+  elf.pqc = evaluatePqc(elf.pqc, immutable);
 
   return {
     programId,

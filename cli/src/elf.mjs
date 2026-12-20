@@ -198,6 +198,78 @@ function fingerprintToolchain(bytes, sections, syscalls, eFlags) {
   return 'sBPF Binary';
 }
 
+/**
+ * Honest 0-5 Solana Post-Quantum Cryptography (PQC) Migration Readiness Rubric.
+ * Mainnet L1 still uses Ed25519 today, so NO non-PQC-verifying program scores 5/5.
+ *   5/5 PQC-NATIVE      — Verifies PQC signatures on-chain (e.g. ML-DSA-44, Falcon, XMSS)
+ *   3/5 ZERO-MIGRATION  — Immutable + pure native isSigner/PDA (inherits L1/Vector PQC with 0 code changes)
+ *   2/5 UPGRADE-KEY-RISK— Pure isSigner bytecode, but mutable Ed25519 upgrade authority is a quantum takeover vector
+ *   1/5 CURVE-EXPOSED   — Invokes elliptic-curve / ElGamal syscalls vulnerable to Shor's algorithm
+ *   0/5 CLASSICAL-LOCKED— Hardcodes Ed25519/Secp256k1/Secp256r1 precompiles or secp256k1_recover/alt_bn128 in ELF
+ */
+export function evaluatePqc(elfPqcBase, immutable) {
+  const hasBlocking = elfPqcBase.findings.some((f) => f.severity === 'blocking');
+  const hasCurve = elfPqcBase.findings.some((f) => f.severity === 'warning');
+
+  if (hasBlocking) {
+    return {
+      score: 0,
+      maxScore: 5,
+      tier: 'P0',
+      status: 'CLASSICAL-LOCKED',
+      summary: 'Hardcodes Ed25519/Secp256k1/Secp256r1 or BN254 inside the ELF — remains broken even after Solana upgrades L1 signatures to PQC.',
+      findings: elfPqcBase.findings,
+    };
+  }
+  if (hasCurve) {
+    return {
+      score: 1,
+      maxScore: 5,
+      tier: 'P1',
+      status: 'CURVE-EXPOSED',
+      summary: 'No hardcoded Ed25519 precompile, but invokes elliptic-curve / ElGamal syscalls vulnerable to Shor’s algorithm — requires cryptographic review.',
+      findings: elfPqcBase.findings,
+    };
+  }
+  if (immutable === false) {
+    return {
+      score: 2,
+      maxScore: 5,
+      tier: 'P2',
+      status: 'UPGRADE-KEY-RISK',
+      summary: 'Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.',
+      findings: [
+        ...elfPqcBase.findings,
+        {
+          kind: 'governance',
+          name: 'MutableUpgradeAuthority',
+          severity: 'warning',
+          reason: 'Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day',
+        },
+      ],
+    };
+  }
+  if (immutable === true) {
+    return {
+      score: 3,
+      maxScore: 5,
+      tier: 'P3',
+      status: 'ZERO-MIGRATION',
+      summary: 'Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.',
+      findings: elfPqcBase.findings,
+    };
+  }
+  // Offline local .so without on-chain immutability context
+  return {
+    score: 3,
+    maxScore: 5,
+    tier: 'P3',
+    status: 'BYTECODE-READY',
+    summary: 'ELF delegates purely to native isSigner/PDA (0 hardcoded classical crypto). Verify on-chain immutability (upgradeAuthority = null) to eliminate upgrade-key takeover risk.',
+    findings: elfPqcBase.findings,
+  };
+}
+
 export async function analyzeElf(rawBytes) {
   const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
   if (bytes.length < 64) throw new Error(`ELF too small (${bytes.length} bytes)`);
@@ -356,18 +428,7 @@ export async function analyzeElf(rawBytes) {
     }
   }
 
-  const hasBlocking = pqcFindings.some((f) => f.severity === 'blocking');
-  const hasWarning = pqcFindings.some((f) => f.severity === 'warning');
-  const pqc = {
-    grade: hasBlocking ? 'C' : hasWarning ? 'B' : 'A',
-    status: hasBlocking ? 'CLASSICAL-LOCKED' : hasWarning ? 'REVIEW-CURVE-OPS' : 'PQC-READY',
-    summary: hasBlocking
-      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.'
-      : hasWarning
-        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve/ElGamal syscalls — review whether auth delegates purely to native isSigner.'
-        : 'Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).',
-    findings: pqcFindings,
-  };
+  const pqc = evaluatePqc({ findings: pqcFindings }, null);
 
   return {
     elfBytes: canonicalBytes.length,
