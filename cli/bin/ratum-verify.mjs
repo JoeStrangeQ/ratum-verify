@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import {
+  buildPassport,
+  DEFAULT_DEVNET_RPC,
+  DEFAULT_MAINNET_RPC,
+} from '../src/index.mjs';
+
+function printHelp() {
+  console.log(`ratum-verify v0.1.0 — Universal Solana sBPF Verifier & PQC-Readiness Auditor (Apache-2.0)
+
+Usage:
+  ratum-verify check <PROGRAM_ID | file.so | repo_dir> [options]
+  ratum-verify pqc   <PROGRAM_ID | file.so> [options]
+
+Options:
+  --rpc <URL>         Solana JSON-RPC URL (default: Mainnet)
+  --devnet            Use Solana Devnet RPC
+  --local <file.so>   Compare live on-chain ELF SHA-256 against a local build
+  --passport <file>   Write machine-readable JSON passport to file
+  --json              Output raw JSON to stdout
+  -h, --help          Show this help
+`);
+}
+
+function parseArgs(argv) {
+  const args = { cmd: null, target: null, rpc: DEFAULT_MAINNET_RPC, local: null, passport: null, json: false };
+  const pos = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-h' || a === '--help') {
+      args.help = true;
+    } else if (a === '--json') {
+      args.json = true;
+    } else if (a === '--devnet') {
+      args.rpc = DEFAULT_DEVNET_RPC;
+    } else if (a === '--rpc' && argv[i + 1]) {
+      args.rpc = argv[++i];
+    } else if (a === '--local' && argv[i + 1]) {
+      args.local = argv[++i];
+    } else if (a === '--passport' && argv[i + 1]) {
+      args.passport = argv[++i];
+    } else {
+      pos.push(a);
+    }
+  }
+  args.cmd = pos[0] || null;
+  args.target = pos[1] || null;
+  return args;
+}
+
+function printHuman(p) {
+  console.log(`\n=== RATUM VERIFY PASSPORT (${p.verdict}) ===`);
+  console.log(`Target: ${p.target}`);
+  if (p.onChain) {
+    const c = p.onChain;
+    console.log(`Loader: ${c.loader}`);
+    console.log(`Immutable: ${c.immutable ? 'YES (upgradeAuthority = null)' : `NO (authority: ${c.upgradeAuthority})`}`);
+    if (c.lastDeployedSlot) console.log(`Last Deployed Slot: ${c.lastDeployedSlot}`);
+    console.log(`ELF Size: ${c.elf.elfBytes.toLocaleString()} B (${c.elf.sbpfVersion}, ${c.elf.instructionSlots.toLocaleString()} slots)`);
+    console.log(`Writable .data/.bss: ${c.elf.writableBytes} B`);
+    console.log(`SHA-256: ${c.elf.sha256}`);
+    console.log(`Syscalls (${c.elf.syscallCount}): ${c.elf.syscalls.join(', ') || 'none'}`);
+  } else if (p.localElf) {
+    const e = p.localElf;
+    console.log(`Local ELF: ${e.path}`);
+    console.log(`ELF Size: ${e.elfBytes.toLocaleString()} B (${e.sbpfVersion}, ${e.instructionSlots.toLocaleString()} slots)`);
+    console.log(`Writable .data/.bss: ${e.writableBytes} B`);
+    console.log(`SHA-256: ${e.sha256}`);
+    console.log(`Syscalls (${e.syscallCount}): ${e.syscalls.join(', ') || 'none'}`);
+  }
+  if (p.parity) {
+    console.log(`On-Chain ↔ Local SHA-256 Parity: ${p.parity.sha256Match ? 'EXACT MATCH ✓' : 'MISMATCH ✗'}`);
+  }
+  if (p.pqc) {
+    console.log(`PQC Readiness: Grade ${p.pqc.grade} (${p.pqc.status})`);
+    console.log(`  ${p.pqc.summary}`);
+    for (const f of p.pqc.findings) {
+      console.log(`  - [${f.severity.toUpperCase()}] ${f.name}: ${f.reason}`);
+    }
+  }
+  if (p.provers.length > 0) {
+    console.log(`Provers (${p.provers.length}):`);
+    for (const r of p.provers) {
+      console.log(`  - ${r.checker}: ${r.status.toUpperCase()}${r.reason ? ` (${r.reason})` : ''}`);
+    }
+  }
+  console.log('');
+}
+
+const args = parseArgs(process.argv.slice(2));
+if (args.help || !args.cmd || !args.target) {
+  printHelp();
+  process.exit(args.help ? 0 : 1);
+}
+
+try {
+  const passport = await buildPassport({
+    target: args.target,
+    rpcUrl: args.rpc,
+    localElfPath: args.local,
+    runProvers: args.cmd === 'check',
+  });
+  if (args.passport) {
+    fs.writeFileSync(args.passport, JSON.stringify(passport, null, 2) + '\n');
+  }
+  if (args.json) {
+    console.log(JSON.stringify(passport, null, 2));
+  } else {
+    printHuman(passport);
+  }
+  process.exit(passport.verdict === 'FAIL' ? 1 : 0);
+} catch (err) {
+  console.error(`ratum-verify error: ${err.message}`);
+  process.exit(1);
+}

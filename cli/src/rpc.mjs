@@ -1,0 +1,131 @@
+import { encodeBase58, isValidPubkey } from './base58.mjs';
+import { analyzeElf } from './elf.mjs';
+
+export const DEFAULT_MAINNET_RPC = 'https://api.mainnet-beta.solana.com';
+export const DEFAULT_DEVNET_RPC = 'https://api.devnet.solana.com';
+
+const LOADER_V3 = 'BPFLoaderUpgradeab1e11111111111111111111111';
+const LOADER_V2 = 'BPFLoader2111111111111111111111111111111111';
+const LOADER_V1 = 'BPFLoader1111111111111111111111111111111111';
+const LOADER_V4 = 'LoaderV411111111111111111111111111111111111';
+
+function decodeBase64(b64) {
+  if (typeof Buffer !== 'undefined') {
+    return new Uint8Array(Buffer.from(b64, 'base64'));
+  }
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function rpcCall(rpcUrl, method, params) {
+  const res = await fetch(rpcUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  if (!res.ok) {
+    throw new Error(`RPC HTTP ${res.status}: ${await res.text()}`);
+  }
+  const json = await res.json();
+  if (json.error) {
+    throw new Error(`RPC error (${json.error.code}): ${json.error.message}`);
+  }
+  return json.result;
+}
+
+export async function inspectOnChainProgram(programId, rpcUrl = DEFAULT_MAINNET_RPC) {
+  if (!isValidPubkey(programId)) {
+    throw new Error(`Invalid Solana program ID: ${programId}`);
+  }
+
+  const accRes = await rpcCall(rpcUrl, 'getAccountInfo', [
+    programId,
+    { encoding: 'base64', commitment: 'confirmed' },
+  ]);
+  const info = accRes?.value;
+  if (!info) {
+    throw new Error(`Program account not found on RPC: ${programId}`);
+  }
+  if (!info.executable) {
+    throw new Error(`Account ${programId} is not executable (owner: ${info.owner})`);
+  }
+
+  const owner = info.owner;
+  const data = decodeBase64(info.data[0]);
+
+  let loader = owner;
+  let immutable = false;
+  let upgradeAuthority = null;
+  let programDataAddress = null;
+  let lastDeployedSlot = null;
+  let elfRaw = null;
+
+  if (owner === LOADER_V3) {
+    loader = 'BPFLoaderUpgradeable (v3)';
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const tag = view.getUint32(0, true);
+    if (tag !== 2 || data.length < 36) {
+      throw new Error(`Unexpected UpgradeableLoader Program state tag=${tag}`);
+    }
+    programDataAddress = encodeBase58(data.subarray(4, 36));
+    const pdRes = await rpcCall(rpcUrl, 'getAccountInfo', [
+      programDataAddress,
+      { encoding: 'base64', commitment: 'confirmed' },
+    ]);
+    const pdInfo = pdRes?.value;
+    if (!pdInfo) {
+      throw new Error(`ProgramData account not found: ${programDataAddress}`);
+    }
+    const pdBytes = decodeBase64(pdInfo.data[0]);
+    const pdView = new DataView(pdBytes.buffer, pdBytes.byteOffset, pdBytes.byteLength);
+    const pdTag = pdView.getUint32(0, true);
+    if (pdTag !== 3 || pdBytes.length < 45) {
+      throw new Error(`Unexpected ProgramData tag=${pdTag}`);
+    }
+    lastDeployedSlot = Number(pdView.getBigUint64(4, true));
+    const hasAuth = pdBytes[12] === 1;
+    if (hasAuth) {
+      upgradeAuthority = encodeBase58(pdBytes.subarray(13, 45));
+      immutable = false;
+    } else {
+      upgradeAuthority = null;
+      immutable = true;
+    }
+    elfRaw = pdBytes.subarray(45);
+  } else if (owner === LOADER_V2) {
+    loader = 'BPFLoader2 (v2, permanently immutable)';
+    immutable = true;
+    elfRaw = data;
+  } else if (owner === LOADER_V1) {
+    loader = 'BPFLoader1 (v1, permanently immutable)';
+    immutable = true;
+    elfRaw = data;
+  } else if (owner === LOADER_V4) {
+    loader = 'LoaderV4';
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    lastDeployedSlot = Number(view.getBigUint64(0, true));
+    upgradeAuthority = encodeBase58(data.subarray(8, 40));
+    const status = Number(view.getBigUint64(40, true));
+    immutable = status === 2; // Finalized
+    if (immutable) upgradeAuthority = null;
+    elfRaw = data.subarray(48);
+  } else {
+    throw new Error(`Unsupported program loader: ${owner}`);
+  }
+
+  const elf = await analyzeElf(elfRaw);
+
+  return {
+    programId,
+    rpcUrl,
+    loader,
+    immutable,
+    upgradeAuthority,
+    programDataAddress,
+    lastDeployedSlot,
+    slotFetched: accRes?.context?.slot ?? null,
+    elf,
+  };
+}

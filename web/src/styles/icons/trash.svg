@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+  <!-- Original ribbed wastebasket. -->
+  <path d="M7 6h18v3H7z" fill="#000"/>
+  <path d="M8 7h16v1H8z" fill="#ddd"/>
+  <path d="M13 4h6v2h-6z" fill="#000"/>
+  <path d="M8 9h16l-2 20H10z" fill="#000"/>
+  <path d="M9 10h14l-1.8 18h-10.4z" fill="#ccc"/>
+  <path d="M11 11h1v16h-1zM14 11h1v16h-1zM17 11h1v16h-1zM20 11h1v16h-1z" fill="#888"/>
+  <path d="M12 11h1v16h-1zM15 11h1v16h-1zM18 11h1v16h-1z" fill="#fff"/>
+</svg>

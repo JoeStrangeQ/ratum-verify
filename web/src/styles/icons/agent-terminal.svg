@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Drop shadow -->
+  <rect x="5" y="7" width="24" height="20" fill="#000" opacity="0.45"/>
+  <!-- Outer Obsidian terminal chassis -->
+  <rect x="3" y="5" width="24" height="20" fill="#2d3540" stroke="#000" stroke-width="1"/>
+  <!-- Top & left bevel highlight -->
+  <rect x="4" y="6" width="22" height="1" fill="#5b6778"/>
+  <rect x="4" y="6" width="1" height="18" fill="#5b6778"/>
+  <!-- Bottom & right bevel shadow -->
+  <rect x="4" y="23" width="22" height="1" fill="#11151b"/>
+  <rect x="25" y="6" width="1" height="18" fill="#11151b"/>
+  <!-- Titlebar strip -->
+  <rect x="5" y="7" width="20" height="3" fill="#1f252e"/>
+  <rect x="6" y="8" width="2" height="1" fill="#10b981"/>
+  <rect x="9" y="8" width="2" height="1" fill="#5b6778"/>
+  <!-- Inner recessed CRT screen -->
+  <rect x="5" y="10" width="20" height="13" fill="#0b1015" stroke="#090c10" stroke-width="1"/>
+  <!-- Emerald prompt chevron '>' -->
+  <rect x="8" y="13" width="2" height="2" fill="#34d399"/>
+  <rect x="10" y="15" width="2" height="2" fill="#34d399"/>
+  <rect x="8" y="17" width="2" height="2" fill="#34d399"/>
+  <!-- Emerald cursor '_' -->
+  <rect x="14" y="18" width="6" height="2" fill="#10b981"/>
+  <!-- Monitor stand -->
+  <rect x="11" y="25" width="8" height="2" fill="#2d3540" stroke="#000" stroke-width="1"/>
+  <rect x="8" y="27" width="14" height="2" fill="#1f252e" stroke="#000" stroke-width="1"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+  <!-- Original hard-disk icon for the funds volume. -->
+  <path d="M2 11h28v13H2z" fill="#000"/>
+  <path d="M3 12h26v11H3z" fill="#dddddd"/>
+  <path d="M3 12h26v1H3zM3 12h1v11H3z" fill="#fff"/>
+  <path d="M3 22h26v1H3zM28 12h1v11h-1z" fill="#888"/>
+  <path d="M5 19h16v1H5z" fill="#999"/>
+  <path d="M5 20h16v1H5z" fill="#fff"/>
+  <path d="M24 18h3v3h-3z" fill="#1f4a32"/>
+  <path d="M24 18h2v2h-2z" fill="#33cc66"/>
+  <path d="M5 14h3v2H5zM10 14h3v2h-3zM15 14h3v2h-3z" fill="#bbb"/>
+</svg>

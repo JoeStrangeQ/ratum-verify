@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Drop shadow -->
+  <rect x="6" y="7" width="22" height="22" fill="#000" opacity="0.45"/>
+  <!-- Outer steel vault body -->
+  <rect x="4" y="5" width="22" height="22" fill="#2d3540" stroke="#000" stroke-width="1"/>
+  <!-- Top & left bevel highlight -->
+  <rect x="5" y="6" width="20" height="1" fill="#5b6778"/>
+  <rect x="5" y="6" width="1" height="20" fill="#5b6778"/>
+  <!-- Bottom & right bevel shadow -->
+  <rect x="5" y="25" width="20" height="1" fill="#11151b"/>
+  <rect x="24" y="6" width="1" height="20" fill="#11151b"/>
+  <!-- Inner recessed safe door -->
+  <rect x="7" y="8" width="16" height="16" fill="#161b22" stroke="#090c10" stroke-width="1"/>
+  <!-- Hinges -->
+  <rect x="4" y="9" width="2" height="4" fill="#8b949e"/>
+  <rect x="4" y="19" width="2" height="4" fill="#8b949e"/>
+  <!-- Emerald combination dial -->
+  <rect x="11" y="12" width="8" height="8" fill="#065f46" stroke="#10b981" stroke-width="1"/>
+  <rect x="13" y="14" width="4" height="4" fill="#34d399"/>
+  <rect x="14" y="15" width="2" height="2" fill="#064e3b"/>
+  <!-- Dial spokes -->
+  <rect x="14" y="10" width="2" height="2" fill="#10b981"/>
+  <rect x="14" y="20" width="2" height="2" fill="#10b981"/>
+  <rect x="9" y="15" width="2" height="2" fill="#10b981"/>
+  <rect x="19" y="15" width="2" height="2" fill="#10b981"/>
+  <!-- Feet -->
+  <rect x="6" y="27" width="4" height="2" fill="#000"/>
+  <rect x="20" y="27" width="4" height="2" fill="#000"/>
+</svg>

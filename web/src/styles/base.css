@@ -1,0 +1,3151 @@
+/* Layout only: grids, spacing and responsive structure. Every color,
+   bevel, font and control face lives in themes/mac/chrome.css. */
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+.select-trigger {
+  font: inherit;
+}
+button,
+a,
+input,
+.select-trigger {
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+.sr-only {
+  position: absolute;
+  clip: rect(0, 0, 0, 0);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---- Desktop shell: the whole viewport is the desktop. The menu bar
+   is fixed to the top, windows sit in one centered column and the dock
+   (status bar + pop-up tabs) is pinned to the bottom edge. ---- */
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Phone edges (viewport-fit=cover): keep content clear of the notch,
+     rounded corners and side cut-outs. The menu bar and dock pad for
+     the top and bottom insets themselves. */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  /* Reserve the scrollbar so switching tabs never shifts the layout. */
+  scrollbar-gutter: stable;
+}
+/* Touch phones scroll by finger: no 16px bar eating the right edge. */
+@media (max-width: 800px) and (pointer: coarse) {
+  .shell {
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+  .shell::-webkit-scrollbar {
+    display: none;
+  }
+}
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: var(--shell-width);
+  margin-inline: auto;
+  /* Clear the fixed menu bar (and the phone status bar above it). */
+  padding: calc(var(--menubar-height) + env(safe-area-inset-top) + 10px) 6px 0;
+  position: relative;
+  z-index: 40;
+}
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--shell-width);
+  margin-inline: auto;
+  padding: 10px 6px 16px;
+  overflow: visible;
+  animation: enter 0.25s ease-out;
+}
+main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.shell > footer.status-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  flex-shrink: 0;
+  /* Lift the dock above the phone gesture bar. */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---- Menu bar ---- */
+.menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  /* Grow under the phone status bar so its strip stays menu-bar grey. */
+  height: calc(var(--menubar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0
+    calc(8px + env(safe-area-inset-left));
+}
+.menubar-glyph {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 10px 0 8px;
+}
+.menubar-glyph svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.menubar > .nav-toggle {
+  display: none;
+}
+nav {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.menubar-extras {
+  display: flex;
+  align-items: stretch;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.menubar-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* Fixed slot for the longest "12:35 PM" reading. */
+  min-width: 8ch;
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  padding: 0;
+}
+.sound-toggle svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.wallet {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.wallet > .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+.wallet-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 1px);
+  width: min(300px, calc(100vw - 16px));
+  /* Many installed wallets: scroll instead of running off the screen. */
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  z-index: 120;
+}
+.wallet-menu button {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 800px) {
+  /* Phones: glyph, a Menu title that drops the nav, then the wallet. */
+  header.is-hamburger .menubar > .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+  header.is-hamburger nav {
+    visibility: hidden;
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 100%;
+    flex-direction: column;
+    z-index: 110;
+  }
+  header.is-hamburger nav.is-open {
+    visibility: visible;
+  }
+  header.is-hamburger nav a {
+    width: 100%;
+    min-height: 28px;
+  }
+  .menubar-clock {
+    display: none;
+  }
+  /* Anchor the popup to the menu bar so it spans the screen. */
+  .wallet {
+    position: static;
+  }
+  .wallet-menu {
+    left: 4px;
+    right: 4px;
+    width: auto;
+  }
+}
+
+/* ---- Masthead window: brand title bar, info strip, ticker ---- */
+.masthead-row {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 4px;
+}
+.brand {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+}
+.brand-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.masthead-sub {
+  margin: 0;
+  padding: 3px 8px;
+}
+.ticker {
+  margin: 0 6px 6px;
+  padding: 3px 0;
+  overflow: hidden;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 30s linear infinite;
+}
+.ticker-run {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.ticker-item {
+  position: relative;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+@keyframes ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* The strip always scrolls; hovering it pauses the motion. */
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+/* ---- Desktop icons (single unified right-edge flex row: Vaults | System) ---- */
+.desktop-icons-dock {
+  display: none;
+}
+@media (min-width: 768px) {
+  .desktop-icons-dock {
+    position: fixed;
+    top: calc(var(--menubar-height) + 14px);
+    right: 14px;
+    z-index: 6;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .desktop-icon-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 84px;
+    max-height: calc(100dvh - var(--menubar-height) - 84px);
+    pointer-events: auto;
+  }
+
+  .desktop-vault-column {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .desktop-vault-column::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  .desktop-icons-dock {
+    right: 22px;
+    gap: 14px;
+  }
+
+  .desktop-icon-col {
+    gap: 16px;
+  }
+}
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 84px;
+  padding: 0;
+  text-align: center;
+  text-decoration: none;
+}
+.desktop-icon img {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+/* ---- Windows and titled panels ---- */
+.window,
+.panel {
+  position: relative;
+  margin: 0 0 10px;
+}
+.panel {
+  padding: 10px 12px 14px;
+}
+.panel:has(> .title-bar),
+.panel.waitlist-host {
+  padding: 0 0 14px;
+}
+.panel:has(> .title-bar) > :not(.title-bar) {
+  margin-inline: 12px;
+}
+@media (max-width: 600px) {
+  /* Phones: slimmer insets so windows inside windows keep their width. */
+  .panel:has(> .title-bar) > :not(.title-bar) {
+    margin-inline: 10px;
+  }
+  .panel:has(> .title-bar) > .report {
+    margin-inline: 7px;
+  }
+  .panel .panel:has(> .title-bar) > :not(.title-bar) {
+    margin-inline: 9px;
+  }
+}
+.title-bar {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 10px;
+}
+.title-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 4px;
+}
+.title-bar-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.title-bar-text h2 {
+  margin: 0;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title-bar-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3px;
+}
+.title-bar-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 6px;
+  padding: 3px 8px;
+}
+.window-body {
+  margin: 0 6px 6px;
+  padding: 10px;
+}
+.window > .title-bar {
+  margin-bottom: 0;
+}
+.panel[data-minimized] .title-bar ~ *,
+.window[data-minimized] .title-bar ~ *,
+.panel[data-minimized] .title-bar-note,
+.window[data-minimized] .title-bar-note {
+  display: none !important;
+}
+.panel[data-minimized],
+.window[data-minimized] {
+  padding-bottom: 0;
+}
+.panel[data-minimized] > .title-bar,
+.window[data-minimized] > .title-bar {
+  margin-bottom: 0;
+}
+.window-closed {
+  margin: 0 0 10px;
+  padding: 6px 12px;
+  text-align: center;
+}
+.section-title {
+  display: flex;
+}
+
+/* ---- Page structure ---- */
+.eyebrow {
+  padding: 0 6px;
+}
+.fund-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.fund-header .eyebrow {
+  flex-shrink: 0;
+  margin: 0;
+}
+.fund-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.fund-header h1 a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+.fund-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.reserve-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.reserve-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.fund-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.fund-back {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.fund-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.fund-header-actions .button {
+  min-height: 20px;
+  padding: 1px 12px;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  /* Phones: the name keeps its row (two lines at most); Share and
+     All funds drop below as wide touch buttons. */
+  .fund-header {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .fund-header h1 a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .fund-header-actions {
+    flex: 1 1 100%;
+  }
+  .fund-header-actions .button {
+    flex: 1;
+    min-height: 28px;
+  }
+}
+.hidden-fund-note {
+  margin: 0 0 12px;
+  padding: 4px 8px;
+  border: 1px dashed currentColor;
+  font-size: 12px;
+}
+.closes-in {
+  cursor: help;
+}
+/* Fund name or ticker with lookalike or hidden characters. */
+.lookalike-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: normal;
+  vertical-align: middle;
+  cursor: help;
+}
+.short-link-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.short-link-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid currentColor;
+}
+.short-link-list .address {
+  flex-basis: 100%;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.share-fund {
+  margin-bottom: 14px;
+}
+.share-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 12px 10px;
+}
+.share-kinds .action-row {
+  width: auto;
+}
+.share-preview {
+  margin: 0 12px;
+  border: 2px solid var(--outline);
+  background: var(--desktop);
+  aspect-ratio: 1200 / 630;
+  display: grid;
+  place-items: center;
+}
+.share-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.share-amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 12px 0;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 12px 0;
+}
+.share-actions a.button {
+  text-decoration: none;
+  color: inherit;
+}
+.share-actions .is-disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+@media (max-width: 600px) {
+  /* Phones: share buttons fill each row instead of leaving gaps. */
+  .share-actions > * {
+    flex: 1 1 auto;
+  }
+}
+.share-note {
+  margin: 8px 12px 12px;
+}
+.desk-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px 18px;
+  margin: 10px 0 18px;
+  flex-wrap: wrap;
+}
+.desk-heading h1 {
+  margin: 0;
+}
+.desk-bar {
+  display: flex;
+  align-items: center;
+}
+.desk-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+.desk-pick > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.desk-pick > .select {
+  flex: 1;
+  min-width: 0;
+}
+.desk-bar .select-trigger {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.role-pick {
+  display: block;
+  max-width: 13rem;
+  margin: 0 0 12px;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 10px;
+}
+.hero h1 {
+  margin: 0;
+}
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+h1 {
+  margin: 6px 0 12px;
+}
+h2 {
+  margin: 0 0 12px;
+}
+h3 {
+  margin: 14px 0 8px;
+}
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding-bottom: 10px;
+}
+.filters label:first-child {
+  flex: 1;
+}
+.filters label:nth-child(2) {
+  min-width: 180px;
+}
+label {
+  display: block;
+}
+input:not([type='radio'], [type='checkbox']),
+.select-trigger {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+}
+.select {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.select-trigger {
+  appearance: none;
+  position: relative;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.select-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.select-menu-pop {
+  /* Body portal with fixed geometry from the trigger rect: paints above
+     every panel, overlay, and scroll container instead of clipping inside. */
+  position: fixed;
+  z-index: 500;
+  overflow: hidden;
+}
+.select-pop-body {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+.select-menu {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  /* Native scrollbars stay hidden: the themed .select-scrollbar below is
+     the only scroll affordance. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.select-menu::-webkit-scrollbar {
+  display: none;
+}
+/* Panes with a themed thumb hide the native bar. */
+.funds-scroll > .table-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.funds-scroll > .table-scroll::-webkit-scrollbar {
+  display: none;
+}
+.select-scrollbar {
+  position: relative;
+  flex: none;
+  width: var(--scrollbar-size);
+}
+.select-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  touch-action: none;
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+.select-option[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.empty {
+  padding: 30px 15px 40px;
+  text-align: center;
+}
+.empty p {
+  max-width: 500px;
+  margin: 8px auto 16px;
+}
+.waitlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: flex-end;
+  max-width: 440px;
+  margin: 16px auto 0;
+  text-align: left;
+}
+.waitlist label {
+  flex: 1;
+  min-width: 0;
+}
+.waitlist .button {
+  width: auto;
+  white-space: nowrap;
+}
+.waitlist [role='alert'] {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+}
+.waitlist-host {
+  position: relative;
+  overflow: hidden;
+}
+.directory-body.is-locked {
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+.waitlist-dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.waitlist-card {
+  position: relative;
+  width: min(440px, 100%);
+}
+.waitlist-card .waitlist {
+  margin: 0;
+  max-width: none;
+}
+.text-button {
+  display: inline-block;
+  padding: 4px 0;
+}
+.intro {
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+.about {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.about-body {
+  max-width: 46rem;
+  margin: 0 auto 32px;
+  overflow-x: auto;
+}
+.about-body p {
+  margin: 0 0 10px;
+}
+.about h1 {
+  text-align: center;
+}
+.window-body .flywheel,
+.window-body .pair-flow-figure {
+  margin: 0;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.metrics.span-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.metrics.span-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.metrics.span-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.figures > div,
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 9px 6px;
+  text-align: left;
+}
+.figures span,
+.metrics span,
+.figures strong,
+.metrics strong,
+.figures small,
+.metrics small {
+  display: block;
+}
+.figures strong,
+.metrics strong {
+  overflow-wrap: anywhere;
+}
+.flywheel,
+.pair-flow-figure {
+  position: relative;
+  margin: 8px 0 28px;
+}
+.flywheel-board,
+.pair-board {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.flywheel-list,
+.pair-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  padding: 0;
+  margin: -1px;
+}
+.flywheel-list li {
+  padding: 12px 14px;
+}
+.flywheel-list span,
+.flywheel-list strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.flywheel-step,
+.flywheel-flow,
+.pair-step,
+.pair-flow {
+  transition: opacity 0.15s ease;
+}
+.flywheel-orbit,
+.pair-orbit {
+  transform-origin: 320px 286px;
+  transform-box: view-box;
+  animation: flywheel-turn 48s linear infinite;
+}
+.flywheel-flow,
+.pair-flow {
+  stroke-linecap: round;
+}
+@keyframes flywheel-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.about-body .mechanics-tip {
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 3rem));
+}
+.about-facts {
+  padding: 16px 18px 20px;
+  margin-top: 28px;
+}
+.about-facts h2 {
+  margin-top: 0;
+}
+.about-facts dl {
+  grid-template-columns: max-content 1fr;
+  column-gap: 32px;
+}
+.about-facts dd {
+  text-align: left;
+}
+.mechanics {
+  margin: 0 0 10px;
+}
+.mechanics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.mechanics-grid article {
+  padding: 8px 10px 10px;
+}
+.mechanics-grid h3 {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding-bottom: 3px;
+}
+.mechanics-grid p {
+  margin: 0;
+}
+.mechanics-term {
+  position: relative;
+  padding: 0;
+  text-align: left;
+}
+.mechanics-tip {
+  position: fixed;
+  z-index: 400;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 16px));
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+.mechanics-tip.is-below {
+  transform: none;
+}
+/* Tooltips with a glossary link must take the pointer to reach it. */
+.mechanics-tip.has-doc {
+  pointer-events: auto;
+}
+.mechanics-tip-more {
+  white-space: nowrap;
+}
+.prospectus-link {
+  display: block;
+  width: fit-content;
+  margin: 14px 0 0 auto;
+}
+.mechanics-about {
+  display: block;
+  margin-top: 10px;
+  text-align: right;
+}
+
+/* ---- Dock: status placard, fine print and the pop-up tab strip ---- */
+footer.status-bar {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.status-bar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  height: 24px;
+  padding: 0 8px;
+}
+footer.status-bar .status-bar-field {
+  flex: 0 1 auto;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-bar-links {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+}
+footer.status-bar .status-bar-note {
+  margin: 0;
+  padding: 2px 8px 3px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  footer.status-bar .status-bar-row > .status-bar-field:first-child {
+    display: none;
+  }
+}
+
+/* ---- Forms ---- */
+.create-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+}
+.create-grid form label {
+  margin: 16px 0;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 10px;
+}
+dd {
+  text-align: right;
+  margin: 0;
+}
+.notice {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.action-list > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+}
+.integration {
+  padding: 14px 0;
+}
+.integration .badge {
+  float: right;
+}
+.address {
+  overflow-wrap: anywhere;
+}
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+}
+.sort-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+/* Fixed slot so the mark never shifts column widths or clips. */
+.sort-header .sort-arrow {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+}
+.fund-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+.connect-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.connect-hint .button {
+  width: auto;
+}
+.review-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, max-content);
+  margin: 0 auto;
+  gap: 14px;
+}
+.review-summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content);
+  column-gap: 36px;
+  row-gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  align-items: baseline;
+}
+.review-summary dd {
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.review-note {
+  margin: 0;
+  max-width: 28rem;
+  text-align: center;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.review-actions .button {
+  width: auto;
+  min-width: 148px;
+  margin: 0;
+  white-space: nowrap;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.form-grid.identity-grid {
+  grid-template-columns: 42px minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: 12px;
+}
+.form-grid.identity-grid > label {
+  display: grid;
+  grid-template-rows: auto 42px;
+  gap: 4px;
+  min-width: 0;
+}
+.form-grid.identity-grid > label > input,
+.form-grid.identity-grid > label > .select,
+.form-grid.identity-grid .select-trigger {
+  margin-top: 0;
+  align-self: center;
+}
+.form-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+.token-logo {
+  position: relative;
+  width: 42px;
+}
+.token-logo-button {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.token-logo img {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+}
+.range-field span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.range-field input[type='range'] {
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.offering-sheet {
+  width: 100%;
+  margin-bottom: 16px;
+  container-type: inline-size;
+  overflow: visible;
+}
+.offering-sheet .window-body {
+  overflow: visible;
+}
+.offering-sheet table {
+  width: 100%;
+}
+.offering-edit {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px 13.5rem;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.offering-edit input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.offering-suffix {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stepper {
+  width: 24px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+}
+.offering-preview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+.offering-preview > div {
+  text-align: center;
+  padding: 8px 6px;
+  overflow: visible;
+  position: relative;
+}
+.offering-preview > div:hover,
+.offering-preview > div:focus-within {
+  z-index: 6;
+}
+.offering-preview .mechanics-term {
+  display: block;
+  width: 100%;
+}
+.offering-preview .mechanics-term > span,
+.offering-preview .mechanics-term > small,
+.offering-preview strong,
+.offering-preview small {
+  display: block;
+}
+.offering-preview strong {
+  margin-top: 4px;
+}
+.offering-preview small {
+  margin-top: 2px;
+}
+.offering-sheet h2 {
+  margin: 0 0 8px;
+}
+.offering-sheet h3 {
+  margin: 18px 0 8px;
+}
+.offering-sheet table th {
+  width: 28%;
+  white-space: nowrap;
+  padding-right: 24px;
+  vertical-align: top;
+}
+.offering-sheet.is-edit table th {
+  padding-top: 10px;
+}
+@container (max-width: 720px) {
+  .offering-sheet table,
+  .offering-sheet tbody,
+  .offering-sheet tr,
+  .offering-sheet th,
+  .offering-sheet td {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .offering-sheet table th {
+    width: 100%;
+    white-space: normal;
+    padding: 10px 0 4px;
+  }
+  .offering-edit {
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+  }
+  .offering-suffix {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+  .offering-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 420px) {
+  .offering-preview {
+    grid-template-columns: 1fr;
+  }
+}
+.offering-math {
+  margin: 0 0 12px;
+  padding-left: 1.2rem;
+}
+.fund-guide {
+  margin: 0 0 16px;
+}
+.fund-guide ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  list-style: decimal;
+}
+.fund-guide li {
+  margin: 0 0 6px;
+}
+.creation-form h2 {
+  margin-top: 24px;
+}
+.creation-form details {
+  margin: 20px 0;
+}
+.creation-form summary {
+  cursor: default;
+  padding: 10px 0;
+}
+
+/* ---- Wizard: tab control over a sheet ---- */
+.wizard-steps {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 0 12px;
+  padding: 0 0 0 5px;
+  list-style: none;
+  position: relative;
+  z-index: 1;
+}
+.wizard-steps li {
+  display: block;
+}
+.wizard-steps button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+  text-align: left;
+}
+.wizard-step-count {
+  display: none;
+}
+/* Phones: eight tabs do not fit with their names. Only the open step
+ * shows its name; the rest show their number (the name stays readable
+ * to screen readers). */
+@media (max-width: 600px) {
+  .wizard-steps button:not([aria-current='step']) .wizard-step-name {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .wizard-steps li:has(> button[aria-current='step']) {
+    flex: 0 0 auto;
+  }
+}
+.wizard-spacer {
+  flex: 1;
+}
+.wizard-sheet {
+  margin: 0 12px;
+  padding: 0 10px 10px;
+}
+.wizard-hint {
+  margin: -6px 0 14px;
+  padding: 8px 10px;
+  /* Two text lines plus padding and border: showing errors never moves the form. */
+  min-height: calc(3em + 18px);
+}
+.wizard-hint.is-empty {
+  visibility: hidden;
+}
+.wizard-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  position: sticky;
+  top: calc(var(--menubar-height) + env(safe-area-inset-top));
+  z-index: 3;
+  padding: 8px 0;
+}
+.wizard-nav .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.wizard-arrow {
+  width: 26px;
+  min-width: 26px;
+  padding: 0;
+}
+.wizard-arrow svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+.setup-progress {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.setup-progress li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+}
+.setup-step-mark {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.setup-step-text {
+  display: grid;
+  gap: 2px;
+}
+.setup-next {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.setup-next p {
+  margin: 0;
+}
+.setup-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+.transaction-panel form label {
+  margin: 14px 0;
+}
+.review {
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.review > .button {
+  display: inline-block;
+  margin-top: 8px;
+}
+.review dl {
+  max-width: 540px;
+}
+.field-error {
+  margin: 4px 0 0;
+}
+.field-error.is-empty {
+  visibility: hidden;
+}
+
+/* ---- Action desk: list of actions beside the chosen form ---- */
+.action-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.action-group h3 {
+  margin: 0 0 4px;
+}
+.action-group {
+  margin: 0 0 8px;
+  /* All groups share one cell so the list keeps the tallest group's height
+     and switching tabs never resizes the panel. */
+  grid-area: 1 / 1;
+}
+.action-group.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+.action-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 3px 8px;
+  margin: 0 0 3px;
+  text-decoration: none;
+}
+.transaction-panel.panel {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: start;
+  align-content: start;
+}
+.transaction-panel.panel > .panel-head {
+  grid-column: 1 / -1;
+}
+/* The title bar is the panel's topbar: it must span both panes, not
+   fall into the narrow action column. */
+.transaction-panel.panel > .title-bar.section-title {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.action-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin: 0 0 12px;
+  padding-left: 5px;
+}
+.transaction-panel.panel > .action-tabs {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.transaction-panel.panel > .action-board {
+  grid-column: 1;
+  grid-row: 3 / span 2;
+  margin: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.transaction-panel.panel > p.muted {
+  grid-column: 2;
+  grid-row: 3;
+  margin-top: 0;
+  min-height: 2.6em;
+}
+.transaction-panel.panel > form,
+.transaction-panel.panel > .action-detail {
+  grid-column: 2;
+  grid-row: 4;
+  min-width: 0;
+  min-height: 230px;
+}
+.transaction-panel.panel > .action-detail {
+  grid-row: 3 / span 2;
+}
+/* Reserve the right pane for the tallest action form (three fields), so
+   switching tabs never resizes the panel. */
+.transaction-panel.panel.has-tabs > form,
+.transaction-panel.panel.has-tabs > .action-detail {
+  min-height: 12.5rem;
+}
+.transaction-panel.panel.has-tabs > p.muted {
+  min-height: 4.8em;
+}
+.transaction-panel.panel.has-tabs > form {
+  display: flex;
+  flex-direction: column;
+}
+.transaction-panel.panel.has-tabs > form > .button {
+  margin-top: auto;
+}
+.transaction-panel.panel.has-tabs > .action-detail {
+  min-height: calc(12.5rem + 4.8em);
+}
+.transaction-panel.panel.has-tabs {
+  min-height: 340px;
+}
+.transaction-panel.panel > form label + label {
+  margin-top: 8px;
+}
+.transaction-panel.panel > .notice,
+.transaction-panel.panel > [role='status'],
+.transaction-panel.panel > [role='alert'] {
+  grid-column: 1 / -1;
+}
+.transaction-panel {
+  margin-top: 14px;
+}
+/* Compact uses the surrounding panel's chrome, so stay flat inside it. */
+.transaction-panel.is-compact {
+  margin-top: 0;
+}
+/* Manager Bond sleeve tab. */
+.sleeve-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sleeve-manager h3,
+.sleeve-manager p {
+  margin: 0;
+}
+.sleeve-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sleeve-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.weight-row {
+  grid-template-columns: minmax(80px, 1fr) 32px 64px 32px minmax(80px, 2fr);
+}
+.weight-row input {
+  text-align: right;
+}
+.weight-bar {
+  display: block;
+  height: 12px;
+  border: 1px solid var(--outline);
+  background: var(--well);
+}
+.weight-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+.sleeve-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--lo);
+  overflow-wrap: anywhere;
+}
+.sleeve-manager .is-bad {
+  color: var(--danger);
+}
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.panel-head h2 {
+  margin: 0;
+}
+.panel-head-meta {
+  margin-left: auto;
+}
+.position-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.position-meta strong {
+  margin-left: 4px;
+}
+.creation-form,
+.desk-window {
+  padding-bottom: 12px;
+}
+.desk-window > :not(.title-bar) {
+  margin-inline: 12px;
+}
+.directory-body > :not(.title-bar) {
+  margin-inline: 12px;
+}
+
+/* ---- Active raises & Bond market pages ---- */
+.raises-page .hero,
+.bonds-page .hero {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.raise-grid,
+.bond-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.raise-head,
+.bond-head {
+  margin-bottom: 12px;
+}
+.raise-head .eyebrow,
+.bond-head .eyebrow {
+  padding: 0;
+}
+.raise-name,
+.bond-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  text-decoration: none;
+}
+.raise-progress {
+  margin-bottom: 12px;
+}
+.progress-track {
+  position: relative;
+  height: 14px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  transition: width 0.6s ease;
+}
+.progress-min {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.raise-stats,
+.bond-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.raise-stats.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.raise-stats > div,
+.bond-stats > div {
+  padding: 6px 8px;
+  text-align: center;
+}
+.raise-stats span,
+.bond-stats span,
+.raise-stats strong,
+.bond-stats strong {
+  display: block;
+}
+.raise-stats strong,
+.bond-stats strong {
+  margin-top: 2px;
+}
+.raise-cta,
+.bond-cta {
+  width: 100%;
+  display: block;
+  text-align: center;
+}
+.raise-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.raise-actions > .panel {
+  margin-bottom: 0;
+}
+.compact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.compact-actions .button {
+  width: auto;
+}
+.field-hint {
+  display: block;
+  margin-top: 3px;
+}
+.raise-page .offering-sheet {
+  margin-bottom: 6px;
+}
+.raise-page .offering-sheet table th {
+  padding: 3px 24px 3px 0;
+}
+.raise-page .offering-sheet table td {
+  padding: 3px 0;
+}
+.raise-page .offering-preview {
+  margin-top: 8px;
+}
+.raise-page .offering-preview > div {
+  padding: 6px;
+}
+
+/* ---- Fund tabs: folder tabs across the top of the fund's sections ---- */
+.fund-tabs {
+  margin: 0;
+}
+.fund-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--outline);
+}
+.fund-tablist .fund-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.fund-tablist .fund-tab.is-active {
+  height: 25px;
+}
+.fund-tabpanel {
+  padding-top: 8px;
+}
+.fund-tabpanel .transaction-panel.panel {
+  margin: 0;
+}
+
+/* ---- Load and error states ---- */
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 30px 15px;
+}
+.loading-bar {
+  width: min(240px, 100%);
+  height: 14px;
+  overflow: hidden;
+}
+.loading-fill {
+  width: 100%;
+  height: 100%;
+}
+.load-error {
+  text-align: center;
+}
+.load-error p {
+  margin: 0 0 14px;
+}
+
+/* ---- Phones and narrow windows ---- */
+@media (max-width: 800px) {
+  header {
+    padding-inline: 4px;
+  }
+  main {
+    padding: 8px 4px 14px;
+  }
+  /* Funds directory: rows become label/value cards, no sideways scroll. */
+  .funds.table-scroll {
+    overflow-x: visible;
+  }
+  .funds table,
+  .funds tbody {
+    display: block;
+  }
+  .funds thead {
+    display: none;
+  }
+  .funds tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 8px;
+    padding: 2px 0;
+  }
+  .funds td {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    height: auto;
+  }
+  /* Card head: fund name left, View right. Created is dropped. */
+  .funds td[data-label='Fund'] {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+  .funds td[data-label='Fund']::before {
+    content: none;
+  }
+  .funds td[data-label='Fund'] > span {
+    text-align: left;
+  }
+  .funds td[data-label='Fund'] .fund-blurb {
+    max-width: 100%;
+  }
+  .funds td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .funds td[data-label='Created'] {
+    display: none;
+  }
+  .funds td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+  }
+  .funds td:not([data-label])::before {
+    content: none;
+  }
+  .funds td:not([data-label]) {
+    justify-content: flex-end;
+  }
+  .funds td > span {
+    text-align: right;
+  }
+  .hero {
+    display: block;
+  }
+  .hero h1 {
+    margin-bottom: 14px;
+  }
+  .mechanics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .create-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .waitlist {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .waitlist .button {
+    width: 100%;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px 10px;
+  }
+  .filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .filters label:nth-child(2) {
+    min-width: 0;
+  }
+  .section-title .muted {
+    display: block;
+  }
+  .metrics,
+  .metrics.span-3,
+  .metrics.span-5,
+  .figures,
+  .offering-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics > div:last-child:nth-child(odd),
+  .bond-stats > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .wizard-steps,
+  .wizard-nav {
+    justify-content: center;
+    text-align: center;
+  }
+  .action-board {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .raise-actions {
+    grid-template-columns: 1fr;
+  }
+  .masthead-sub {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .transaction-panel.panel {
+    display: block;
+  }
+  .transaction-panel.panel > .action-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: none;
+    overflow: visible;
+  }
+  .weight-row {
+    grid-template-columns: minmax(0, 1fr) 32px 56px 32px;
+  }
+  .weight-bar {
+    display: none;
+  }
+  /* One field per row on small screens. */
+  .form-grid,
+  .form-grid.identity-grid,
+  .form-grid.compact {
+    grid-template-columns: 1fr;
+  }
+  .form-grid.identity-grid > label {
+    grid-template-rows: auto auto;
+  }
+  .token-logo {
+    width: 100%;
+  }
+  .review-summary {
+    column-gap: 20px;
+  }
+  .hero h1 {
+    text-align: center;
+  }
+  .hero-actions {
+    justify-content: center;
+    gap: 20px;
+  }
+}
+
+/* ---- Tall desktop: the directory fits the window, no outer scroll.
+   The funds table takes the leftover height and scrolls by itself.
+   Shorter or narrower screens keep the single outer scroll above. ---- */
+@media (min-width: 900px) and (min-height: 760px) {
+  .shell-page-directory {
+    overflow: hidden;
+  }
+  .shell-page-directory > main.page-directory {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .shell-page-directory > footer.status-bar {
+    position: static;
+  }
+  main.page-directory .directory {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  main.page-directory .panel.waitlist-host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+  }
+  main.page-directory .directory-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  main.page-directory .filters {
+    flex-shrink: 0;
+  }
+  main.page-directory .funds-scroll {
+    display: flex;
+    align-items: stretch;
+    flex: 1;
+    min-height: 80px;
+    min-width: 0;
+  }
+  main.page-directory .funds.table-scroll {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+/* Sticky table head whenever a funds table scrolls on its own. Separate
+   borders: sticky cells do not stick with border-collapse. */
+.funds table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.funds thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.funds-scroll {
+  position: relative;
+}
+
+/* ---- Less motion when the system asks for it ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .flywheel-orbit,
+  .pair-orbit,
+  .loading-fill {
+    animation: none !important;
+  }
+  /* The ticker is the only signal that the strip is live: it always
+     scrolls on its own, never by hand (no scrollbar). */
+  .ticker-track {
+    animation: ticker-scroll 30s linear infinite !important;
+  }
+}
+.hero .intro {
+  margin-bottom: 0;
+}
+
+/* Fund image picker: a small 98.css window of pixel symbols. */
+.token-logo img {
+  image-rendering: pixelated;
+}
+.symbol-picker {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  width: min(424px, calc(100vw - 32px));
+  margin: 0;
+  box-shadow: 2px 2px 0 var(--menu-shadow);
+}
+.symbol-picker[hidden] {
+  display: none;
+}
+.symbol-picker .window-body {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+}
+.symbol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  max-height: min(300px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.symbol-grid .symbol-choice {
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+.symbol-grid .symbol-choice:active,
+.symbol-grid .symbol-choice[aria-pressed='true'] {
+  background: var(--accent-4);
+  box-shadow:
+    inset 1px 1px 0 var(--brand-lo),
+    inset -1px -1px 0 var(--brand-hi);
+}
+.symbol-grid .symbol-choice img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 0;
+  image-rendering: pixelated;
+}
+.symbol-upload {
+  position: relative;
+  justify-self: start;
+  overflow: hidden;
+}
+.symbol-upload-note {
+  margin: 0;
+  font-size: 11px;
+}
+.symbol-upload input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Wallet menu balances: coin on the left, amount on the right. */
+.wallet-balances {
+  width: 100%;
+  margin: 4px 0 8px;
+  border-collapse: collapse;
+}
+.wallet-balances th,
+.wallet-balances td {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+}
+.wallet-balances th {
+  text-align: left;
+  font-weight: 400;
+}
+.wallet-balances td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-balances small {
+  display: block;
+}
+.wallet-note {
+  margin: 4px 0 8px;
+}
+
+/* Titled panels inset their children; tables must fit inside that inset. */
+.panel:has(> .title-bar) > table {
+  width: calc(100% - 24px);
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.row-actions .button {
+  width: auto;
+  min-width: 72px;
+  margin: 0;
+}
+
+/* ---- Launch preview: token, terms, supply and pool in one window ---- */
+.review {
+  margin-top: 0;
+  padding-top: 0;
+}
+.launch-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+.launch-preview-head img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: 1px solid var(--outline);
+}
+.launch-preview-head > div {
+  display: grid;
+}
+.launch-preview-head strong {
+  font-size: 16px;
+}
+.launch-preview-head dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 8px;
+  margin: 0 0 0 auto;
+  font-size: 11px;
+}
+.launch-preview-head dt {
+  color: var(--ink-soft);
+}
+.launch-preview-head dd {
+  margin: 0;
+}
+.panel:has(> .title-bar) > .launch-preview-table {
+  margin-top: 10px;
+}
+.launch-preview-table td {
+  font-variant-numeric: tabular-nums;
+}
+.launch-preview-table small {
+  font: 11px var(--font-body);
+  color: var(--ink-soft);
+}
+.launch-preview-total th,
+.launch-preview-total td {
+  font-weight: 700;
+}
+.launch-preview-pool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: var(--well);
+  border: 1px solid var(--lo);
+}
+.pool-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pool-side img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+.launch-preview-note {
+  margin: 6px 12px 0;
+  font-size: 11px;
+}
+.launch-preview .review-actions {
+  margin-top: 10px;
+}
+
+/* ---- Get whitelisted: one question at a time ---- */
+.apply {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.apply-body {
+  display: grid;
+  gap: 12px;
+}
+.apply-intro,
+.apply-cta {
+  margin: 0;
+}
+.apply-cta {
+  margin-top: 8px;
+}
+.apply-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+.apply-progress .progress-track {
+  position: relative;
+  height: 12px;
+}
+.apply-progress .progress-fill {
+  height: 100%;
+}
+.apply-question,
+.apply-review {
+  display: grid;
+  gap: 8px;
+  min-height: 15rem;
+  align-content: start;
+}
+.apply-question h2,
+.apply-review h2,
+.apply-done h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.apply-number {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.apply-question p {
+  margin: 0;
+}
+.apply-question input,
+.apply-question textarea {
+  width: 100%;
+  font-size: 14px;
+}
+.apply-choices {
+  display: grid;
+  gap: 6px;
+  max-width: 24rem;
+}
+.apply-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+.apply-choice kbd,
+.apply-ok kbd {
+  font: 10px/14px var(--font-body);
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.apply-hint {
+  min-height: 0;
+  margin: 0;
+}
+.apply-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.apply-nav .button {
+  width: auto;
+  min-width: 96px;
+  margin: 0;
+}
+.apply-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Off-screen, not display:none, so simple bots still fill it. */
+.spam-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.apply-review dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.apply-review dt {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.apply-review dd {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.apply-done {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+  text-align: center;
+}
+.apply-done p {
+  margin: 0;
+}
+
+/* ---- Fund profiles ---- */
+.profile-grid > label {
+  display: grid;
+  gap: 4px;
+}
+.profile-grid .profile-description {
+  grid-column: 1 / -1;
+}
+.profile-grid textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+.profile-step > p,
+.profile-editor > p {
+  margin: 0 0 12px;
+}
+.profile-editor .profile-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.fund-profile {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--well);
+  border: 1px solid var(--outline);
+  box-shadow: inset 1px 1px 0 var(--lo);
+}
+.fund-profile-text {
+  margin: 0 0 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.profile-links a {
+  color: var(--brand);
+}
+.fund-profile-note {
+  margin: 0;
+  font-size: 11px;
+}
+.book-source {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.book-table td,
+.book-table th {
+  vertical-align: top;
+}
+.book-table td:nth-child(n + 2),
+.book-table th:nth-child(n + 2) {
+  text-align: right;
+}
+.book-table tfoot th {
+  border-top: 1px solid var(--outline);
+}
+.book-foot {
+  margin: 8px 0 4px;
+  font-size: 11px;
+}
+.book-wallets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.book-wallets a {
+  color: var(--brand);
+}
+.fund-blurb {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+@media (max-width: 640px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Trade palette: a floating utility window beside the fund window ---- */
+.trade-palette {
+  position: fixed;
+  z-index: 45;
+  /* Below the desktop icons, level with the fund's first window. */
+  top: calc(var(--menubar-height) + 236px);
+  left: min(calc(50% + var(--shell-width) / 2 + 12px), calc(100vw - 272px));
+  width: 252px;
+  margin: 0;
+}
+.trade-palette .title-bar {
+  margin: 0;
+}
+.trade-palette .window-body {
+  margin: 0 6px 6px;
+}
+.trade-ticket {
+  display: grid;
+  gap: 6px;
+  padding: 8px 6px 4px;
+  font-size: 12px;
+}
+.trade-ticket p {
+  margin: 0;
+}
+.trade-sides {
+  display: flex;
+  gap: 4px;
+}
+.trade-side {
+  flex: 1;
+  min-width: 0;
+}
+.trade-pay {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.trade-pay input {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+}
+.trade-unit {
+  min-width: 3.5em;
+}
+.trade-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+}
+.trade-balance .text-button {
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+}
+.trade-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 3px;
+  margin: 0;
+}
+.trade-quote > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+.trade-quote dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.trade-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.trade-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 6px 6px;
+}
+.trade-options legend {
+  padding: 0 4px;
+}
+.trade-options .button {
+  min-width: 0;
+  padding: 1px 8px;
+}
+.trade-options small {
+  flex-basis: 100%;
+}
+.trade-foot {
+  padding-top: 4px;
+  text-align: center;
+  font-size: 11px;
+}
+.trade-panel .trade-ticket {
+  max-width: 360px;
+}
+.trade-confirm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.trade-confirm {
+  position: relative;
+  width: min(380px, 100%);
+}
+.trade-confirm-strip {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 4px;
+  height: 14px;
+}
+.trade-confirm .confirm-check {
+  margin: 6px 0 0;
+}
+.trade-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---- Exchange: markets list, portfolio and the ticket pane ---- */
+.exchange {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  min-height: 320px;
+}
+.exchange-main {
+  min-width: 0;
+  padding-top: 6px;
+  border-right: 1px solid var(--outline);
+}
+.exchange-panel {
+  min-height: 260px;
+}
+.exchange-table tbody tr {
+  cursor: default;
+}
+.exchange-table tbody tr:hover td {
+  background: var(--pane);
+}
+.exchange-table tbody tr.is-selected td {
+  background: var(--highlight);
+}
+.exchange-table tbody tr:focus-visible {
+  outline: 1px dotted var(--ink);
+  outline-offset: -2px;
+}
+.exchange-table td small {
+  color: var(--ink-soft);
+}
+.exchange-table .fund-identity strong,
+.exchange-table .fund-identity small {
+  display: block;
+}
+.is-up {
+  color: var(--accent-4);
+}
+.is-down {
+  color: var(--danger);
+}
+.exchange-empty {
+  padding: 40px 15px;
+}
+.exchange-note {
+  margin: 6px 8px;
+  font-size: 11px;
+}
+.exchange-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+}
+.exchange-totals > div {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--pane);
+  border: 1px solid var(--lo);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--frame);
+}
+.exchange-totals span {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.exchange-totals strong {
+  font-size: 16px;
+  color: var(--brand);
+}
+.exchange-ticket {
+  min-width: 0;
+  padding: 10px;
+  background: var(--pane);
+}
+.exchange-slot {
+  display: grid;
+  gap: 10px;
+}
+.exchange-slot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exchange-slot-head strong,
+.exchange-slot-head small {
+  display: block;
+}
+.exchange-slot-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 8px;
+  text-align: center;
+  border: 1px dashed var(--lo);
+}
+.exchange-slot-placeholder p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.exchange-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 5px 8px;
+  font-size: 11px;
+  border-top: 1px solid var(--outline);
+}
+@media (max-width: 700px) {
+  .exchange {
+    grid-template-columns: 1fr;
+  }
+  .exchange-main {
+    border-right: 0;
+    border-bottom: 1px solid var(--outline);
+  }
+  .exchange-panel {
+    min-height: 0;
+  }
+  .exchange-table table,
+  .exchange-table tbody {
+    display: block;
+  }
+  .exchange-table thead {
+    display: none;
+  }
+  .exchange-table tbody tr {
+    display: block;
+    border-bottom: 1px solid var(--outline);
+  }
+  .exchange-table td {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 8px;
+    text-align: right;
+    border-bottom: 0;
+  }
+  .exchange-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    margin-right: auto;
+    font-size: 11px;
+    color: var(--brand);
+  }
+  .exchange-table td[data-label='Fund'] {
+    padding-top: 6px;
+  }
+  .exchange-table td[data-label='Fund']::before {
+    content: none;
+  }
+  .exchange-table td small {
+    display: inline;
+  }
+  .exchange-table tbody tr {
+    padding-bottom: 4px;
+  }
+}
+
+/* Sell is red, like a system warning: the side button, Review and the
+   confirm button all switch when selling. */
+.trade-side.is-sell.is-active,
+.trade-ticket.is-sell button[type='submit'].primary,
+.trade-confirm .button.primary.danger {
+  color: var(--hi);
+  background: var(--danger);
+}
+.trade-side.is-sell.is-active {
+  box-shadow:
+    inset 1px 1px 0 #6e0000,
+    inset -1px -1px 0 #e04848;
+}
+.trade-ticket.is-sell button[type='submit'].primary,
+.trade-confirm .button.primary.danger {
+  box-shadow:
+    inset 1px 1px 0 #e04848,
+    inset -1px -1px 0 #6e0000,
+    0 0 0 2px var(--frame),
+    0 0 0 3px var(--outline);
+}
+.trade-ticket.is-sell button[type='submit'].primary:disabled {
+  opacity: 0.55;
+}
+/* The palette is pinned to the screen; dragging only shifts it. The shared
+   drag rule sets moved windows to position: relative, which would drop the
+   palette into the page flow. */
+.trade-palette[data-moved],
+.trade-palette[data-dragging] {
+  position: fixed;
+}
+
+/* ---- Bond desk and claims ---- */
+.bond-amount {
+  display: block;
+  margin: 10px 0;
+}
+.bond-amount input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.bond-claims {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bond-claim {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lo);
+}
+.bond-claim:last-child {
+  border-bottom: 0;
+}
+
+/* ---- Bond sleeve window ---- */
+.sleeve-label {
+  margin: 0 0 4px;
+  color: var(--danger);
+}
+.sleeve-money p {
+  margin: 8px 0 4px;
+}
+.sleeve-bar {
+  display: flex;
+  height: 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--outline);
+  background: var(--well);
+}
+.sleeve-bar .to-backing {
+  background: var(--brand);
+}
+.sleeve-bar .to-sleeve {
+  flex: 1;
+  background: var(--lo);
+}
+.sleeve-table tfoot th,
+.sleeve-table tfoot td {
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  /* Phones: tighter cells so all five columns fit without side-scroll. */
+  .sleeve-table th,
+  .sleeve-table td {
+    padding-inline: 3px;
+  }
+  .sleeve-table thead th {
+    font-size: 11px;
+  }
+}
+
+/* ---- Holder windows: review before signing, Send, My stake ---- */
+.quote-rows {
+  display: grid;
+  row-gap: 3px;
+  margin: 0;
+}
+.quote-rows > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+.quote-rows dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.field-hint.is-bad {
+  color: var(--danger);
+}
+.stake-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.stake-actions h3 {
+  margin: 0 0 6px;
+}
+
+/* ---- Raise: "What you get", risk tick, advanced terms ---- */
+.raise-actions > .raise-deal,
+.raise-actions > .scaled-back {
+  grid-column: 1 / -1;
+}
+.raise-actions {
+  margin-bottom: 12px;
+}
+.raise-deal-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 6px;
+  margin: 0 0 10px;
+}
+.raise-deal-list > div {
+  display: contents;
+}
+.raise-deal-list dt {
+  font-weight: bold;
+}
+.raise-deal-list dd {
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.raise-deal-refund {
+  margin: 0;
+}
+.risk-tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.offering-advanced,
+.creation-form .offering-advanced {
+  margin: 8px 0 12px;
+}
+.offering-advanced summary {
+  cursor: default;
+  padding: 6px 0;
+  font-weight: bold;
+}
+.activation-due p {
+  margin: 0 0 4px;
+}
+@media (max-width: 560px) {
+  .raise-deal-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- $NAV inaugural raise (/nav) ---- */
+.nav-raise {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.nav-raise > #nav-raise,
+.nav-raise > #nav-raise-know {
+  grid-column: 1 / -1;
+}
+.nav-raise .raise-name img,
+.nav-raise-banner img {
+  image-rendering: pixelated;
+  flex: none;
+}
+.nav-raise-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.nav-raise-calc-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nav-raise-calc-fields label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.nav-raise-calc-fields input {
+  width: 100%;
+  min-width: 0;
+}
+.nav-raise-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.nav-raise-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav-raise-banner p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 680px) {
+  .nav-raise {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav-raise-banner {
+    flex-wrap: wrap;
+  }
+}
+.field-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+}

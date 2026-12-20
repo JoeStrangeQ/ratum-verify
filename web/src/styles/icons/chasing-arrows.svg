@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Busy indicator: two arrows chasing each other round a circle. -->
+  <g fill="none" stroke="#000" stroke-width="2">
+    <path d="M2.8 9.6A5.5 5.5 0 0 1 11.2 3.4"/>
+    <path d="M13.2 6.4A5.5 5.5 0 0 1 4.8 12.6"/>
+  </g>
+  <path d="M10 0.8l4.2 2.1-3.4 3.1z" fill="#000"/>
+  <path d="M6 15.2l-4.2-2.1 3.4-3.1z" fill="#000"/>
+</svg>

@@ -1,0 +1,2307 @@
+/* Ivy Ledger: a classic late-90s desktop reskin. Grey bevelled faces
+   and pinstriped title bars, an 8-step green accent ramp, a solid ivy
+   desktop, and BotBot's deep green for figures and default buttons.
+   Layout lives in style.css; this file owns every color, bevel, font
+   and control face. */
+
+@font-face {
+  font-family: 'ChicagoFLF';
+  src: url('/fonts/ChicagoFLF.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  /* Structure */
+  --menubar-height: 20px;
+  --shell-width: 800px;
+  --scrollbar-size: 16px;
+
+  /* Grey faces and bevels */
+  --outline: #000000;
+  --hi: #ffffff;
+  --lo: #999999;
+  --pin: #777777;
+  --frame: #cccccc;
+  --face: #dddddd;
+  --pane: #eeeeee;
+  --well: #ffffff;
+  --shade: #bbbbbb;
+  --disabled: #888888;
+  --ink: #000000;
+  --ink-soft: #444444;
+
+  /* Accent ramp A0 (lightest) .. A7, emerald into BotBot green */
+  --accent-0: #ccffcc;
+  --accent-1: #99e6b3;
+  --accent-2: #66cc8a;
+  --accent-3: #339966;
+  --accent-4: #006633;
+  --accent-5: #1f4a32;
+  --accent-6: #0c2218;
+  --accent-7: #000000;
+  --highlight: var(--accent-0);
+  --focus-ring: var(--accent-3);
+
+  /* Brand: figures and default buttons */
+  --brand: #1f4a32;
+  --brand-hi: #4f7d62;
+  --brand-lo: #0c2218;
+
+  /* Desktop and alerts */
+  --desktop: #87b387;
+  --danger: #b00000;
+  --danger-bg: #fff0f0;
+  --menu-shadow: rgb(0 0 0 / 0.35);
+  --scrim: rgb(0 0 0 / 0.28);
+
+  /* Menu-bar glyph bands */
+  --rainbow-1: #61bb46;
+  --rainbow-2: #fdb827;
+  --rainbow-3: #f5821f;
+  --rainbow-4: #e03a3e;
+  --rainbow-5: #963d97;
+  --rainbow-6: #009ddc;
+
+  /* Type */
+  --font-chrome: 'ChicagoFLF', Verdana, sans-serif;
+  --font-body: Geneva, Verdana, 'DejaVu Sans', sans-serif;
+  --font-mono: Monaco, 'Andale Mono', 'Courier New', monospace;
+
+  /* Reusable pieces */
+  --pinstripes:
+    repeating-linear-gradient(to bottom, var(--hi) 0 1px, transparent 1px 2px)
+      left center / calc(100% - 1px) 12px no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 1px, var(--pin) 1px 2px)
+      right center / calc(100% - 1px) 12px no-repeat;
+  --cursor-arrow: url('./icons/cursor-arrow.svg') 1 1, default;
+  --cursor-watch: url('./icons/cursor-watch.svg') 8 8, wait;
+
+  font-size: 16px;
+  font-family: var(--font-body);
+  font-synthesis: none;
+  color: var(--ink);
+  background: var(--desktop);
+  cursor: var(--cursor-arrow);
+}
+html,
+body {
+  background-color: var(--desktop);
+}
+body {
+  font-size: 12px;
+  line-height: 1.4;
+}
+::selection {
+  background: var(--highlight);
+  color: var(--ink);
+}
+a,
+button,
+.button,
+.select-trigger,
+.select-option,
+[role='menuitem'],
+[role='tab'],
+label,
+summary {
+  cursor: var(--cursor-arrow);
+}
+.loading,
+.setup-loading,
+[aria-busy='true'] {
+  cursor: var(--cursor-watch);
+}
+
+/* ---- Type ---- */
+h1,
+h2,
+h3,
+.eyebrow,
+nav a,
+.button,
+button,
+.select-trigger,
+.select-option,
+th,
+.fund-tab,
+.brand-name,
+.menubar-clock,
+.status-bar-field,
+.desktop-icon span,
+.wallet-menu strong {
+  font-family: var(--font-chrome);
+  font-weight: 400;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: auto;
+}
+h1 {
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h2 {
+  /* Standalone headings stay in the proportional body face: the Chicago
+     bitmap face is unreadable above its native 12px. */
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 12px;
+  line-height: 1.3;
+}
+p,
+li,
+td,
+dd,
+dt {
+  font-size: 12px;
+}
+label,
+.muted,
+.field-hint,
+.field-error {
+  font-size: 11px;
+  line-height: 1.45;
+}
+label {
+  color: var(--ink);
+}
+.muted {
+  color: var(--ink-soft);
+}
+dt {
+  color: var(--ink-soft);
+}
+.eyebrow {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.address,
+.signature-link {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.signature-link {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.intro {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+a {
+  color: inherit;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* ---- Menu bar ---- */
+.menubar {
+  background: var(--face);
+  border-bottom: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+  color: var(--ink);
+  font: 12px/18px var(--font-chrome);
+  -webkit-font-smoothing: none;
+  user-select: none;
+}
+/* The screen's rounded top corners. */
+.menubar::before,
+.menubar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+}
+.menubar::before {
+  left: 0;
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent 5px,
+    var(--outline) 5.5px
+  );
+}
+.menubar::after {
+  right: 0;
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent 5px,
+    var(--outline) 5.5px
+  );
+}
+.menubar-glyph,
+nav a,
+.menubar .nav-toggle,
+.menubar-clock,
+.menubar .sound-toggle,
+.wallet > .button {
+  height: calc(var(--menubar-height) - 1px);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 18px;
+}
+.menubar-glyph:hover,
+.menubar-glyph:focus-visible,
+.menubar-glyph[aria-expanded='true'],
+nav a:hover,
+nav a:focus-visible,
+nav a[aria-current],
+.menubar .nav-toggle:hover,
+.menubar .nav-toggle[aria-expanded='true'],
+.menubar .sound-toggle:hover,
+.wallet > .button:hover,
+.wallet > .button[aria-expanded='true'] {
+  color: var(--hi);
+  background:
+    linear-gradient(var(--accent-3), var(--accent-3)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--accent-5), var(--accent-5)) 0 100% / 100% 1px
+      no-repeat,
+    var(--accent-4);
+  outline: none;
+}
+.menubar .nav-toggle,
+.menubar .sound-toggle,
+.wallet > .button,
+.wallet > .button.primary,
+.wallet > .button.outline {
+  color: var(--ink);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 9px;
+}
+.menubar .sound-toggle,
+.menubar .sound-toggle[aria-pressed='true']:not(:hover) {
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+}
+.button.wizard-arrow {
+  min-width: 26px;
+  padding: 0;
+}
+.sound-toggle svg {
+  fill: currentColor;
+}
+.sound-toggle .wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+}
+.menubar .wallet > .button:hover,
+.menubar .wallet > .button[aria-expanded='true'] {
+  color: var(--hi);
+  background:
+    linear-gradient(var(--accent-3), var(--accent-3)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--accent-5), var(--accent-5)) 0 100% / 100% 1px
+      no-repeat,
+    var(--accent-4);
+}
+/* The wallet is the application menu: its icon, then its name. */
+.wallet > .button::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: url('./icons/wallet.svg') center / 16px 16px no-repeat;
+}
+.menubar-clock {
+  padding: 0 9px;
+}
+
+/* Pull-down menus: the phone nav and every open menu share one look. */
+@media (max-width: 800px) {
+  header.is-hamburger nav {
+    padding: 2px 0 4px;
+    background: var(--face);
+    border: 1px solid var(--outline);
+    box-shadow:
+      inset 1px 1px 0 var(--hi),
+      2px 2px 0 var(--menu-shadow);
+  }
+  header.is-hamburger nav a {
+    padding: 0 16px 0 22px;
+    position: relative;
+  }
+  header.is-hamburger nav a[aria-current]:not(:hover) {
+    color: var(--ink);
+    background: none;
+  }
+  header.is-hamburger nav a[aria-current]::before {
+    content: '✓' / '';
+    position: absolute;
+    left: 7px;
+  }
+}
+
+/* ---- Frames: windows and titled panels ---- */
+.window,
+.panel:has(> .title-bar),
+.panel.waitlist-host,
+.masthead,
+.waitlist-card,
+.wallet-menu,
+.trade-confirm {
+  color: var(--ink);
+  background-color: var(--face);
+  border: 1px solid var(--outline);
+  /* Bevel, 4px frame, groove, then the content well's black edge. */
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo),
+    inset 0 0 0 4px var(--frame),
+    inset -1px -1px 0 4px var(--hi),
+    inset 0 0 0 5px var(--lo),
+    inset 0 0 0 6px var(--outline),
+    1px 1px 0 var(--outline);
+}
+/* Untitled panels are engraved group boxes. */
+.panel {
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--lo);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    1px 1px 0 var(--hi);
+}
+.panel .panel {
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    1px 1px 0 var(--hi);
+}
+.panel .panel:has(> .title-bar),
+.window .panel:has(> .title-bar) {
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo),
+    inset 0 0 0 4px var(--frame),
+    inset -1px -1px 0 4px var(--hi),
+    inset 0 0 0 5px var(--lo),
+    inset 0 0 0 6px var(--outline),
+    1px 1px 0 var(--outline);
+}
+/* Grow box in the bottom-right corner of every framed window. */
+.window::after,
+.panel:has(> .title-bar)::after,
+.panel.waitlist-host::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 0 40%,
+    var(--hi) 40% 47%,
+    var(--lo) 47% 54%,
+    transparent 54% 62%,
+    var(--hi) 62% 69%,
+    var(--lo) 69% 76%,
+    transparent 76% 84%,
+    var(--hi) 84% 91%,
+    var(--lo) 91%
+  );
+}
+.window[data-minimized]::after,
+.panel[data-minimized]::after {
+  content: none;
+}
+.title-bar-row {
+  position: relative;
+  background: var(--frame);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px 0 0 var(--lo);
+}
+/* The content well's top edge. */
+.title-bar-row::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 0;
+  height: 1px;
+  background: var(--outline);
+  box-shadow: 0 -1px 0 var(--lo);
+}
+.window[data-minimized] .title-bar-row::after,
+.panel[data-minimized] .title-bar-row::after {
+  content: none;
+}
+.window[data-minimized],
+.panel[data-minimized] {
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo),
+    1px 1px 0 var(--outline);
+}
+.title-bar-text {
+  background: var(--pinstripes);
+  margin: 0 2px;
+}
+.title-bar .title-bar-text h2 {
+  margin: 0;
+  font-family: var(--font-chrome);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink);
+  background: var(--frame);
+  padding: 0 6px;
+}
+/* Close, zoom and collapse boxes. */
+.title-box {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--outline);
+  border-radius: 0;
+  background: linear-gradient(135deg, var(--hi), var(--frame) 55%, var(--lo));
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+}
+button.title-box:active {
+  background: linear-gradient(135deg, var(--lo), var(--shade) 55%, var(--pane));
+}
+.zoom-box::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid var(--outline);
+  border-bottom: 1px solid var(--outline);
+}
+.collapse-box::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 5px;
+  border-top: 1px solid var(--outline);
+  border-bottom: 1px solid var(--outline);
+}
+.title-bar-controls button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* Info header: the strip under the title ("4 items, 62,000 USDC"). */
+.title-bar-note {
+  font: 11px/1.3 var(--font-body);
+  color: var(--ink);
+  background: var(--face);
+  border-bottom: 1px solid var(--lo);
+  box-shadow: 0 1px 0 var(--hi);
+}
+.title-bar-note .position-meta,
+.title-bar-note .position-meta strong {
+  color: var(--ink);
+}
+.window-body {
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+.window-closed {
+  border: 1px dashed var(--outline);
+  background: var(--face);
+}
+
+/* ---- Masthead window: the brand in a title bar over the ticker ---- */
+.masthead-row {
+  position: relative;
+  gap: 6px;
+  background: var(--frame);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px 0 0 var(--lo);
+}
+.masthead-row::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 0;
+  height: 1px;
+  background: var(--outline);
+}
+.masthead-stripes {
+  flex: 1;
+  align-self: stretch;
+  background: var(--pinstripes);
+}
+.brand {
+  color: var(--ink);
+}
+.brand-name {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink);
+}
+.brand-name em {
+  font-style: normal;
+}
+.masthead-sub {
+  margin: 0 6px;
+  font: 11px/1.3 var(--font-body);
+  text-align: center;
+  color: var(--ink);
+  border-bottom: 1px solid var(--lo);
+  box-shadow: 0 1px 0 var(--hi);
+}
+/* Ticker: a sunken placard reading like a price tape. */
+.ticker {
+  margin-top: 6px;
+  font: 11px/14px var(--font-mono);
+  letter-spacing: 0.5px;
+  color: var(--brand);
+  background: var(--well);
+  border: 1px solid var(--outline);
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+}
+.ticker-item + .ticker-item::before {
+  content: '◆';
+  position: absolute;
+  left: -5px;
+  font-size: 8px;
+  color: var(--accent-3);
+}
+
+/* ---- Desktop icons ---- */
+.desktop-icon {
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.desktop-icon span {
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 14px;
+  background: var(--well);
+}
+.desktop-icon:hover img,
+.desktop-icon:focus-visible img {
+  filter: brightness(0.55);
+}
+.desktop-icon:hover span,
+.desktop-icon:focus-visible span {
+  color: var(--hi);
+  background: var(--outline);
+}
+/* Rubber-band selection inverts every icon the box touches, including the
+   wastebasket (which never takes hover, so it needs its own state). */
+.desktop-icon.is-selected img {
+  filter: brightness(0.55);
+}
+.desktop-icon.is-selected span {
+  color: var(--hi);
+  background: var(--outline);
+}
+.desktop-icon:focus-visible {
+  outline: none;
+}
+.desktop-trash {
+  position: fixed;
+  right: 22px;
+  bottom: 52px;
+  pointer-events: none;
+}
+
+/* ---- Placard strips on the desktop: page headings ---- */
+.hero,
+.fund-header,
+.desk-heading {
+  padding: 6px 10px;
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo),
+    1px 1px 0 var(--outline);
+}
+.raises-page .hero,
+.bonds-page .hero {
+  padding: 8px 12px;
+}
+.hero h1,
+.fund-header h1,
+.desk-heading h1 {
+  /* Page headings stay in the proportional body face: the Chicago bitmap
+     face is unreadable at heading sizes. */
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.fund-header h1 {
+  color: var(--brand);
+}
+.about h1 {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4px 14px;
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo),
+    1px 1px 0 var(--outline);
+}
+
+/* ---- Push buttons ---- */
+.button,
+:where(button:not([class])),
+.stepper {
+  display: inline-block;
+  min-height: 20px;
+  min-width: 59px;
+  padding: 1px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+.button:active,
+:where(button:not([class])):active,
+.stepper:active,
+.button[aria-pressed='true'] {
+  color: var(--hi);
+  background: var(--pin);
+  box-shadow:
+    inset 1px 1px 0 var(--ink-soft),
+    inset -1px -1px 0 var(--lo);
+}
+.button:disabled,
+:where(button:not([class])):disabled,
+.stepper:disabled {
+  color: var(--disabled);
+  border-color: var(--disabled);
+  background: var(--face);
+  box-shadow: none;
+}
+/* The default button: BotBot green inside a 3px ring. */
+.button.primary {
+  margin: 3px;
+  color: var(--hi);
+  background: var(--brand);
+  box-shadow:
+    inset 1px 1px 0 var(--brand-hi),
+    inset -1px -1px 0 var(--brand-lo),
+    0 0 0 2px var(--frame),
+    0 0 0 3px var(--outline);
+}
+.button.primary:active {
+  background: var(--brand-lo);
+  box-shadow:
+    inset 1px 1px 0 var(--outline),
+    0 0 0 2px var(--frame),
+    0 0 0 3px var(--outline);
+}
+.button.primary:disabled {
+  color: var(--pane);
+  background: var(--lo);
+  border-color: var(--disabled);
+}
+.button:focus-visible,
+:where(button:not([class])):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.fund-back {
+  min-height: 20px;
+  padding: 1px 12px;
+}
+.wizard-arrow svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.stepper {
+  min-height: 22px;
+  font-size: 14px;
+}
+.text-button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 12px var(--font-body);
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mechanics-about,
+.prospectus-link,
+.mechanics-tip-more,
+.status-bar-note a,
+.fund-name-link:hover strong {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mechanics-about,
+.prospectus-link {
+  font-size: 12px;
+}
+@media (forced-colors: active) {
+  button,
+  .button {
+    color: ButtonText;
+  }
+}
+
+/* ---- Text fields ---- */
+input:not([type='range'], [type='file'], [type='radio'], [type='checkbox']),
+textarea {
+  min-height: 22px;
+  padding: 2px 5px;
+  font: 12px/16px var(--font-body);
+  color: var(--ink);
+  background: var(--well);
+  border: 1px solid var(--outline);
+  border-radius: 0;
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+}
+input::placeholder {
+  color: var(--disabled);
+  opacity: 1;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* A field to fix gets a caution-yellow fill, like the placard's icon. */
+input[aria-invalid='true'] {
+  border-color: var(--outline);
+  background: #fff8d6;
+}
+.token-logo img {
+  background: var(--well);
+  border: 1px solid var(--outline);
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+}
+
+/* ---- Pop-up menus ---- */
+.select-trigger {
+  min-height: 20px;
+  height: 20px;
+  padding: 0 30px 0 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo),
+    1px 1px 0 var(--lo);
+}
+/* The arrow section: an engraved divider, then the double arrow. */
+.select-trigger::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 21px;
+  width: 1px;
+  background: var(--lo);
+  box-shadow: 1px 0 0 var(--hi);
+}
+.select-trigger::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 9px;
+  height: 12px;
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12' shape-rendering='crispEdges'%3E%3Cpath d='M4.5 0 9 5H0zM0 7h9l-4.5 5z' fill='%23000'/%3E%3C/svg%3E")
+    center / 9px 12px no-repeat;
+  pointer-events: none;
+}
+.select-trigger[aria-expanded='true'] {
+  color: var(--hi);
+  background: var(--pin);
+}
+.select-trigger[aria-expanded='true']::after {
+  filter: invert(1);
+}
+.select-trigger:disabled {
+  color: var(--disabled);
+  border-color: var(--disabled);
+}
+.select-trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.select-menu-pop {
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    2px 2px 0 var(--menu-shadow);
+}
+.select-menu {
+  padding: 2px 0;
+}
+.select-option {
+  position: relative;
+  min-height: 18px;
+  padding: 1px 12px 1px 22px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink);
+}
+/* Long labels (mints, wallet names) never widen the page on a phone. */
+.select-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-option[aria-selected='true']::before {
+  content: '✓' / '';
+  position: absolute;
+  left: 8px;
+}
+.select-option.is-active {
+  color: var(--hi);
+  background: var(--accent-4);
+}
+.select-option[aria-disabled='true'] {
+  color: var(--disabled);
+}
+
+/* ---- Scroll bars: grey track, green ridged thumb, arrows each end ---- */
+.select-scrollbar,
+::-webkit-scrollbar-track {
+  background: var(--shade);
+  box-shadow:
+    inset 1px 1px 0 var(--lo),
+    inset -1px -1px 0 var(--face);
+}
+.select-scrollbar {
+  border-left: 1px solid var(--outline);
+}
+.select-thumb,
+::-webkit-scrollbar-thumb {
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        var(--accent-0) 0 1px,
+        var(--accent-4) 1px 2px,
+        transparent 2px 3px
+      )
+      center / 7px 11px no-repeat,
+    var(--accent-2);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--accent-1),
+    inset -1px -1px 0 var(--accent-3);
+}
+::-webkit-scrollbar-thumb:horizontal {
+  background:
+    repeating-linear-gradient(
+        to right,
+        var(--accent-0) 0 1px,
+        var(--accent-4) 1px 2px,
+        transparent 2px 3px
+      )
+      center / 11px 7px no-repeat,
+    var(--accent-2);
+}
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+  background: var(--shade);
+}
+::-webkit-scrollbar-track:vertical {
+  border-left: 1px solid var(--outline);
+}
+::-webkit-scrollbar-track:horizontal {
+  border-top: 1px solid var(--outline);
+}
+::-webkit-scrollbar-corner {
+  background: var(--face);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-button:vertical:start:decrement,
+::-webkit-scrollbar-button:vertical:end:increment,
+::-webkit-scrollbar-button:horizontal:start:decrement,
+::-webkit-scrollbar-button:horizontal:end:increment {
+  display: block;
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+  background-color: var(--face);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 7px 7px;
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+::-webkit-scrollbar-button:vertical:start:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3.5 1 7 5H0z' fill='%23000'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h7L3.5 6z' fill='%23000'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:horizontal:start:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 3.5 5 0v7z' fill='%23000'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:horizontal:end:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0l4 3.5L2 7z' fill='%23000'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar-button:active {
+  background-color: var(--lo);
+  box-shadow: inset 1px 1px 0 var(--pin);
+}
+@supports (-moz-appearance: none) {
+  :root {
+    scrollbar-color: var(--accent-2) var(--shade);
+  }
+}
+
+/* ---- Tabs: bevelled tab control over a raised pane ---- */
+.action-tabs {
+  border-bottom: 1px solid var(--outline);
+}
+.action-tabs .fund-tab,
+.wizard-steps button {
+  position: relative;
+  min-width: 0;
+  min-height: 21px;
+  margin: 0 -1px 0 0;
+  padding: 2px 14px 1px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink);
+  background: var(--frame);
+  border: 1px solid var(--outline);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px 0 0 var(--lo);
+}
+.action-tabs .fund-tab.is-active,
+.wizard-steps button[aria-current='step'] {
+  z-index: 2;
+  min-height: 24px;
+  margin-bottom: -1px;
+  padding-bottom: 4px;
+  background: var(--face);
+  box-shadow: inset 1px 1px 0 var(--hi);
+}
+.wizard-steps button[aria-current='step'] {
+  background: var(--pane);
+}
+.wizard-steps small {
+  font: 10px/1.3 var(--font-body);
+  color: var(--ink-soft);
+}
+.wizard-steps button:disabled,
+.wizard-steps button:disabled small {
+  color: var(--disabled);
+}
+.wizard-sheet {
+  background: var(--pane);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--shade);
+}
+.wizard-sheet > .wizard-nav {
+  background: var(--pane);
+}
+.wizard-hint,
+.field-error:not(.is-empty) {
+  --caution: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M8 1 15 14H1Z' fill='%23f2d45c' stroke='%23000' stroke-width='1'/%3E%3Crect x='7' y='5' width='2' height='5' fill='%23000'/%3E%3Crect x='7' y='11' width='2' height='2' fill='%23000'/%3E%3C/svg%3E");
+}
+/* What blocks the next step: a Mac caution placard, not red text. */
+.wizard-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+.wizard-hint::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--caution) no-repeat;
+}
+
+/* ---- Folder tabs: fund sections and the page dock ---- */
+.fund-tablist .fund-tab {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--face);
+  border: 1px solid var(--outline);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px 0 0 var(--lo),
+    1px 0 0 var(--outline);
+}
+.fund-tablist .fund-tab::before {
+  content: '';
+  width: 16px;
+  height: 12px;
+  flex: none;
+  background: url('./icons/folder-small.svg') center / 16px 12px no-repeat;
+}
+.fund-tablist .fund-tab.is-active {
+  color: var(--brand);
+  background: var(--pane);
+}
+.fund-tablist .fund-tab:hover {
+  background: var(--pane);
+}
+.fund-tablist .fund-tab:active {
+  color: var(--hi);
+  background: var(--pin);
+}
+
+/* ---- Dock: control strip, tabs and the fine print ---- */
+footer.status-bar {
+  background: var(--desktop);
+  color: var(--ink);
+}
+footer.status-bar .status-bar-note {
+  order: -1;
+  font: 10px/1.3 var(--font-body);
+  color: var(--ink);
+}
+.status-bar-row .status-bar-field {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-bottom: 2px;
+  padding: 0 10px;
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+.status-bar-row > .status-bar-field + .status-bar-field,
+.status-bar-row .status-bar-links {
+  margin-left: -1px;
+}
+.status-bar-links a.status-bar-field {
+  text-decoration: none;
+}
+.status-bar-links a.status-bar-field + a.status-bar-field {
+  margin-left: -1px;
+}
+.status-bar-links a.status-bar-field:hover {
+  color: var(--hi);
+  background: var(--brand);
+}
+.status-bar-links a.status-bar-field[aria-current] {
+  background: var(--highlight);
+}
+/* The control strip's tab end. */
+.status-bar-links a.status-bar-field:last-child {
+  padding-right: 16px;
+  border-radius: 0 9px 9px 0;
+}
+
+/* Pop-up folder tabs for the pages, docked on the bottom edge. */
+.folder-dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+.folder-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  min-width: 104px;
+  padding: 0 12px 0 7px;
+  font: 12px/16px var(--font-chrome);
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--face);
+  border: 1px solid var(--outline);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px 0 0 var(--lo),
+    1px 0 0 var(--outline);
+}
+.folder-tab::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: url('./icons/folder.svg') no-repeat center;
+}
+.folder-tab:hover {
+  background: var(--pane);
+}
+.folder-tab:active {
+  color: var(--hi);
+  background: var(--pin);
+}
+.folder-tab.is-open {
+  height: 24px;
+  color: var(--brand);
+  background: var(--highlight);
+}
+@media (max-width: 1100px) {
+  .folder-tab {
+    min-width: 0;
+  }
+}
+@media (max-width: 960px) {
+  .folder-tab:not(.is-open) {
+    gap: 0;
+    padding: 0 6px;
+    font-size: 0;
+  }
+}
+@media (max-width: 800px) {
+  .folder-dock {
+    display: none;
+  }
+}
+
+/* ---- Tables: list view with bevel headers ---- */
+table {
+  font: 12px/1.35 var(--font-body);
+  color: var(--ink);
+  background: var(--well);
+}
+th {
+  font-size: 12px;
+  color: var(--ink);
+}
+thead th {
+  height: 20px;
+  padding: 1px 6px;
+  background: var(--face);
+  border-bottom: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+thead th[aria-sort='ascending'],
+thead th[aria-sort='descending'] {
+  background: var(--shade);
+  box-shadow:
+    inset 1px 1px 0 var(--face),
+    inset -1px -1px 0 var(--pin);
+}
+td,
+tbody th {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--pane);
+  color: var(--ink);
+}
+td small {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--brand);
+}
+/* The sorted column reads a shade darker, the list-view way. */
+table:has(
+    th:nth-child(1)[aria-sort='ascending'],
+    th:nth-child(1)[aria-sort='descending']
+  )
+  td:nth-child(1),
+table:has(
+    th:nth-child(2)[aria-sort='ascending'],
+    th:nth-child(2)[aria-sort='descending']
+  )
+  td:nth-child(2),
+table:has(
+    th:nth-child(3)[aria-sort='ascending'],
+    th:nth-child(3)[aria-sort='descending']
+  )
+  td:nth-child(3),
+table:has(
+    th:nth-child(4)[aria-sort='ascending'],
+    th:nth-child(4)[aria-sort='descending']
+  )
+  td:nth-child(4),
+table:has(
+    th:nth-child(5)[aria-sort='ascending'],
+    th:nth-child(5)[aria-sort='descending']
+  )
+  td:nth-child(5),
+table:has(
+    th:nth-child(6)[aria-sort='ascending'],
+    th:nth-child(6)[aria-sort='descending']
+  )
+  td:nth-child(6) {
+  background: var(--pane);
+}
+.sort-header {
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: 18px;
+}
+.sort-header .sort-arrow {
+  font-size: 8px;
+  color: var(--ink);
+}
+th[aria-sort='none'] .sort-arrow {
+  visibility: hidden;
+}
+.sort-header:hover .sort-arrow {
+  visibility: visible;
+  color: var(--pin);
+}
+.sort-header:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+.funds-scroll {
+  border: 1px solid var(--outline);
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+  background: var(--well);
+}
+.funds td strong,
+.fund-name-link strong {
+  font-weight: 700;
+}
+.funds td {
+  font-family: var(--font-body);
+}
+.funds td:nth-child(3),
+.funds td:nth-child(4),
+.funds td:nth-child(5) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--brand);
+}
+.funds .button.view-button {
+  min-width: 48px;
+  min-height: 20px;
+  padding: 0 10px;
+  /* Chicago stays crisp only at its native 12px; 11px blurs into mush. */
+  font-size: 12px;
+  line-height: 18px;
+}
+.funds td .badge {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.badge {
+  font-size: 11px;
+  background: var(--pane);
+  border: 1px solid var(--lo);
+}
+.offering-sheet table,
+.review-summary {
+  background: none;
+}
+.offering-sheet table th,
+.offering-sheet table td {
+  font: 12px/1.5 var(--font-body);
+  color: var(--ink);
+  background: none;
+  border-bottom: 1px solid var(--frame);
+}
+.offering-sheet table th {
+  font-weight: 700;
+}
+.offering-sheet th .mechanics-term {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.review-summary {
+  font-size: 12px;
+}
+.review-summary dt {
+  color: var(--ink-soft);
+}
+.review-summary dd {
+  font-family: var(--font-mono);
+  color: var(--brand);
+}
+@media (max-width: 800px) {
+  .funds-scroll {
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .funds table {
+    background: none;
+  }
+  .funds tbody tr {
+    background: var(--well);
+    border: 1px solid var(--outline);
+    box-shadow: 1px 1px 0 var(--outline);
+  }
+  .funds td {
+    border-bottom: 1px solid var(--pane);
+  }
+  /* View sits in the card head; Reserve is the last visible row. */
+  .funds td[data-label='Reserve'] {
+    border-bottom: 0;
+  }
+  .funds td::before {
+    font: 11px var(--font-chrome);
+    -webkit-font-smoothing: none;
+    color: var(--brand);
+  }
+}
+
+/* ---- Placards: figures, metrics and stat tiles ---- */
+.figures > div,
+.metrics > div,
+.raise-stats > div,
+.bond-stats > div,
+.offering-preview > div,
+.setup-progress li {
+  color: var(--ink);
+  background: var(--pane);
+  border: 1px solid var(--lo);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--frame);
+}
+.figures span,
+.metrics span,
+.raise-stats span,
+.bond-stats span,
+.offering-preview .mechanics-term > span {
+  font: 11px/1.3 var(--font-body);
+  color: var(--ink-soft);
+}
+.figures strong,
+.metrics strong,
+.raise-stats strong,
+.bond-stats strong,
+.offering-preview strong {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--brand);
+}
+.figures strong {
+  font-size: 18px;
+}
+.metrics strong,
+.raise-stats strong,
+.bond-stats strong,
+.offering-preview strong {
+  font-size: 14px;
+}
+.figures small,
+.metrics small,
+.offering-preview small,
+.offering-preview .mechanics-term > small {
+  font: 10px/1.3 var(--font-body);
+  color: var(--ink-soft);
+}
+.figures .mechanics-term,
+.metrics .mechanics-term,
+.offering-preview .mechanics-term {
+  color: inherit;
+}
+.setup-progress li.is-active {
+  border-color: var(--accent-3);
+}
+.setup-progress li.is-done {
+  opacity: 0.7;
+}
+.setup-step-mark {
+  color: var(--brand);
+}
+/* Status strips read as a sunken placard on the window face, not a white
+   box. */
+.notice {
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--lo),
+    inset -1px -1px 0 var(--hi);
+}
+.error,
+.load-error {
+  color: var(--danger);
+}
+.error {
+  background: var(--danger-bg);
+}
+.field-error {
+  color: var(--ink);
+}
+.field-error:not(.is-empty) {
+  padding-left: 16px;
+  background: var(--caution) no-repeat 0 1px / 12px 12px;
+}
+
+/* ---- Mechanics cards and diagrams ---- */
+.mechanics-grid article {
+  background: var(--well);
+  border: 1px solid var(--lo);
+  box-shadow: 1px 1px 0 var(--hi);
+}
+.mechanics-grid h3 {
+  color: var(--brand);
+  border-bottom: 1px solid var(--lo);
+}
+.mechanics-grid h3 .mechanics-term {
+  text-decoration: none;
+}
+.mechanics-grid p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.flywheel-board,
+.pair-board {
+  background: var(--well);
+  border: 1px solid var(--outline);
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+}
+.window-body .flywheel-board,
+.window-body .pair-board {
+  font-family: var(--font-body);
+}
+.about-facts {
+  background: var(--face);
+  border: 1px solid var(--lo);
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    1px 1px 0 var(--hi);
+}
+.about-facts dt {
+  color: var(--brand);
+}
+.about-body p,
+.fund-guide li,
+.offering-sheet p,
+.offering-sheet li {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---- Balloon help ---- */
+.mechanics-term {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-width: 0;
+  min-height: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  -webkit-font-smoothing: auto;
+}
+.action-row.mechanics-term {
+  text-decoration: none;
+}
+/* Help tag: square like the windows and menus, one-pixel frame and drop
+   shadow, lined up with the term. The wedge points at the term. */
+.mechanics-tip {
+  margin: 0;
+  padding: 5px 8px 6px;
+  font: 11px/1.45 var(--font-body);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--well);
+  border: 1px solid var(--outline);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.mechanics-tip::before,
+.mechanics-tip::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+.mechanics-tip::before {
+  bottom: -7px;
+  left: calc(var(--wedge-x, 16px) - 6px);
+  border-width: 7px 6px 0;
+  border-color: var(--outline) transparent transparent;
+}
+.mechanics-tip::after {
+  bottom: -5px;
+  left: calc(var(--wedge-x, 16px) - 4px);
+  border-width: 5px 4px 0;
+  border-color: var(--well) transparent transparent;
+}
+.mechanics-tip.is-below::before {
+  top: -7px;
+  bottom: auto;
+  border-width: 0 6px 7px;
+  border-color: transparent transparent var(--outline);
+}
+.mechanics-tip.is-below::after {
+  top: -5px;
+  bottom: auto;
+  border-width: 0 4px 5px;
+  border-color: transparent transparent var(--well);
+}
+.mechanics-tip-more {
+  font-weight: 700;
+}
+
+/* ---- Action desk list ---- */
+.action-group h3 {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+/* Action list: push buttons, the picked one pressed in BotBot green. */
+.action-row {
+  min-height: 20px;
+  font: 12px/16px var(--font-body);
+  color: var(--ink);
+  background: var(--face);
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+  box-shadow:
+    inset 1px 1px 0 var(--hi),
+    inset -1px -1px 0 var(--lo);
+}
+.action-row:active {
+  color: var(--hi);
+  background: var(--pin);
+  box-shadow:
+    inset 1px 1px 0 var(--ink-soft),
+    inset -1px -1px 0 var(--lo);
+}
+.action-row.is-selected {
+  color: var(--hi);
+  background: var(--brand);
+  box-shadow:
+    inset 1px 1px 0 var(--brand-lo),
+    inset -1px -1px 0 var(--brand-hi);
+}
+.action-row.is-disabled {
+  color: var(--disabled);
+  border-color: var(--disabled);
+  box-shadow: none;
+}
+.position-meta {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.position-meta strong {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--brand);
+}
+.progress-meta {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.raise-name,
+.bond-name {
+  color: var(--brand);
+}
+.raise-name strong,
+.bond-name strong {
+  font: 14px var(--font-chrome);
+  -webkit-font-smoothing: none;
+}
+.field-hint {
+  color: var(--ink-soft);
+}
+
+/* ---- Movable modal dialogs: waitlist and wallet ---- */
+.waitlist-dialog {
+  /* A 50% dither over the window behind. */
+  background: repeating-conic-gradient(var(--scrim) 0 25%, transparent 0 50%) 0
+    0 / 2px 2px;
+}
+.waitlist-card,
+.wallet-menu,
+.trade-confirm {
+  padding: 30px 16px 16px 60px;
+  text-align: left;
+}
+/* Drag strip: a pinstriped bar with no title and no boxes. */
+.waitlist-card::before,
+.wallet-menu::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 4px;
+  height: 14px;
+  background: var(--pinstripes);
+}
+.waitlist-card::after,
+.wallet-menu::after,
+.trade-confirm::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 30px;
+  width: 32px;
+  height: 32px;
+  background: url('./icons/note.svg') center / 32px 32px no-repeat;
+}
+.waitlist-card h3,
+.wallet-menu strong,
+.trade-confirm h3 {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.waitlist-card p,
+.wallet-menu p,
+.trade-confirm p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.wallet-menu button {
+  margin-top: 10px;
+}
+.wallet-menu [role='alert'] {
+  margin-top: 8px;
+  color: var(--danger);
+}
+.waitlist-card label {
+  color: var(--ink);
+}
+
+/* ---- Progress: accent bar, barber pole and chasing arrows ---- */
+.progress-track,
+.loading-bar {
+  background: var(--pane);
+  border: 1px solid var(--outline);
+  box-shadow:
+    inset 1px 1px 0 var(--lo),
+    inset -1px -1px 0 var(--hi);
+}
+.progress-fill {
+  background: linear-gradient(
+    to bottom,
+    var(--accent-1),
+    var(--accent-2) 35%,
+    var(--accent-3) 75%,
+    var(--accent-4)
+  );
+  box-shadow: 1px 0 0 var(--outline);
+}
+.progress-min {
+  background: var(--outline);
+}
+.loading {
+  font-size: 12px;
+  color: var(--ink);
+}
+.loading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.loading > span::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: url('./icons/chasing-arrows.svg') center / 16px 16px no-repeat;
+  animation: chase 0.8s steps(8) infinite;
+}
+.loading-fill {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent-3) 0 6px,
+    var(--accent-0) 6px 12px
+  );
+  background-size: 17px 17px;
+  animation: barber 0.6s linear infinite;
+}
+@keyframes barber {
+  to {
+    background-position: 17px 0;
+  }
+}
+.spinner {
+  background: url('./icons/chasing-arrows.svg') center / 16px 16px no-repeat;
+  animation: chase 0.8s steps(8) infinite;
+}
+@keyframes chase {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Slider: grooved track, downward-pointing thumb ---- */
+.range-field strong {
+  font: 11px var(--font-mono);
+  color: var(--brand);
+}
+input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 18px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--well);
+  border: 1px solid var(--outline);
+  box-shadow:
+    -1px -1px 0 var(--lo),
+    1px 1px 0 var(--hi);
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 16px;
+  margin-top: -9px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v10l-5.5 6L0 10z' fill='%23000'/%3E%3Cpath d='M1 1h9v8.6l-4.5 4.9L1 9.6z' fill='%2366cc8a'/%3E%3Cpath d='M1 1h9v1H2v8H1z' fill='%23ccffcc'/%3E%3Cpath d='M9 2h1v7.6l-1 1.1z' fill='%23006633'/%3E%3C/svg%3E")
+    center / 11px 16px no-repeat;
+}
+input[type='range']::-moz-range-track {
+  height: 6px;
+  background: var(--well);
+  border: 1px solid var(--outline);
+}
+input[type='range']::-moz-range-thumb {
+  width: 11px;
+  height: 16px;
+  border: 1px solid var(--outline);
+  border-radius: 0 0 5px 5px;
+  background: var(--accent-2);
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Machines at work on the desktop (see MachineField.tsx) ---- */
+.machine-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: 0.85;
+}
+.machine-icon {
+  image-rendering: pixelated;
+}
+/* Keeps the machines over the desktop colour and under the content. */
+:has(> .machine-field) {
+  isolation: isolate;
+}
+
+/* ---- Draggable windows (see dragWindows.ts) ---- */
+@media (min-width: 801px) {
+  .title-bar-row,
+  .masthead-row {
+    touch-action: none;
+    user-select: none;
+  }
+  [data-moved],
+  [data-dragging] {
+    position: relative;
+  }
+  /* Page columns must not clip a window dragged out over the desktop. */
+  .shell-page-directory > main.page-directory,
+  .about-body {
+    overflow: visible;
+  }
+  [data-dragging] {
+    /* Lift the window while it moves without touching its bevels. */
+    filter: drop-shadow(3px 3px 0 var(--menu-shadow));
+  }
+}
+
+/* ---- Flow polish: wizard, steppers and notices ---- */
+/* The wizard's hint strip keeps its room when empty, so errors never
+   push the form down. */
+.wizard-hint.is-empty {
+  visibility: hidden;
+}
+/* Offering steppers are small square push buttons beside the field. */
+.offering-edit .stepper {
+  width: 24px;
+  min-width: 0;
+  min-height: 22px;
+  padding: 0;
+  font: 14px/18px var(--font-chrome);
+}
+.offering-edit .offering-suffix {
+  font-size: 11px;
+}
+.panel > .notice {
+  margin-top: 0;
+}
+/* A fund tab that holds the next step: red, with an exclamation mark,
+   until the user opens it. */
+.fund-tablist .fund-tab.needs-attention,
+.fund-tablist .fund-tab.needs-attention:hover {
+  color: var(--hi);
+  background: var(--danger);
+  box-shadow:
+    inset 1px 1px 0 var(--danger-bg),
+    inset -1px 0 0 var(--outline),
+    1px 0 0 var(--outline);
+}
+.tab-alert {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  font: 11px/1 var(--font-chrome);
+  color: var(--danger);
+  background: var(--hi);
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+}
+/* The review sheet starts right under the wizard arrows. */
+.wizard-sheet .review {
+  margin-top: 0;
+  padding-top: 4px;
+}
+/* The action list sits inside the window frame, not on its edge. */
+.transaction-panel.panel > .action-board {
+  margin-left: 12px;
+}
+@media (max-width: 600px) {
+  .wizard-steps {
+    margin-inline: 6px;
+    padding-left: 0;
+  }
+  .wizard-steps li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .wizard-steps button {
+    width: 100%;
+    padding-inline: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wizard-steps button small {
+    display: none;
+  }
+}
+
+/* ---- Launch steps: one window per step ---- */
+.launch-steps {
+  display: grid;
+  gap: 8px;
+}
+.launch-step.is-done .title-bar-text h2 {
+  color: var(--brand);
+}
+.setup-flow {
+  display: grid;
+  gap: 8px;
+}
+.setup-flow > p {
+  margin: 0;
+}
+/* Room for one error, kept even when there is none: no jumps. */
+.setup-error {
+  min-height: calc(2.9em + 12px);
+  margin: 0;
+}
+.setup-error.is-empty {
+  visibility: hidden;
+}
+
+/* ---- Chicago only at 12px: its native size stays crisp, smaller sizes
+   blur into mush. ---- */
+.button,
+button:not(.title-box),
+.select-trigger,
+.select-option,
+th,
+.fund-tab,
+.eyebrow,
+.status-bar-row .status-bar-field,
+.menubar-clock,
+.desktop-icon span,
+.wallet-menu strong {
+  font-size: 12px;
+}
+
+/* Speaker icon centered in its menu bar slot. */
+.menubar .sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Right-click menu: same drop-down look as the menus and selects ---- */
+.context-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 170px;
+  padding: 2px 0;
+  outline: none;
+  user-select: none;
+}
+.context-separator {
+  height: 0;
+  margin: 3px 1px;
+  border-top: 1px dotted var(--lo);
+}
+.context-hint {
+  padding: 2px 12px 3px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  user-select: none;
+}
+
+/* ---- Desktop rubber-band selection box ---- */
+.marquee-box {
+  position: fixed;
+  z-index: 900;
+  pointer-events: none;
+  border: 1px dotted var(--outline);
+  background: rgb(0 102 51 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+body.is-selecting {
+  user-select: none;
+  touch-action: none;
+}
+/* Freeze the desktop scroll while the selection box is out so the drag
+   draws instead of scrolling the page. */
+body.is-selecting .shell {
+  overflow: hidden;
+}
+/* A token logo in front of a field label, e.g. the reserve coin. */
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.field-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+/* Launch steps: the way on to the fund once it is live. */
+.launch-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---- Irreversible actions: red button, red warning, red window title ---- */
+.button.danger,
+button.danger:not(.title-box) {
+  color: var(--hi);
+  background: var(--danger);
+  border-color: var(--outline);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.35),
+    inset -1px -1px 0 rgb(0 0 0 / 0.35);
+}
+.button.danger:hover:not(:disabled),
+button.danger:not(.title-box):hover:not(:disabled) {
+  background: #8a0000;
+}
+.button.danger:disabled,
+button.danger:not(.title-box):disabled {
+  color: var(--hi);
+  background: #c98a8a;
+}
+.notice.danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+.danger-window .title-bar-text h2 {
+  color: var(--danger);
+}
+.text-button.danger-text {
+  color: var(--danger);
+}
+.confirm-check {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.confirm-check input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  background: var(--well);
+  border: 1px solid var(--outline);
+  box-shadow: none;
+  display: grid;
+  place-content: center;
+}
+.confirm-check input[type='checkbox']:checked::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background:
+    linear-gradient(
+      45deg,
+      transparent 45%,
+      var(--outline) 45% 55%,
+      transparent 55%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 45%,
+      var(--outline) 45% 55%,
+      transparent 55%
+    );
+}
+.confirm-check input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.confirm-check span {
+  flex: 1;
+}
+
+/* Manager steps: each action in a step has its own heading. */
+.step-action + .step-action {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dotted var(--lo);
+}
+.step-action h3 {
+  margin: 0 0 2px;
+  font-size: 12px;
+}
+.step-action p {
+  margin: 0 0 6px;
+}
+
+/* ---- Trade palette, ticket and confirm ---- */
+button.menubar-glyph {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+  min-height: 0;
+}
+.menu-shortcut {
+  float: right;
+  margin-left: 24px;
+  font: inherit;
+}
+.trade-confirm-scrim {
+  /* A 50% dither over the desktop behind. */
+  background: repeating-conic-gradient(var(--scrim) 0 25%, transparent 0 50%) 0
+    0 / 2px 2px;
+}
+.trade-confirm-strip {
+  background: var(--pinstripes);
+  cursor: move;
+}
+.trade-confirm-summary p {
+  margin: 0 0 4px;
+}
+.trade-side.is-active {
+  color: var(--hi);
+  background: var(--brand);
+  box-shadow:
+    inset 1px 1px 0 var(--brand-lo),
+    inset -1px -1px 0 var(--brand-hi);
+}
+.trade-pay input {
+  font-family: var(--font-mono);
+}
+.trade-label,
+.trade-quote dt,
+.trade-balance {
+  color: var(--ink-soft);
+}
+.trade-quote dd {
+  color: var(--ink);
+}
+.trade-quote dd[data-testid='trade-get'] {
+  color: var(--brand);
+  font-weight: 700;
+}
+.trade-problem,
+.trade-error,
+.trade-confirm .trade-caution {
+  color: var(--danger);
+}
+.trade-options {
+  border: 1px solid var(--lo);
+  box-shadow: 1px 1px 0 var(--hi);
+}
+.trade-foot {
+  color: var(--ink-soft);
+  border-top: 1px dotted var(--lo);
+}
+
+/* ---- Touch: finger-sized targets on phones and tablets ----
+   Controls keep their Platinum size and type; an invisible 44px pad
+   takes the tap. iOS focus zoom is stopped in the viewport tag
+   (stopFocusZoom in platform.ts), so fields keep their 12px type.
+   Kept last so it wins over the fixed sizes above. */
+@media (pointer: coarse) {
+  :where(
+    .menubar a,
+    .menubar button,
+    .button,
+    button:not([class]),
+    .stepper,
+    .sort-header,
+    .fund-tab,
+    .wizard-steps button,
+    .text-button,
+    .mechanics-term,
+    .title-box
+  ) {
+    position: relative;
+  }
+  .menubar a::after,
+  .menubar button::after,
+  .button::after,
+  :where(button:not([class]))::after,
+  .stepper::after,
+  .sort-header::after,
+  .fund-tab::after,
+  .wizard-steps button::after,
+  .text-button::after,
+  .mechanics-term::after,
+  button.title-box::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  /* Stacked menu rows: no pad, or it would take the next row's tap. */
+  :is(.wallet-menu, header.is-hamburger nav, [role='menu'], [role='listbox'])
+    :is(a, button, .button)::after {
+    content: none;
+  }
+
+  /* Drop-down menus: roomier rows, same type. */
+  .select-option,
+  [role='menuitem'] {
+    min-height: 32px;
+  }
+
+  /* Check boxes: the whole label row is the target. */
+  .confirm-check {
+    align-items: center;
+    min-height: 32px;
+  }
+}
+
+/* Wide tools say so on phones but stay usable. */
+.narrow-note {
+  display: none;
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+@media (max-width: 800px) {
+  .narrow-note {
+    display: block;
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+  <!-- Original manual icon: a dog-eared document with ruled lines. -->
+  <path d="M6 2h14l7 7v21H6z" fill="#000"/>
+  <path d="M7 3h12v7h7v19H7z" fill="#fff"/>
+  <path d="M20 4l5 5h-5z" fill="#ccc"/>
+  <path d="M9 13h14v1H9zM9 16h14v1H9zM9 19h14v1H9zM9 22h10v1H9z" fill="#669966"/>
+  <path d="M9 6h7v4H9z" fill="#1f4a32"/>
+  <path d="M10 7h5v2h-5z" fill="#ccffcc"/>
+</svg>

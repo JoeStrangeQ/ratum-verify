@@ -1,0 +1,400 @@
+import { decodeBase58 } from './base58.mjs';
+
+const ELF_MAGIC = [0x7f, 0x45, 0x4c, 0x46];
+const SHT_SYMTAB = 2;
+const SHT_STRTAB = 3;
+const SHT_NOBITS = 8;
+const SHT_DYNSYM = 11;
+const SHF_WRITE = 0x1;
+const SHF_ALLOC = 0x2;
+const SHF_EXECINSTR = 0x4;
+
+// Classical precompile program IDs whose embedded 32-byte keys indicate
+// hardcoded classical signature verification inside an sBPF binary.
+const CLASSICAL_PRECOMPILES = [
+  {
+    name: 'Ed25519SigVerify',
+    address: 'Ed25519SigVerify111111111111111111111111111',
+    bytes: decodeBase58('Ed25519SigVerify111111111111111111111111111'),
+    severity: 'blocking',
+    reason: 'Hardcodes Ed25519 signature precompile (quantum-vulnerable)',
+  },
+  {
+    name: 'KeccakSecp256k1',
+    address: 'KeccakSecp256k11111111111111111111111111111',
+    bytes: decodeBase58('KeccakSecp256k11111111111111111111111111111'),
+    severity: 'blocking',
+    reason: 'Hardcodes Secp256k1 ECDSA precompile (quantum-vulnerable)',
+  },
+  {
+    name: 'Secp256r1SigVerify',
+    address: 'Secp256r1SigVerify1111111111111111111111111',
+    bytes: decodeBase58('Secp256r1SigVerify1111111111111111111111111'),
+    severity: 'blocking',
+    reason: 'Hardcodes Secp256r1 (P-256) precompile (quantum-vulnerable)',
+  },
+];
+
+const CLASSICAL_SYSCALLS = new Set([
+  'sol_secp256k1_recover',
+  'sol_alt_bn128_group_op',
+  'sol_alt_bn128_compression',
+]);
+
+const CURVE_SYSCALLS = new Set([
+  'sol_curve_validate_point',
+  'sol_curve_group_op',
+  'sol_curve_multiscalar_mul',
+  'sol_curve_pairing_map',
+]);
+
+const KNOWN_SOLANA_SYSCALLS = [
+  'abort',
+  'sol_panic_',
+  'sol_log_',
+  'sol_log_64_',
+  'sol_log_compute_units_',
+  'sol_log_pubkey',
+  'sol_log_data',
+  'sol_create_program_address',
+  'sol_try_find_program_address',
+  'sol_sha256',
+  'sol_keccak256',
+  'sol_secp256k1_recover',
+  'sol_blake3',
+  'sol_zk_token_elgamal_op',
+  'sol_zk_token_elgamal_op_with_lo_hi',
+  'sol_zk_token_elgamal_op_with_scalar',
+  'sol_get_clock_sysvar',
+  'sol_get_epoch_schedule_sysvar',
+  'sol_get_fees_sysvar',
+  'sol_get_rent_sysvar',
+  'sol_get_last_restart_slot',
+  'sol_get_epoch_rewards_sysvar',
+  'sol_get_sysvar',
+  'sol_get_epoch_stake',
+  'sol_memcpy_',
+  'sol_memmove_',
+  'sol_memcmp_',
+  'sol_memset_',
+  'sol_invoke_signed_c',
+  'sol_invoke_signed_rust',
+  'sol_set_return_data',
+  'sol_get_return_data',
+  'sol_get_processed_sibling_instruction',
+  'sol_get_stack_height',
+  'sol_curve_validate_point',
+  'sol_curve_group_op',
+  'sol_curve_multiscalar_mul',
+  'sol_curve_pairing_map',
+  'sol_alt_bn128_group_op',
+  'sol_alt_bn128_compression',
+  'sol_big_mod_exp',
+  'sol_poseidon',
+  'sol_remaining_compute_units',
+];
+
+function murmur3_32(str) {
+  const data = new TextEncoder().encode(str);
+  let h = 0;
+  const nblocks = Math.floor(data.length / 4);
+  for (let i = 0; i < nblocks; i++) {
+    let k = (data[i * 4] | (data[i * 4 + 1] << 8) | (data[i * 4 + 2] << 16) | (data[i * 4 + 3] << 24)) >>> 0;
+    k = Math.imul(k, 0xcc9e2d51) >>> 0;
+    k = ((k << 15) | (k >>> 17)) >>> 0;
+    k = Math.imul(k, 0x1b873593) >>> 0;
+    h = (h ^ k) >>> 0;
+    h = ((h << 13) | (h >>> 19)) >>> 0;
+    h = (Math.imul(h, 5) + 0xe6546b64) >>> 0;
+  }
+  let k1 = 0;
+  const tail = nblocks * 4;
+  const rem = data.length & 3;
+  if (rem === 3) k1 ^= data[tail + 2] << 16;
+  if (rem >= 2) k1 ^= data[tail + 1] << 8;
+  if (rem >= 1) {
+    k1 ^= data[tail];
+    k1 = Math.imul(k1, 0xcc9e2d51) >>> 0;
+    k1 = ((k1 << 15) | (k1 >>> 17)) >>> 0;
+    k1 = Math.imul(k1, 0x1b873593) >>> 0;
+    h = (h ^ k1) >>> 0;
+  }
+  h = (h ^ data.length) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h >>> 0;
+}
+
+const SYSCALL_BY_HASH = new Map(KNOWN_SOLANA_SYSCALLS.map((name) => [murmur3_32(name), name]));
+
+function readU16(view, off) {
+  return view.getUint16(off, true);
+}
+function readU32(view, off) {
+  return view.getUint32(off, true);
+}
+function readU64(view, off) {
+  return Number(view.getBigUint64(off, true));
+}
+
+function readCString(bytes, start, end) {
+  if (start < 0 || start >= end) return '';
+  let i = start;
+  while (i < end && bytes[i] !== 0) i++;
+  return new TextDecoder().decode(bytes.subarray(start, i));
+}
+
+function containsSubarray(haystack, needle) {
+  if (needle.length === 0 || haystack.length < needle.length) return -1;
+  outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+    if (haystack[i] !== needle[0]) continue;
+    for (let j = 1; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+
+export async function sha256Hex(bytes) {
+  if (globalThis.crypto?.subtle) {
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  const { createHash } = await import('node:crypto');
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+export function detectSbpfVersion(eFlags, eMachine) {
+  if (eMachine === 263) {
+    if (eFlags === 0) return 'sBPF v0';
+    if (eFlags === 1) return 'sBPF v1';
+    if (eFlags === 2) return 'sBPF v2';
+    if (eFlags === 3) return 'sBPF v3';
+    if (eFlags === 4) return 'sBPF v4';
+    return `sBPF v${eFlags}`;
+  }
+  if (eFlags === 0x20) return 'sBPF v2';
+  return `sBPF v${eFlags}`;
+}
+
+/**
+ * Parse a Solana sBPF ELF64 binary (works in both Node and Browser).
+ * Computes canonical ELF end (stripping trailing RPC zero padding),
+ * extracts .text slots, writable sections, exact syscalls, and runs
+ * static Post-Quantum Cryptography (PQC) readiness analysis.
+ */
+export async function analyzeElf(rawBytes) {
+  const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
+  if (bytes.length < 64) {
+    throw new Error(`ELF too small (${bytes.length} bytes)`);
+  }
+  for (let i = 0; i < 4; i++) {
+    if (bytes[i] !== ELF_MAGIC[i]) {
+      throw new Error('Not a valid ELF binary (bad magic)');
+    }
+  }
+  if (bytes[4] !== 2) throw new Error(`Unsupported ELF class ${bytes[4]} (expected ELF64)`);
+  if (bytes[5] !== 1) throw new Error(`Unsupported ELF endianness ${bytes[5]} (expected LE)`);
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const eMachine = readU16(view, 18);
+  const eEntry = readU64(view, 24);
+  const ePhoff = readU64(view, 32);
+  const eShoff = readU64(view, 40);
+  const eFlags = readU32(view, 48);
+  const ePhentsize = readU16(view, 54);
+  const ePhnum = readU16(view, 56);
+  const eShentsize = readU16(view, 58);
+  const eShnum = readU16(view, 60);
+  const eShstrndx = readU16(view, 62);
+
+  let canonicalEnd = 64;
+  if (ePhoff > 0 && ePhnum > 0) {
+    canonicalEnd = Math.max(canonicalEnd, ePhoff + ePhnum * ePhentsize);
+    for (let i = 0; i < ePhnum; i++) {
+      const off = ePhoff + i * ePhentsize;
+      if (off + 56 > bytes.length) break;
+      const pOffset = readU64(view, off + 8);
+      const pFilesz = readU64(view, off + 32);
+      canonicalEnd = Math.max(canonicalEnd, pOffset + pFilesz);
+    }
+  }
+
+  const sections = [];
+  if (eShoff > 0 && eShnum > 0 && eShoff + eShnum * eShentsize <= bytes.length) {
+    canonicalEnd = Math.max(canonicalEnd, eShoff + eShnum * eShentsize);
+    let shstrOff = 0;
+    let shstrEnd = 0;
+    if (eShstrndx < eShnum) {
+      const sOff = eShoff + eShstrndx * eShentsize;
+      shstrOff = readU64(view, sOff + 24);
+      shstrEnd = shstrOff + readU64(view, sOff + 32);
+    }
+
+    for (let i = 0; i < eShnum; i++) {
+      const off = eShoff + i * eShentsize;
+      const shName = readU32(view, off);
+      const shType = readU32(view, off + 4);
+      const shFlags = readU64(view, off + 8);
+      const shAddr = readU64(view, off + 16);
+      const shOffset = readU64(view, off + 24);
+      const shSize = readU64(view, off + 32);
+      const shLink = readU32(view, off + 40);
+      const shEntsize = readU64(view, off + 56);
+      const name = shstrEnd > shstrOff ? readCString(bytes, shstrOff + shName, Math.min(shstrEnd, bytes.length)) : '';
+
+      if (shType !== SHT_NOBITS && shOffset + shSize <= bytes.length) {
+        canonicalEnd = Math.max(canonicalEnd, shOffset + shSize);
+      }
+
+      sections.push({
+        index: i,
+        name,
+        type: shType,
+        flags: shFlags,
+        addr: shAddr,
+        offset: shOffset,
+        size: shSize,
+        link: shLink,
+        entsize: shEntsize,
+      });
+    }
+  }
+
+  const trimmedLen = Math.min(canonicalEnd, bytes.length);
+  const canonicalBytes = bytes.subarray(0, trimmedLen);
+  const sha256 = await sha256Hex(canonicalBytes);
+
+  // Code size & sBPF instruction slots
+  const textSec = sections.find((s) => s.name === '.text')
+    || sections.find((s) => (s.flags & SHF_EXECINSTR) !== 0);
+  const textBytes = textSec ? textSec.size : 0;
+  const instructionSlots = Math.floor(textBytes / 8);
+
+  // Writable allocated sections (.data, .bss, .data.rel.ro excluded if read-only)
+  const writableSections = sections
+    .filter((s) => (s.flags & (SHF_WRITE | SHF_ALLOC)) === (SHF_WRITE | SHF_ALLOC) && s.size > 0)
+    .map((s) => ({ name: s.name || `sec#${s.index}`, size: s.size }));
+  const writableBytes = writableSections.reduce((acc, s) => acc + s.size, 0);
+
+  // Extract external syscalls from .dynsym (and fallback .symtab)
+  const syscallSet = new Set();
+  for (const sec of sections) {
+    if (sec.type !== SHT_DYNSYM && sec.type !== SHT_SYMTAB) continue;
+    const strSec = sections[sec.link];
+    if (!strSec || strSec.type !== SHT_STRTAB) continue;
+    const entSize = sec.entsize || 24;
+    const count = Math.floor(sec.size / entSize);
+    const strStart = strSec.offset;
+    const strEnd = Math.min(strStart + strSec.size, bytes.length);
+
+    for (let i = 0; i < count; i++) {
+      const symOff = sec.offset + i * entSize;
+      if (symOff + 24 > bytes.length) break;
+      const stName = readU32(view, symOff);
+      const stShndx = readU16(view, symOff + 6);
+      if (stShndx !== 0) continue; // only undefined external imports
+      const symName = readCString(bytes, strStart + stName, strEnd);
+      if (!symName) continue;
+      if (
+        symName.startsWith('sol_')
+        || symName === 'abort'
+        || symName === 'sol_panic_'
+      ) {
+        syscallSet.add(symName);
+      }
+    }
+  }
+
+  // Also scan .text for direct sBPF syscall invocations: opcode 0x85 with src==0 (sBPF v3 & static calls)
+  if (textSec && textSec.offset + textSec.size <= bytes.length) {
+    const start = textSec.offset;
+    const end = start + textSec.size;
+    for (let pos = start; pos + 8 <= end; pos += 8) {
+      const op = bytes[pos];
+      if (op === 0x18) {
+        pos += 8; // skip 2nd slot of 16-byte lddw
+        continue;
+      }
+      if (op === 0x85 && (bytes[pos + 1] >> 4) === 0) {
+        const imm = view.getUint32(pos + 4, true);
+        const match = SYSCALL_BY_HASH.get(imm);
+        if (match) syscallSet.add(match);
+      }
+    }
+  }
+  const syscalls = Array.from(syscallSet).sort();
+
+  // PQC Readiness Audit
+  const pqcFindings = [];
+  for (const pre of CLASSICAL_PRECOMPILES) {
+    const pos = containsSubarray(canonicalBytes, pre.bytes);
+    if (pos >= 0) {
+      pqcFindings.push({
+        kind: 'precompile',
+        name: pre.name,
+        address: pre.address,
+        offset: pos,
+        severity: pre.severity,
+        reason: pre.reason,
+      });
+    }
+  }
+  for (const sc of syscalls) {
+    if (CLASSICAL_SYSCALLS.has(sc)) {
+      pqcFindings.push({
+        kind: 'syscall',
+        name: sc,
+        severity: 'blocking',
+        reason: `Invokes quantum-vulnerable classical cryptography syscall (${sc})`,
+      });
+    } else if (CURVE_SYSCALLS.has(sc)) {
+      pqcFindings.push({
+        kind: 'syscall',
+        name: sc,
+        severity: 'warning',
+        reason: `Uses elliptic-curve syscall (${sc}) — verify whether used for auth or PDA/ZK`,
+      });
+    }
+  }
+
+  const hasBlocking = pqcFindings.some((f) => f.severity === 'blocking');
+  const hasWarning = pqcFindings.some((f) => f.severity === 'warning');
+  const pqc = {
+    grade: hasBlocking ? 'C' : hasWarning ? 'B' : 'A',
+    status: hasBlocking
+      ? 'CLASSICAL-LOCKED'
+      : hasWarning
+        ? 'REVIEW-CURVE-OPS'
+        : 'PQC-READY',
+    summary: hasBlocking
+      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires migration for post-quantum signers.'
+      : hasWarning
+        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve syscalls — review whether auth delegates purely to native isSigner.'
+        : 'Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).',
+    findings: pqcFindings,
+  };
+
+  return {
+    elfBytes: canonicalBytes.length,
+    rawAccountBytes: bytes.length,
+    sha256,
+    eMachine,
+    eFlags,
+    eEntry,
+    sbpfVersion: detectSbpfVersion(eFlags, eMachine),
+    textBytes,
+    instructionSlots,
+    writableSections,
+    writableBytes,
+    syscalls,
+    syscallCount: syscalls.length,
+    pqc,
+  };
+}

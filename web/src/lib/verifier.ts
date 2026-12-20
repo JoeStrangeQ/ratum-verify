@@ -1,0 +1,496 @@
+// Browser-native Solana sBPF ELF64 parser, RPC dumper, and PQC-readiness engine.
+// Mirrors cli/src/elf.mjs + cli/src/rpc.mjs with zero external dependencies.
+
+const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const MAP = new Int16Array(128).fill(-1);
+for (let i = 0; i < ALPHABET.length; i++) MAP[ALPHABET.charCodeAt(i)] = i;
+
+export const DEFAULT_MAINNET_RPC = 'https://solana-rpc.publicnode.com';
+export const DEFAULT_DEVNET_RPC = 'https://api.devnet.solana.com';
+
+const LOADER_V3 = 'BPFLoaderUpgradeab1e11111111111111111111111';
+const LOADER_V2 = 'BPFLoader2111111111111111111111111111111111';
+const LOADER_V1 = 'BPFLoader1111111111111111111111111111111111';
+const LOADER_V4 = 'LoaderV411111111111111111111111111111111111';
+
+export interface PqcFinding {
+  kind: 'precompile' | 'syscall';
+  name: string;
+  address?: string;
+  offset?: number;
+  severity: 'blocking' | 'warning';
+  reason: string;
+}
+
+export interface PqcReport {
+  grade: 'A' | 'B' | 'C';
+  status: 'PQC-READY' | 'REVIEW-CURVE-OPS' | 'CLASSICAL-LOCKED';
+  summary: string;
+  findings: PqcFinding[];
+}
+
+export interface ElfAnalysis {
+  elfBytes: number;
+  rawAccountBytes: number;
+  sha256: string;
+  eMachine: number;
+  eFlags: number;
+  sbpfVersion: string;
+  textBytes: number;
+  instructionSlots: number;
+  writableSections: { name: string; size: number }[];
+  writableBytes: number;
+  syscalls: string[];
+  syscallCount: number;
+  pqc: PqcReport;
+}
+
+export interface ProgramInspection {
+  programId: string;
+  rpcUrl: string;
+  loader: string;
+  immutable: boolean;
+  upgradeAuthority: string | null;
+  programDataAddress: string | null;
+  lastDeployedSlot: number | null;
+  slotFetched: number | null;
+  elf: ElfAnalysis;
+}
+
+export interface IndexedProgram {
+  name: string;
+  category: string;
+  language: string;
+  programId: string;
+  checkers: string[];
+  repo: string;
+  loader: string;
+  immutable: boolean;
+  upgradeAuthority: string | null;
+  lastDeployedSlot: number | null;
+  elfBytes: number;
+  sbpfVersion: string;
+  instructionSlots: number;
+  writableBytes: number;
+  sha256: string;
+  syscallCount: number;
+  syscalls: string[];
+  pqc: PqcReport;
+}
+
+export function decodeBase58(str: string): Uint8Array {
+  if (!str) throw new Error('Invalid base58 string');
+  let zeros = 0;
+  while (zeros < str.length && str[zeros] === '1') zeros++;
+  const bytes = [0];
+  for (let i = zeros; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    const val = code < 128 ? MAP[code] : -1;
+    if (val < 0) throw new Error(`Invalid base58 character '${str[i]}'`);
+    let carry = val;
+    for (let j = 0; j < bytes.length; j++) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 0xff;
+      carry >>= 8;
+    }
+    while (carry > 0) {
+      bytes.push(carry & 0xff);
+      carry >>= 8;
+    }
+  }
+  while (bytes.length > 0 && bytes[bytes.length - 1] === 0) bytes.pop();
+  const out = new Uint8Array(zeros + bytes.length);
+  for (let i = 0; i < bytes.length; i++) out[zeros + i] = bytes[bytes.length - 1 - i];
+  return out;
+}
+
+export function encodeBase58(bytes: Uint8Array): string {
+  let zeros = 0;
+  while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+  const digits = [0];
+  for (let i = zeros; i < bytes.length; i++) {
+    let carry = bytes[i];
+    for (let j = 0; j < digits.length; j++) {
+      carry += digits[j] << 8;
+      digits[j] = carry % 58;
+      carry = Math.floor(carry / 58);
+    }
+    while (carry > 0) {
+      digits.push(carry % 58);
+      carry = Math.floor(carry / 58);
+    }
+  }
+  while (digits.length > 0 && digits[digits.length - 1] === 0) digits.pop();
+  let out = '1'.repeat(zeros);
+  for (let i = digits.length - 1; i >= 0; i--) out += ALPHABET[digits[i]];
+  return out;
+}
+
+export function isValidPubkey(str: string): boolean {
+  try {
+    return decodeBase58(str).length === 32;
+  } catch {
+    return false;
+  }
+}
+
+const KNOWN_SOLANA_SYSCALLS = [
+  'abort', 'sol_panic_', 'sol_log_', 'sol_log_64_', 'sol_log_compute_units_',
+  'sol_log_pubkey', 'sol_log_data', 'sol_create_program_address',
+  'sol_try_find_program_address', 'sol_sha256', 'sol_keccak256',
+  'sol_secp256k1_recover', 'sol_blake3', 'sol_zk_token_elgamal_op',
+  'sol_zk_token_elgamal_op_with_lo_hi', 'sol_zk_token_elgamal_op_with_scalar',
+  'sol_get_clock_sysvar', 'sol_get_epoch_schedule_sysvar', 'sol_get_fees_sysvar',
+  'sol_get_rent_sysvar', 'sol_get_last_restart_slot', 'sol_get_epoch_rewards_sysvar',
+  'sol_get_sysvar', 'sol_get_epoch_stake', 'sol_memcpy_', 'sol_memmove_',
+  'sol_memcmp_', 'sol_memset_', 'sol_invoke_signed_c', 'sol_invoke_signed_rust',
+  'sol_set_return_data', 'sol_get_return_data', 'sol_get_processed_sibling_instruction',
+  'sol_get_stack_height', 'sol_curve_validate_point', 'sol_curve_group_op',
+  'sol_curve_multiscalar_mul', 'sol_curve_pairing_map', 'sol_alt_bn128_group_op',
+  'sol_alt_bn128_compression', 'sol_big_mod_exp', 'sol_poseidon',
+  'sol_remaining_compute_units',
+];
+
+function murmur3_32(str: string): number {
+  const data = new TextEncoder().encode(str);
+  let h = 0;
+  const nblocks = Math.floor(data.length / 4);
+  for (let i = 0; i < nblocks; i++) {
+    let k = (data[i * 4] | (data[i * 4 + 1] << 8) | (data[i * 4 + 2] << 16) | (data[i * 4 + 3] << 24)) >>> 0;
+    k = Math.imul(k, 0xcc9e2d51) >>> 0;
+    k = ((k << 15) | (k >>> 17)) >>> 0;
+    k = Math.imul(k, 0x1b873593) >>> 0;
+    h = (h ^ k) >>> 0;
+    h = ((h << 13) | (h >>> 19)) >>> 0;
+    h = (Math.imul(h, 5) + 0xe6546b64) >>> 0;
+  }
+  let k1 = 0;
+  const tail = nblocks * 4;
+  const rem = data.length & 3;
+  if (rem === 3) k1 ^= data[tail + 2] << 16;
+  if (rem >= 2) k1 ^= data[tail + 1] << 8;
+  if (rem >= 1) {
+    k1 ^= data[tail];
+    k1 = Math.imul(k1, 0xcc9e2d51) >>> 0;
+    k1 = ((k1 << 15) | (k1 >>> 17)) >>> 0;
+    k1 = Math.imul(k1, 0x1b873593) >>> 0;
+    h = (h ^ k1) >>> 0;
+  }
+  h = (h ^ data.length) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h >>> 0;
+}
+
+const SYSCALL_BY_HASH = new Map(KNOWN_SOLANA_SYSCALLS.map((n) => [murmur3_32(n), n]));
+
+const CLASSICAL_PRECOMPILES = [
+  {
+    name: 'Ed25519SigVerify',
+    address: 'Ed25519SigVerify111111111111111111111111111',
+    bytes: decodeBase58('Ed25519SigVerify111111111111111111111111111'),
+    severity: 'blocking' as const,
+    reason: 'Hardcodes Ed25519 signature precompile (quantum-vulnerable)',
+  },
+  {
+    name: 'KeccakSecp256k1',
+    address: 'KeccakSecp256k11111111111111111111111111111',
+    bytes: decodeBase58('KeccakSecp256k11111111111111111111111111111'),
+    severity: 'blocking' as const,
+    reason: 'Hardcodes Secp256k1 ECDSA precompile (quantum-vulnerable)',
+  },
+  {
+    name: 'Secp256r1SigVerify',
+    address: 'Secp256r1SigVerify1111111111111111111111111',
+    bytes: decodeBase58('Secp256r1SigVerify1111111111111111111111111'),
+    severity: 'blocking' as const,
+    reason: 'Hardcodes Secp256r1 (P-256) precompile (quantum-vulnerable)',
+  },
+];
+
+const CLASSICAL_SYSCALLS = new Set([
+  'sol_secp256k1_recover',
+  'sol_alt_bn128_group_op',
+  'sol_alt_bn128_compression',
+]);
+
+const CURVE_SYSCALLS = new Set([
+  'sol_curve_validate_point',
+  'sol_curve_group_op',
+  'sol_curve_multiscalar_mul',
+  'sol_curve_pairing_map',
+]);
+
+function readCString(bytes: Uint8Array, start: number, end: number): string {
+  if (start < 0 || start >= end) return '';
+  let i = start;
+  while (i < end && bytes[i] !== 0) i++;
+  return new TextDecoder().decode(bytes.subarray(start, i));
+}
+
+function containsSubarray(haystack: Uint8Array, needle: Uint8Array): number {
+  if (!needle.length || haystack.length < needle.length) return -1;
+  outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+    if (haystack[i] !== needle[0]) continue;
+    for (let j = 1; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await crypto.subtle.digest('SHA-256', copy.buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
+  if (bytes.length < 64 || bytes[0] !== 0x7f || bytes[1] !== 0x45 || bytes[2] !== 0x4c || bytes[3] !== 0x46) {
+    throw new Error('Not a valid ELF64 sBPF binary');
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const u16 = (o: number) => view.getUint16(o, true);
+  const u32 = (o: number) => view.getUint32(o, true);
+  const u64 = (o: number) => Number(view.getBigUint64(o, true));
+
+  const eMachine = u16(18);
+  const ePhoff = u64(32);
+  const eShoff = u64(40);
+  const eFlags = u32(48);
+  const ePhentsize = u16(54);
+  const ePhnum = u16(56);
+  const eShentsize = u16(58);
+  const eShnum = u16(60);
+  const eShstrndx = u16(62);
+
+  let canonicalEnd = 64;
+  if (ePhoff > 0 && ePhnum > 0) {
+    canonicalEnd = Math.max(canonicalEnd, ePhoff + ePhnum * ePhentsize);
+    for (let i = 0; i < ePhnum; i++) {
+      const off = ePhoff + i * ePhentsize;
+      if (off + 56 > bytes.length) break;
+      canonicalEnd = Math.max(canonicalEnd, u64(off + 8) + u64(off + 32));
+    }
+  }
+
+  interface Sec {
+    index: number;
+    name: string;
+    type: number;
+    flags: number;
+    offset: number;
+    size: number;
+    link: number;
+    entsize: number;
+  }
+  const sections: Sec[] = [];
+  if (eShoff > 0 && eShnum > 0 && eShoff + eShnum * eShentsize <= bytes.length) {
+    canonicalEnd = Math.max(canonicalEnd, eShoff + eShnum * eShentsize);
+    let shstrOff = 0;
+    let shstrEnd = 0;
+    if (eShstrndx < eShnum) {
+      const sOff = eShoff + eShstrndx * eShentsize;
+      shstrOff = u64(sOff + 24);
+      shstrEnd = shstrOff + u64(sOff + 32);
+    }
+    for (let i = 0; i < eShnum; i++) {
+      const off = eShoff + i * eShentsize;
+      const shName = u32(off);
+      const shType = u32(off + 4);
+      const shFlags = u64(off + 8);
+      const shOffset = u64(off + 24);
+      const shSize = u64(off + 32);
+      const shLink = u32(off + 40);
+      const shEntsize = u64(off + 56);
+      const name = shstrEnd > shstrOff ? readCString(bytes, shstrOff + shName, Math.min(shstrEnd, bytes.length)) : '';
+      if (shType !== 8 && shOffset + shSize <= bytes.length) {
+        canonicalEnd = Math.max(canonicalEnd, shOffset + shSize);
+      }
+      sections.push({ index: i, name, type: shType, flags: shFlags, offset: shOffset, size: shSize, link: shLink, entsize: shEntsize });
+    }
+  }
+
+  const canonicalBytes = bytes.subarray(0, Math.min(canonicalEnd, bytes.length));
+  const sha256 = await sha256Hex(canonicalBytes);
+
+  const textSec = sections.find((s) => s.name === '.text') || sections.find((s) => (s.flags & 0x4) !== 0);
+  const textBytes = textSec ? textSec.size : 0;
+  const instructionSlots = Math.floor(textBytes / 8);
+
+  const writableSections = sections
+    .filter((s) => (s.flags & 0x3) === 0x3 && s.size > 0)
+    .map((s) => ({ name: s.name || `sec#${s.index}`, size: s.size }));
+  const writableBytes = writableSections.reduce((acc, s) => acc + s.size, 0);
+
+  const syscallSet = new Set<string>();
+  for (const sec of sections) {
+    if (sec.type !== 11 && sec.type !== 2) continue;
+    const strSec = sections[sec.link];
+    if (!strSec || strSec.type !== 3) continue;
+    const entSize = sec.entsize || 24;
+    const count = Math.floor(sec.size / entSize);
+    const strEnd = Math.min(strSec.offset + strSec.size, bytes.length);
+    for (let i = 0; i < count; i++) {
+      const symOff = sec.offset + i * entSize;
+      if (symOff + 24 > bytes.length) break;
+      if (u16(symOff + 6) !== 0) continue;
+      const symName = readCString(bytes, strSec.offset + u32(symOff), strEnd);
+      if (symName.startsWith('sol_') || symName === 'abort') syscallSet.add(symName);
+    }
+  }
+  if (textSec && textSec.offset + textSec.size <= bytes.length) {
+    for (let pos = textSec.offset; pos + 8 <= textSec.offset + textSec.size; pos += 8) {
+      const op = bytes[pos];
+      if (op === 0x18) { pos += 8; continue; }
+      if (op === 0x85 && (bytes[pos + 1] >> 4) === 0) {
+        const match = SYSCALL_BY_HASH.get(view.getUint32(pos + 4, true));
+        if (match) syscallSet.add(match);
+      }
+    }
+  }
+  const syscalls = Array.from(syscallSet).sort();
+
+  const findings: PqcFinding[] = [];
+  for (const pre of CLASSICAL_PRECOMPILES) {
+    const pos = containsSubarray(canonicalBytes, pre.bytes);
+    if (pos >= 0) {
+      findings.push({ kind: 'precompile', name: pre.name, address: pre.address, offset: pos, severity: pre.severity, reason: pre.reason });
+    }
+  }
+  for (const sc of syscalls) {
+    if (CLASSICAL_SYSCALLS.has(sc)) {
+      findings.push({ kind: 'syscall', name: sc, severity: 'blocking', reason: `Invokes quantum-vulnerable classical syscall (${sc})` });
+    } else if (CURVE_SYSCALLS.has(sc)) {
+      findings.push({ kind: 'syscall', name: sc, severity: 'warning', reason: `Uses elliptic-curve syscall (${sc}) — verify whether used for auth or PDA/ZK` });
+    }
+  }
+
+  const hasBlocking = findings.some((f) => f.severity === 'blocking');
+  const hasWarning = findings.some((f) => f.severity === 'warning');
+  const pqc: PqcReport = {
+    grade: hasBlocking ? 'C' : hasWarning ? 'B' : 'A',
+    status: hasBlocking ? 'CLASSICAL-LOCKED' : hasWarning ? 'REVIEW-CURVE-OPS' : 'PQC-READY',
+    summary: hasBlocking
+      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires migration for post-quantum signers.'
+      : hasWarning
+        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve syscalls — review whether auth delegates purely to native isSigner.'
+        : 'Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).',
+    findings,
+  };
+
+  return {
+    elfBytes: canonicalBytes.length,
+    rawAccountBytes: bytes.length,
+    sha256,
+    eMachine,
+    eFlags,
+    sbpfVersion: eFlags === 0x20 ? 'sBPF v2' : `sBPF v${eFlags}`,
+    textBytes,
+    instructionSlots,
+    writableSections,
+    writableBytes,
+    syscalls,
+    syscallCount: syscalls.length,
+    pqc,
+  };
+}
+
+function decodeBase64(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function rpcCall(rpcUrl: string, method: string, params: unknown[]) {
+  const res = await fetch(rpcUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.error) throw new Error(`RPC error (${json.error.code}): ${json.error.message}`);
+  return json.result;
+}
+
+export async function inspectOnChainProgram(
+  programId: string,
+  rpcUrl: string = DEFAULT_MAINNET_RPC,
+): Promise<ProgramInspection> {
+  const trimmed = programId.trim();
+  if (!isValidPubkey(trimmed)) throw new Error(`Invalid Solana Program ID: ${trimmed}`);
+
+  const accRes = await rpcCall(rpcUrl, 'getAccountInfo', [trimmed, { encoding: 'base64', commitment: 'confirmed' }]);
+  const info = accRes?.value;
+  if (!info) throw new Error(`Account not found on RPC: ${trimmed}`);
+  if (!info.executable) throw new Error(`Account is not executable (owner: ${info.owner})`);
+
+  const owner: string = info.owner;
+  const data = decodeBase64(info.data[0]);
+
+  let loader = owner;
+  let immutable = false;
+  let upgradeAuthority: string | null = null;
+  let programDataAddress: string | null = null;
+  let lastDeployedSlot: number | null = null;
+  let elfRaw: Uint8Array;
+
+  if (owner === LOADER_V3) {
+    loader = 'BPFLoaderUpgradeable (v3)';
+    programDataAddress = encodeBase58(data.subarray(4, 36));
+    const pdRes = await rpcCall(rpcUrl, 'getAccountInfo', [programDataAddress, { encoding: 'base64', commitment: 'confirmed' }]);
+    const pdInfo = pdRes?.value;
+    if (!pdInfo) throw new Error(`ProgramData account not found: ${programDataAddress}`);
+    const pdBytes = decodeBase64(pdInfo.data[0]);
+    const pdView = new DataView(pdBytes.buffer, pdBytes.byteOffset, pdBytes.byteLength);
+    lastDeployedSlot = Number(pdView.getBigUint64(4, true));
+    if (pdBytes[12] === 1) {
+      upgradeAuthority = encodeBase58(pdBytes.subarray(13, 45));
+      immutable = false;
+    } else {
+      upgradeAuthority = null;
+      immutable = true;
+    }
+    elfRaw = pdBytes.subarray(45);
+  } else if (owner === LOADER_V2) {
+    loader = 'BPFLoader2 (v2, permanently immutable)';
+    immutable = true;
+    elfRaw = data;
+  } else if (owner === LOADER_V1) {
+    loader = 'BPFLoader1 (v1, permanently immutable)';
+    immutable = true;
+    elfRaw = data;
+  } else if (owner === LOADER_V4) {
+    loader = 'LoaderV4';
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    lastDeployedSlot = Number(view.getBigUint64(0, true));
+    const status = Number(view.getBigUint64(40, true));
+    immutable = status === 2;
+    upgradeAuthority = immutable ? null : encodeBase58(data.subarray(8, 40));
+    elfRaw = data.subarray(48);
+  } else {
+    throw new Error(`Unsupported loader: ${owner}`);
+  }
+
+  const elf = await analyzeElf(elfRaw);
+  return {
+    programId: trimmed,
+    rpcUrl,
+    loader,
+    immutable,
+    upgradeAuthority,
+    programDataAddress,
+    lastDeployedSlot,
+    slotFetched: accRes?.context?.slot ?? null,
+    elf,
+  };
+}

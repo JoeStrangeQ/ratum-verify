@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { analyzeElf, decodeBase58, encodeBase58, isValidPubkey } from '../src/index.mjs';
+import { auditLeanHygiene } from '../src/provers.mjs';
+
+test('base58 roundtrip for canonical Solana program IDs', () => {
+  const ids = [
+    'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe',
+    'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+    'Ed25519SigVerify111111111111111111111111111',
+  ];
+  for (const id of ids) {
+    assert.equal(isValidPubkey(id), true);
+    const bytes = decodeBase58(id);
+    assert.equal(bytes.length, 32);
+    assert.equal(encodeBase58(bytes), id);
+  }
+  assert.equal(isValidPubkey('not-a-valid-key'), false);
+});
+
+test('analyzeElf parses Ratum certified sBPF v3 binary bit-for-bit', async () => {
+  const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
+  if (!fs.existsSync(ratumSo)) return;
+  const info = await analyzeElf(fs.readFileSync(ratumSo));
+  assert.equal(info.elfBytes, 9880);
+  assert.equal(info.sha256, '52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81');
+  assert.equal(info.sbpfVersion, 'sBPF v3');
+  assert.equal(info.instructionSlots, 1143);
+  assert.equal(info.writableBytes, 0);
+  assert.equal(info.syscallCount, 6);
+  assert.equal(info.pqc.grade, 'A');
+  assert.equal(info.pqc.status, 'PQC-READY');
+});
+
+test('analyzeElf flags embedded Ed25519SigVerify precompile as Grade C CLASSICAL-LOCKED', async () => {
+  const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
+  if (!fs.existsSync(ratumSo)) return;
+  const orig = fs.readFileSync(ratumSo);
+  const mutated = new Uint8Array(orig);
+  const ed25519 = decodeBase58('Ed25519SigVerify111111111111111111111111111');
+  // Patch 32 bytes inside .rodata area (without breaking ELF headers)
+  mutated.set(ed25519, 128);
+  const info = await analyzeElf(mutated);
+  assert.equal(info.pqc.grade, 'C');
+  assert.equal(info.pqc.status, 'CLASSICAL-LOCKED');
+  assert.ok(info.pqc.findings.some((f) => f.name === 'Ed25519SigVerify'));
+});
+
+test('auditLeanHygiene passes with 0 findings on Ratum Lean source', () => {
+  const res = auditLeanHygiene('/Users/clawd/orca/projects/ratum/Ratum');
+  assert.equal(res.status, 'passed');
+  assert.equal(res.findings.length, 0);
+  assert.ok(res.filesScanned >= 5);
+});

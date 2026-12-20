@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+  <!-- Original wallet icon for the application menu. -->
+  <path d="M1 4h13v10H1z" fill="#000"/>
+  <path d="M2 5h11v8H2z" fill="#669966"/>
+  <path d="M2 5h11v1H2z" fill="#99cc99"/>
+  <path d="M3 2h9v2H3z" fill="#000"/>
+  <path d="M4 3h7v1H4z" fill="#fff"/>
+  <path d="M9 7h6v4H9z" fill="#000"/>
+  <path d="M10 8h4v2h-4z" fill="#1f4a32"/>
+  <path d="M11 8h1v1h-1z" fill="#ccffcc"/>
+</svg>

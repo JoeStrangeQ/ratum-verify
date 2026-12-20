@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 12" width="16" height="12" shape-rendering="crispEdges">
+  <!-- Small folder for the pop-up tabs. -->
+  <path d="M1 0h5l1 1h8v11H1z" fill="#000"/>
+  <path d="M2 1h3.6l1 1H14v9H2z" fill="#99cc99"/>
+  <path d="M2 3h12v8H2z" fill="#c7e3c7"/>
+  <path d="M2 3h12v1H2z" fill="#fff"/>
+  <path d="M2 10h12v1H2z" fill="#669966"/>
+</svg>

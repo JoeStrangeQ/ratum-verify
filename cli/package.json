@@ -1,0 +1,35 @@
+{
+  "name": "ratum-verify",
+  "version": "0.1.0",
+  "description": "Universal Solana sBPF program verifier, PQC-readiness auditor, and multi-prover passport CLI (Apache-2.0 public good by Ratum).",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "ratum-verify": "./bin/ratum-verify.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./elf": "./src/elf.mjs",
+    "./rpc": "./src/rpc.mjs",
+    "./provers": "./src/provers.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "solana",
+    "sbpf",
+    "formal-verification",
+    "post-quantum",
+    "pqc",
+    "lean4",
+    "rattle",
+    "antt",
+    "rootbit",
+    "trjitt",
+    "ratum"
+  ]
+}
