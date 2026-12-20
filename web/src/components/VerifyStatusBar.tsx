@@ -1,10 +1,10 @@
 import type { VerifyWindowId } from './VerifyDesktopIcons';
 
 const DOCK_ITEMS: { id: VerifyWindowId; label: string }[] = [
-  { id: 'inspector', label: 'Inspector' },
+  { id: 'provers', label: 'Bug Loop' },
+  { id: 'feed', label: 'PQC Feed' },
   { id: 'index', label: 'Index' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'provers', label: 'Provers' },
+  { id: 'inspector', label: 'Inspector' },
   { id: 'skill', label: 'SKILL.md' },
 ];
 
@@ -28,7 +28,7 @@ export function VerifyStatusBar({
       <div className="status-bar-row">
         <span className="status-bar-field status-bar-cluster v-mono status-bar-hide-sm">
           <span className="status-bar-dot" aria-hidden="true" />
-          {rpcLabel} · {indexedCount} PROGRAMS
+          {rpcLabel} · {indexedCount} INDEXED
         </span>
         <a
           className="status-bar-field status-bar-x-link v-mono"

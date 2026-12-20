@@ -7,9 +7,15 @@ import {
 } from './components/VerifyDesktopIcons';
 import { VerifyStatusBar } from './components/VerifyStatusBar';
 import { WindowFrame, type DesktopWindowProps } from './components/WindowFrame';
-import { PROVER_BENCHMARKS, UPSTREAM_FEEDBACK } from './data/benchmarks';
+import {
+  BUG_FINDINGS,
+  CU_BENCHMARK_ROWS,
+  ELF_BENCHMARK_ROWS,
+  type BugSegment,
+} from './data/benchmarks';
 import indexData from './data/mainnet-index.json';
-import { PROVER_STACKS, type ProverStackEntry } from './data/provers';
+import initialFeedData from './data/pqc-feed.json';
+import { PROVER_STACKS } from './data/provers';
 import { playSound } from './lib/sound';
 import {
   analyzeElf,
@@ -22,10 +28,22 @@ import {
   type ProgramInspection,
 } from './lib/verifier';
 
-type SortKey = 'elfBytes' | 'syscallCount' | 'writableBytes' | 'pqc' | 'name';
+type SortKey = 'elfBytes' | 'syscallCount' | 'pqc' | 'name';
 type IndexCategory = 'All' | 'Custody' | 'Core' | 'DEX' | 'AMM' | 'Lending' | 'Perps' | 'Staking' | 'Oracle' | 'Bridge' | 'Launchpad';
-type ProverTab = 'matrix' | 'charts' | 'loop';
-type ProverCategory = 'All' | ProverStackEntry['category'];
+type ProverTab = 'loop' | 'charts' | 'matrix';
+
+interface FeedItem {
+  repo: string;
+  figure: string;
+  track: string;
+  focus: string;
+  url: string;
+  stars: number;
+  pushedAt: string | null;
+  latestSha: string | null;
+  latestMsg: string | null;
+  latestDate: string | null;
+}
 
 const INDEXED_PROGRAMS = indexData.programs as IndexedProgram[];
 const RATUM_DEFAULT = INDEXED_PROGRAMS[0];
@@ -40,17 +58,17 @@ interface WinLayout {
 
 function makeInitialLayout(): Record<VerifyWindowId, WinLayout> {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1360;
-  const usable = Math.max(340, vw - 140);
-  const sideBySide = usable >= 1060;
-  const idxW = sideBySide ? Math.min(600, Math.floor(usable * 0.52)) : Math.min(620, usable - 24);
-  const inspW = sideBySide ? Math.min(540, usable - idxW - 36) : Math.min(560, usable - 24);
+  const usable = Math.max(360, vw - 130);
+  const heroW = Math.min(680, usable - 32);
+  const heroX = Math.max(16, Math.round((usable - heroW) / 2));
   return {
-    inspector: { open: true, x: 20, y: 46, width: inspW, z: 22 },
-    index: { open: true, x: sideBySide ? 20 + inspW + 18 : 48, y: sideBySide ? 46 : 78, width: idxW, z: 20 },
-    compare: { open: false, x: 86, y: 58, width: Math.min(780, usable - 32), z: 18 },
-    provers: { open: false, x: 72, y: 52, width: Math.min(800, usable - 32), z: 17 },
-    skill: { open: false, x: 140, y: 74, width: Math.min(650, usable - 32), z: 16 },
-    trust: { open: false, x: 180, y: 92, width: Math.min(590, usable - 32), z: 15 },
+    // Calm, minimalist launch: ONLY the compact Bug Loop & Provers window centered up top!
+    provers: { open: true, x: heroX, y: 44, width: heroW, z: 24 },
+    feed: { open: false, x: Math.max(20, heroX - 30), y: 64, width: Math.min(660, usable - 32), z: 20 },
+    index: { open: false, x: Math.max(20, heroX - 10), y: 54, width: Math.min(640, usable - 32), z: 19 },
+    inspector: { open: false, x: Math.max(20, heroX + 20), y: 58, width: Math.min(540, usable - 32), z: 18 },
+    compare: { open: false, x: Math.max(20, heroX - 30), y: 60, width: Math.min(720, usable - 32), z: 17 },
+    skill: { open: false, x: Math.max(20, heroX + 30), y: 74, width: Math.min(580, usable - 32), z: 16 },
   };
 }
 
@@ -62,6 +80,10 @@ function fmtBytes(n: number): string {
 
 function shortKey(k: string, a = 6, b = 5): string {
   return k.length <= a + b + 3 ? k : `${k.slice(0, a)}…${k.slice(-b)}`;
+}
+
+function shortDate(iso: string | null): string {
+  return iso ? iso.slice(0, 10) : '—';
 }
 
 function pqcColor(score: number): string {
@@ -85,6 +107,17 @@ export function App() {
   const [rpcUrl, setRpcUrl] = useState(DEFAULT_MAINNET_RPC);
   const [rpcOpen, setRpcOpen] = useState(false);
 
+  // Hero Bug Loop & Provers state
+  const [proverTab, setProverTab] = useState<ProverTab>('loop');
+  const [bugSegment, setBugSegment] = useState<'All' | BugSegment>('All');
+
+  // Async PQC & Prover Repo Feed
+  const [feedItems, setFeedItems] = useState<FeedItem[]>(initialFeedData.items as FeedItem[]);
+  const [feedUpdatedAt, setFeedUpdatedAt] = useState<string>(initialFeedData.updatedAt);
+  const [feedLoading, setFeedLoading] = useState(false);
+  const [feedTrack, setFeedTrack] = useState<string>('All');
+
+  // Inspector state
   const [queryId, setQueryId] = useState(RATUM_DEFAULT.programId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +126,7 @@ export function App() {
   const [localParity, setLocalParity] = useState<{ fileName: string; elf: ElfAnalysis; match: boolean } | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Index filters
+  // Index state
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState<IndexCategory>('All');
   const [onlyImmutable, setOnlyImmutable] = useState(false);
@@ -101,17 +134,12 @@ export function App() {
   const [sortBy, setSortBy] = useState<SortKey>('elfBytes');
   const [sortAsc, setSortAsc] = useState(true);
 
-  // Compare selection (default: Ratum vs Squads v4 vs Jupiter v6)
+  // Compare state
   const [compareIds, setCompareIds] = useState<string[]>([
     'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe',
     'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
     'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4',
   ]);
-
-  // Provers & CU window state
-  const [proverTab, setProverTab] = useState<ProverTab>('charts');
-  const [proverFilter, setProverFilter] = useState<ProverCategory>('All');
-  const [benchId, setBenchId] = useState(PROVER_BENCHMARKS[0].id);
 
   const openWindowIds = (Object.keys(windows) as VerifyWindowId[]).filter((k) => windows[k].open);
   const activeWindow = useMemo<VerifyWindowId | null>(() => {
@@ -166,6 +194,41 @@ export function App() {
     };
   };
 
+  const refreshFeedAsync = async () => {
+    setFeedLoading(true);
+    try {
+      const updated = await Promise.all(
+        feedItems.map(async (item) => {
+          try {
+            const [rRes, cRes] = await Promise.all([
+              fetch(`https://api.github.com/repos/${item.repo}`),
+              fetch(`https://api.github.com/repos/${item.repo}/commits?per_page=1`),
+            ]);
+            if (!rRes.ok || !cRes.ok) return item;
+            const r = await rRes.json();
+            const c = await cRes.json();
+            const latest = Array.isArray(c) && c[0] ? c[0] : null;
+            return {
+              ...item,
+              stars: typeof r.stargazers_count === 'number' ? r.stargazers_count : item.stars,
+              pushedAt: r.pushed_at ?? item.pushedAt,
+              latestSha: latest?.sha?.slice(0, 7) ?? item.latestSha,
+              latestMsg: latest?.commit?.message?.split('\n')[0]?.slice(0, 88) ?? item.latestMsg,
+              latestDate: latest?.commit?.committer?.date ?? item.latestDate,
+            };
+          } catch {
+            return item;
+          }
+        }),
+      );
+      setFeedItems(updated);
+      setFeedUpdatedAt(new Date().toISOString());
+      playSound('ding');
+    } finally {
+      setFeedLoading(false);
+    }
+  };
+
   const runLiveInspect = async (idToScan: string) => {
     const clean = idToScan.trim();
     if (!clean) return;
@@ -203,14 +266,10 @@ export function App() {
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
       const elf = await analyzeElf(buf);
-      setLocalParity({
-        fileName: file.name,
-        elf,
-        match: elf.sha256 === result.elf.sha256,
-      });
+      setLocalParity({ fileName: file.name, elf, match: elf.sha256 === result.elf.sha256 });
       playSound(elf.sha256 === result.elf.sha256 ? 'tada' : 'error');
     } catch (err) {
-      setError(`Local ELF parse error: ${err instanceof Error ? err.message : String(err)}`);
+      setError(`Local ELF error: ${err instanceof Error ? err.message : String(err)}`);
       playSound('error');
     }
     e.target.value = '';
@@ -240,6 +299,16 @@ export function App() {
     }
   };
 
+  const visibleBugs = useMemo(
+    () => (bugSegment === 'All' ? BUG_FINDINGS : BUG_FINDINGS.filter((b) => b.segment === bugSegment)),
+    [bugSegment],
+  );
+
+  const visibleFeed = useMemo(
+    () => (feedTrack === 'All' ? feedItems : feedItems.filter((f) => f.track.toLowerCase().includes(feedTrack.toLowerCase()))),
+    [feedItems, feedTrack],
+  );
+
   const filteredIndex = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = INDEXED_PROGRAMS.filter((p) => {
@@ -250,7 +319,6 @@ export function App() {
       return (
         p.name.toLowerCase().includes(q)
         || p.programId.toLowerCase().includes(q)
-        || p.category.toLowerCase().includes(q)
         || p.toolchain.toLowerCase().includes(q)
         || p.pqc.status.toLowerCase().includes(q)
         || p.syscalls.some((s) => s.toLowerCase().includes(q))
@@ -269,16 +337,6 @@ export function App() {
     [compareIds],
   );
 
-  const filteredProvers = useMemo(
-    () => (proverFilter === 'All' ? PROVER_STACKS : PROVER_STACKS.filter((p) => p.category === proverFilter)),
-    [proverFilter],
-  );
-
-  const activeBenchmark = useMemo(
-    () => PROVER_BENCHMARKS.find((b) => b.id === benchId) ?? PROVER_BENCHMARKS[0],
-    [benchId],
-  );
-
   const knownMeta = useMemo(
     () => INDEXED_PROGRAMS.find((p) => p.programId === result.programId) ?? null,
     [result.programId],
@@ -290,13 +348,9 @@ export function App() {
       ? 'MAINNET-BETA'
       : 'PRIVATE RPC';
 
-  const cliCmd = `node cli/bin/ratum-verify.mjs check ${result.programId} --report findings.md`;
-  const repoCmd = `node cli/bin/ratum-verify.mjs check . --passport passport.json --report compiler-findings.md`;
-  const skillCmd = `curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
-  const ciYaml = `- name: Ratum Verify (ELF + PQC + Multi-Prover Report)
-  run: |
-    git clone --depth 1 https://github.com/JoeStrangeQ/ratum-verify.git /tmp/rv
-    node /tmp/rv/cli/bin/ratum-verify.mjs check <PROGRAM_ID> --local build/program.so --passport passport.json --report findings.md`;
+  const cliCheckCmd = `node cli/bin/ratum-verify.mjs check <PROGRAM_ID> --local prog.so`;
+  const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --report findings.md`;
+  const skillInstallCmd = `curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
 
   return (
     <div className="shell shell-desktop">
@@ -306,13 +360,9 @@ export function App() {
             <button
               type="button"
               className={`menubar-glyph${menuOpen ? ' is-open' : ''}`}
-              aria-label="Ratum Verify menu"
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              onClick={() => {
-                setRpcOpen(false);
-                setMenuOpen((o) => !o);
-              }}
+              onClick={() => { setRpcOpen(false); setMenuOpen((o) => !o); }}
             >
               <img src="/brand/ratum-mark.png" alt="Ratum" className="menubar-logo" width={18} height={18} />
               <span className="menubar-brand-text">Ratum Verify</span>
@@ -321,32 +371,15 @@ export function App() {
 
             {menuOpen ? (
               <div className="ratum-dropdown" role="menu">
-                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('inspector')}>
-                  <span>Inspector</span>
-                </button>
-                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('index')}>
-                  <span>Mainnet Index ({INDEXED_PROGRAMS.length})</span>
-                </button>
-                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('compare')}>
-                  <span>Compare ({comparePrograms.length})</span>
-                </button>
-                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('provers')}>
-                  <span>Provers, CU &amp; Bug Loop</span>
-                </button>
-                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('skill')}>
-                  <span>CLI &amp; SKILL.md</span>
-                </button>
-                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('trust')}>
-                  <span>Trust Model</span>
-                </button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('provers')}><span>Bug Loop &amp; Provers</span></button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('feed')}><span>PQC &amp; Prover Feed</span></button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('index')}><span>Mainnet Index ({INDEXED_PROGRAMS.length})</span></button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('inspector')}><span>Program Inspector</span></button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('compare')}><span>Compare ({comparePrograms.length})</span></button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('skill')}><span>SKILL.md &amp; CLI</span></button>
                 <div className="ratum-dropdown-sep" />
                 <a role="menuitem" className="ratum-dropdown-item" href="https://ratum.xyz" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
-                  <span>Ratum Vault</span>
-                  <span className="v-mono v-muted">↗</span>
-                </a>
-                <a role="menuitem" className="ratum-dropdown-item" href="https://github.com/JoeStrangeQ/ratum" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
-                  <span>GitHub</span>
-                  <span className="v-mono v-muted">↗</span>
+                  <span>Ratum Vault</span><span className="v-mono v-muted">↗</span>
                 </a>
               </div>
             ) : null}
@@ -359,22 +392,18 @@ export function App() {
                 type="button"
                 className="button"
                 aria-expanded={rpcOpen}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setRpcOpen((v) => !v);
-                }}
+                onClick={() => { setMenuOpen(false); setRpcOpen((v) => !v); }}
               >
                 {rpcLabel}
               </button>
               {rpcOpen ? (
-                <div className="wallet-popover" style={{ width: 320 }}>
+                <div className="wallet-popover" style={{ width: 310 }}>
                   <div className="v-stack" style={{ gap: 8 }}>
-                    <strong style={{ fontSize: 11.5 }}>RPC Endpoint (Private RPC Override)</strong>
+                    <strong style={{ fontSize: 11 }}>Solana RPC (Private RPC Supported)</strong>
                     <input
                       type="text"
                       value={rpcUrl}
                       onChange={(e) => setRpcUrl(e.target.value)}
-                      placeholder="https://your-private-rpc.example"
                       className="v-mono"
                       style={{ width: '100%', fontSize: 11 }}
                     />
@@ -392,182 +421,204 @@ export function App() {
       </header>
 
       <main className="desktop" onPointerDown={() => { setMenuOpen(false); setRpcOpen(false); }}>
-        {/* WINDOW 1: DEEP LIVE PROGRAM INSPECTOR */}
-        {windows.inspector.open ? (
+        {/* HERO WINDOW (CENTERED UP TOP): BUG LOOP, GRAPHS & PROVERS */}
+        {windows.provers.open ? (
           <WindowFrame
-            title={`Inspector — ${knownMeta ? knownMeta.name : shortKey(result.programId)}`}
-            desktop={makeDesktop('inspector')}
+            title="Ratum Verify — Bug Loop & Provers"
+            desktop={makeDesktop('provers')}
             note={
-              <span className="muted" style={{ fontSize: 10.5 }}>
-                {isLiveResult ? 'LIVE RPC SCAN' : 'INDEXED SNAPSHOT'} · 0–5 PQC migration rubric (no fake 5/5 until L1 PQC is live)
-              </span>
+              <div className="v-tabs" role="tablist">
+                <button type="button" className={`button${proverTab === 'loop' ? ' primary' : ''}`} onClick={() => setProverTab('loop')}>
+                  Bug Loop ({BUG_FINDINGS.length})
+                </button>
+                <button type="button" className={`button${proverTab === 'charts' ? ' primary' : ''}`} onClick={() => setProverTab('charts')}>
+                  CU &amp; ELF Graphs
+                </button>
+                <button type="button" className={`button${proverTab === 'matrix' ? ' primary' : ''}`} onClick={() => setProverTab('matrix')}>
+                  Provers ({PROVER_STACKS.length})
+                </button>
+              </div>
             }
           >
-            <div className="v-stack" style={{ gap: 10 }}>
-              <form
-                className="v-row"
-                style={{ gap: 6 }}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void runLiveInspect(queryId);
-                }}
-              >
-                <input
-                  type="text"
-                  value={queryId}
-                  onChange={(e) => setQueryId(e.target.value)}
-                  placeholder="Paste any Solana Mainnet / Devnet Program ID..."
-                  className="v-mono"
-                  style={{ flex: 1, fontSize: 11 }}
-                />
-                <button type="submit" className="button primary" disabled={loading}>
-                  {loading ? 'Scanning…' : 'Live Scan'}
-                </button>
-              </form>
-
-              {error ? (
-                <div className="v-pane" style={{ borderColor: '#ef4444', color: '#fca5a5', fontSize: 11 }}>
-                  {error}
-                </div>
-              ) : null}
-
-              <div className="v-grid-3">
-                <div className="v-stat">
-                  <span>Immutability</span>
-                  <strong style={{ color: result.immutable ? 'var(--brand-hi)' : '#fbbf24' }}>
-                    {result.immutable ? 'IMMUTABLE ✓' : 'MUTABLE'}
-                  </strong>
-                </div>
-                <div className="v-stat">
-                  <span>PQC Migration</span>
-                  <strong style={{ color: pqcColor(result.elf.pqc.score) }}>
-                    {result.elf.pqc.score}/{result.elf.pqc.maxScore} · {result.elf.pqc.status}
-                  </strong>
-                </div>
-                <div className="v-stat">
-                  <span>ELF Footprint</span>
-                  <strong>{fmtBytes(result.elf.elfBytes)} ({result.elf.sbpfVersion})</strong>
-                </div>
-              </div>
-
-              <div className="v-pane v-stack" style={{ gap: 5, fontSize: 11 }}>
-                <strong>Binary &amp; Runtime Forensics</strong>
-                <div className="v-between">
-                  <span className="muted">Toolchain Fingerprint</span>
-                  <span className="v-mono">{result.elf.toolchain}</span>
-                </div>
-                <div className="v-between">
-                  <span className="muted">Canonical ELF SHA-256</span>
-                  <code className="v-mono" style={{ fontSize: 10 }}>{result.elf.sha256.slice(0, 18)}…{result.elf.sha256.slice(-10)}</code>
-                </div>
-                <div className="v-between">
-                  <span className="muted">Loader / Upgrade Auth</span>
-                  <span className="v-mono" style={{ fontSize: 10.5 }}>
-                    {result.loader.split(' ')[0]} · {result.upgradeAuthority ? shortKey(result.upgradeAuthority, 5, 4) : 'null (burned)'}
-                  </span>
-                </div>
-                <div className="v-between">
-                  <span className="muted">.text Slots / .rodata</span>
-                  <span className="v-mono">{result.elf.instructionSlots.toLocaleString()} slots · {fmtBytes(result.elf.rodataBytes)}</span>
-                </div>
-                <div className="v-between">
-                  <span className="muted">Writable .data/.bss</span>
-                  <span className="v-mono" style={{ color: result.elf.surfaces.zeroWritableGlobals ? 'var(--brand-hi)' : '#fbbf24' }}>
-                    {result.elf.writableBytes} B {result.elf.surfaces.zeroWritableGlobals ? '(0 globals ✓)' : ''}
-                  </span>
-                </div>
-                <div className="v-between">
-                  <span className="muted">ELF Relocations / Panics</span>
-                  <span className="v-mono">
-                    {result.elf.relocationCount} relocs · {result.elf.surfaces.panic.length} panic syscalls
-                  </span>
-                </div>
-                <div className="v-between">
-                  <span className="muted">PDA Strategy</span>
-                  <span className="v-mono">
-                    {result.elf.surfaces.usesO1Pda ? 'O(1) create_pda' : 'none'}
-                    {result.elf.surfaces.usesFindPdaLoop ? ' + find_pda loop' : ''}
-                  </span>
-                </div>
-              </div>
-
-              <div className="v-pane v-stack" style={{ gap: 4, fontSize: 11 }}>
-                <div className="v-between">
-                  <strong>PQC Scorecard ({result.elf.pqc.tier}: {result.elf.pqc.score}/5)</strong>
-                  <span className="v-mono muted" style={{ fontSize: 9.5 }}>5/5 reserved for live on-chain PQC</span>
-                </div>
-                <span className="muted">{result.elf.pqc.summary}</span>
-                {result.elf.pqc.findings.length > 0 ? (
-                  <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
-                    {result.elf.pqc.findings.map((f, i) => (
-                      <li key={i} style={{ fontSize: 10.5 }}>
-                        <code className="v-mono">[{f.severity.toUpperCase()}] {f.name}</code> — {f.reason}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-
-              {knownMeta && knownMeta.checkers.length > 0 ? (
-                <div className="v-pane v-stack" style={{ gap: 5, fontSize: 11 }}>
-                  <div className="v-between">
-                    <strong>Verified Checkers ({knownMeta.checkers.length})</strong>
-                    <button type="button" className="button" style={{ fontSize: 10, padding: '1px 6px' }} onClick={() => openOrFocus('provers')}>
-                      CU &amp; Provers ↗
+            {proverTab === 'loop' ? (
+              <div className="v-stack" style={{ gap: 9 }}>
+                <div className="v-pane v-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <div className="v-stack" style={{ gap: 2 }}>
+                    <strong style={{ fontSize: 11.5 }}>Verify Programs → Catch Bugs → Fix Compilers Retroactively</strong>
+                    <code className="v-mono muted" style={{ fontSize: 10 }}>{cliLoopCmd}</code>
+                  </div>
+                  <div className="v-row" style={{ gap: 5 }}>
+                    <button type="button" className="button primary" onClick={() => copyText('hero-loop', cliLoopCmd)}>
+                      {copiedKey === 'hero-loop' ? 'Copied ✓' : 'Copy CLI'}
+                    </button>
+                    <button type="button" className="button" onClick={() => openOrFocus('index')}>
+                      Index ({INDEXED_PROGRAMS.length})
                     </button>
                   </div>
-                  <div className="v-row" style={{ flexWrap: 'wrap', gap: 4 }}>
-                    {knownMeta.checkers.map((ch) => (
-                      <span key={ch} className="v-tag emerald" style={{ fontSize: 10 }}>{ch} ✓</span>
-                    ))}
-                  </div>
                 </div>
-              ) : null}
 
-              <div className="v-pane v-stack" style={{ gap: 5, fontSize: 11 }}>
-                <strong>Decoded Syscalls ({result.elf.syscallCount})</strong>
-                <div className="v-row" style={{ flexWrap: 'wrap', gap: 4 }}>
-                  {result.elf.syscalls.map((sc) => (
-                    <span key={sc} className="v-tag" style={{ fontSize: 9.5 }}>{sc}</span>
+                {/* Bug Segmentation Pills */}
+                <div className="v-row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                  {(['All', 'Compiler / Verifier', 'PQC / Crypto', 'Runtime / ELF', 'Program Logic'] as const).map((seg) => {
+                    const cnt = seg === 'All' ? BUG_FINDINGS.length : BUG_FINDINGS.filter((b) => b.segment === seg).length;
+                    return (
+                      <button
+                        key={seg}
+                        type="button"
+                        className={`button${bugSegment === seg ? ' primary' : ''}`}
+                        style={{ fontSize: 10, padding: '2px 7px' }}
+                        onClick={() => setBugSegment(seg)}
+                      >
+                        {seg} ({cnt})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="v-table-wrap" style={{ maxHeight: 330, overflowY: 'auto' }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Segment</th>
+                        <th>Target</th>
+                        <th>Finding / Retroactive Fix</th>
+                        <th>Ref</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleBugs.map((b) => (
+                        <tr key={b.id}>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            <span className="v-tag" style={{ fontSize: 9.5 }}>{b.segment.split(' ')[0]}</span>
+                          </td>
+                          <td className="v-mono" style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>{b.target}</td>
+                          <td style={{ fontSize: 10.5 }}>{b.summary}</td>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            <a
+                              href={b.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={`v-tag${b.status === 'Fixed (PR)' || b.status === 'Blocked' ? ' emerald' : ''}`}
+                              style={{ fontSize: 9.5, textDecoration: 'none' }}
+                            >
+                              {b.ref} ↗
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : proverTab === 'charts' ? (
+              <div className="v-stack" style={{ gap: 10 }}>
+                <BarChart
+                  title="Mean Compute Units — 14-Op Financial Suite (1 Bar per Compiler)"
+                  subtitle="Published 140k LiteSVM inputs · lower is better"
+                  rows={CU_BENCHMARK_ROWS}
+                />
+                <BarChart
+                  title="Minimal SPL Token / Vault ELF Size (1 Bar per Toolchain)"
+                  subtitle="Verified measured / live Mainnet bytes"
+                  rows={ELF_BENCHMARK_ROWS}
+                />
+              </div>
+            ) : (
+              <div className="v-table-wrap" style={{ maxHeight: 380, overflowY: 'auto' }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Prover / Compiler</th>
+                      <th>Paradigm</th>
+                      <th>Axioms / Trust</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PROVER_STACKS.map((s) => (
+                      <tr key={s.id}>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <a href={s.repo} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{s.name} ↗</a>
+                          <div className="v-mono muted" style={{ fontSize: 9.5 }}>{s.author}</div>
+                        </td>
+                        <td style={{ fontSize: 10.5 }}>{s.paradigm}</td>
+                        <td className="muted" style={{ fontSize: 10 }}>{s.axioms}</td>
+                        <td>
+                          <span className={`v-tag${s.ratumStatus === 'PASSED' || s.ratumStatus === 'COMPATIBLE' ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>
+                            {s.ratumStatus}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </WindowFrame>
+        ) : null}
+
+        {/* WINDOW 2: LIVE ASYNC PQC & PROVER REPO FEED */}
+        {windows.feed.open ? (
+          <WindowFrame
+            title="PQC & Prover Feed — Key Figures & Live Ports"
+            desktop={makeDesktop('feed')}
+            note={
+              <div className="v-between" style={{ width: '100%' }}>
+                <div className="v-row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                  {(['All', 'PQC', 'AnTT', 'Lean', 'Rootbit', 'CRUST'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`button${feedTrack === t ? ' primary' : ''}`}
+                      style={{ fontSize: 10, padding: '1px 6px' }}
+                      onClick={() => setFeedTrack(t)}
+                    >
+                      {t}
+                    </button>
                   ))}
                 </div>
-              </div>
-
-              <div className="v-pane v-stack" style={{ gap: 6, fontSize: 11 }}>
-                <div className="v-between">
-                  <strong>Verify Local Build Parity (.so)</strong>
-                  <label className="button" style={{ cursor: 'pointer', fontSize: 10.5 }}>
-                    Choose .so file
-                    <input type="file" accept=".so" style={{ display: 'none' }} onChange={handleLocalElfUpload} />
-                  </label>
-                </div>
-                {localParity ? (
-                  <div className="v-mono" style={{ fontSize: 10.5, color: localParity.match ? 'var(--brand-hi)' : '#f87171' }}>
-                    {localParity.fileName}: {localParity.match ? 'EXACT BIT-FOR-BIT SHA-256 MATCH ✓' : `MISMATCH ✗ (${localParity.elf.sha256.slice(0, 16)}…)`}
-                  </div>
-                ) : (
-                  <span className="muted" style={{ fontSize: 10.5 }}>
-                    Drop a locally compiled .so to verify bit-for-bit SHA-256 parity against Mainnet in-browser.
-                  </span>
-                )}
-              </div>
-
-              <div className="v-row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                <button type="button" className="button primary" onClick={() => copyText('passport', JSON.stringify(result, null, 2))}>
-                  {copiedKey === 'passport' ? 'Copied passport.json ✓' : 'Copy passport.json'}
-                </button>
-                <button type="button" className="button" onClick={() => copyText('cli', cliCmd)}>
-                  {copiedKey === 'cli' ? 'Copied CLI ✓' : 'Copy CLI + Report'}
-                </button>
-                <button type="button" className="button" onClick={() => openOrFocus('provers')}>
-                  CU Graphs
+                <button type="button" className="button" style={{ fontSize: 10 }} disabled={feedLoading} onClick={() => void refreshFeedAsync()}>
+                  {feedLoading ? 'Syncing…' : `Refresh Live ↻ (${shortDate(feedUpdatedAt)})`}
                 </button>
               </div>
+            }
+          >
+            <div className="v-table-wrap" style={{ maxHeight: 380, overflowY: 'auto' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Repo &amp; Figure</th>
+                    <th>Track</th>
+                    <th>Latest Commit</th>
+                    <th>★</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleFeed.map((f) => (
+                    <tr key={f.repo}>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <a href={f.url} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{f.repo} ↗</a>
+                        <div className="v-mono muted" style={{ fontSize: 9.5 }}>{f.figure}</div>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span className={`v-tag${f.track.includes('PQC') ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{f.track}</span>
+                      </td>
+                      <td style={{ fontSize: 10.5 }}>
+                        <div>{f.latestMsg || f.focus}</div>
+                        <div className="v-mono muted" style={{ fontSize: 9.5 }}>
+                          {f.latestSha || '—'} · {shortDate(f.latestDate || f.pushedAt)}
+                        </div>
+                      </td>
+                      <td className="v-mono" style={{ fontSize: 10.5 }}>{f.stars.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </WindowFrame>
         ) : null}
 
-        {/* WINDOW 2: 28-PROGRAM LIVE MAINNET INDEX */}
+        {/* WINDOW 3: 28-PROGRAM MAINNET INDEX (NO EMPTY CHECKS COLUMN!) */}
         {windows.index.open ? (
           <WindowFrame
             title={`Mainnet Index — ${filteredIndex.length} / ${INDEXED_PROGRAMS.length} Programs`}
@@ -578,473 +629,244 @@ export function App() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Filter name, ID, toolchain, PQC..."
+                  placeholder="Filter program, toolchain, PQC..."
                   style={{ flex: 1, minWidth: 140, fontSize: 11 }}
                 />
-                <select
-                  value={catFilter}
-                  onChange={(e) => setCatFilter(e.target.value as IndexCategory)}
-                  style={{ fontSize: 11 }}
-                >
+                <select value={catFilter} onChange={(e) => setCatFilter(e.target.value as IndexCategory)} style={{ fontSize: 11 }}>
                   {(['All', 'Custody', 'Core', 'DEX', 'AMM', 'Lending', 'Perps', 'Staking', 'Oracle', 'Bridge', 'Launchpad'] as const).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  className={`button${onlyImmutable ? ' primary' : ''}`}
-                  style={{ fontSize: 10.5 }}
-                  onClick={() => setOnlyImmutable((v) => !v)}
-                >
-                  Immutable
-                </button>
-                <button
-                  type="button"
-                  className={`button${onlySbpf3 ? ' primary' : ''}`}
-                  style={{ fontSize: 10.5 }}
-                  onClick={() => setOnlySbpf3((v) => !v)}
-                >
-                  sBPF v3
-                </button>
+                <button type="button" className={`button${onlyImmutable ? ' primary' : ''}`} style={{ fontSize: 10 }} onClick={() => setOnlyImmutable((v) => !v)}>Immutable</button>
+                <button type="button" className={`button${onlySbpf3 ? ' primary' : ''}`} style={{ fontSize: 10 }} onClick={() => setOnlySbpf3((v) => !v)}>sBPF v3</button>
               </div>
             }
           >
             <div className="v-stack" style={{ gap: 8 }}>
               <div className="v-pane" style={{ fontSize: 10 }}>
                 <span className="muted">
-                  <strong>PQC Rubric:</strong> <code>3/5</code> Zero-Migration (Immutable + pure isSigner) · <code>2/5</code> Upgrade-Key Risk · <code>1/5</code> Curve-Exposed · <code>0/5</code> Classical-Locked · <code>5/5</code> reserved for live on-chain PQC.
+                  <strong>PQC Rubric:</strong> <code>3/5</code> Zero-Migration · <code>2/5</code> Upgrade-Key Risk · <code>1/5</code> Curve-Exposed · <code>0/5</code> Classical-Locked · <code>5/5</code> reserved for live on-chain PQC.
                 </span>
               </div>
-              <div className="v-table-wrap" style={{ maxHeight: 400, overflowY: 'auto' }}>
+              <div className="v-table-wrap" style={{ maxHeight: 370, overflowY: 'auto' }}>
                 <table>
                   <thead>
                     <tr>
-                      <th title="Select up to 3 programs to compare">Cmp</th>
+                      <th>Cmp</th>
                       <th style={{ cursor: 'pointer' }} onClick={() => handleSort('name')}>Program</th>
                       <th style={{ cursor: 'pointer' }} onClick={() => handleSort('elfBytes')}>ELF</th>
                       <th>ISA</th>
                       <th>Immut</th>
                       <th style={{ cursor: 'pointer' }} onClick={() => handleSort('pqc')}>PQC</th>
                       <th style={{ cursor: 'pointer' }} onClick={() => handleSort('syscallCount')}>Sys</th>
-                      <th>Checks</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredIndex.map((p) => {
-                      const inCmp = compareIds.includes(p.programId);
-                      return (
-                        <tr
-                          key={p.programId}
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => handleSelectIndexed(p)}
-                        >
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <input
-                              type="checkbox"
-                              checked={inCmp}
-                              onChange={() => toggleCompare(p.programId)}
-                              aria-label={`Compare ${p.name}`}
-                            />
-                          </td>
-                          <td>
-                            <strong style={{ fontSize: 11 }}>{p.name}</strong>
-                            <div className="v-mono muted" style={{ fontSize: 9.5 }}>{p.toolchain}</div>
-                          </td>
-                          <td className="v-mono" style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>
-                            {fmtBytes(p.elfBytes)}
-                          </td>
-                          <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>
-                            {p.sbpfVersion.replace('sBPF ', '')}
-                          </td>
-                          <td>
-                            <span className={`v-tag${p.immutable ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>
-                              {p.immutable ? 'YES' : 'MUT'}
-                            </span>
-                          </td>
-                          <td>
-                            <span
-                              className={`v-tag${p.pqc.score >= 3 ? ' emerald' : ''}`}
-                              style={{ fontSize: 9.5, whiteSpace: 'nowrap', color: p.pqc.score >= 3 ? undefined : pqcColor(p.pqc.score) }}
-                              title={p.pqc.status}
-                            >
-                              {p.pqc.score}/5
-                            </span>
-                          </td>
-                          <td className="v-mono" style={{ fontSize: 10.5 }}>{p.syscallCount}</td>
-                          <td className="v-mono" style={{ fontSize: 10 }}>
-                            {p.checkers.length > 0 ? `${p.checkers.length} ✓` : '—'}
-                          </td>
-                        </tr>
-                      );
-                    })}
+                    {filteredIndex.map((p) => (
+                      <tr key={p.programId} style={{ cursor: 'pointer' }} onClick={() => handleSelectIndexed(p)}>
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input type="checkbox" checked={compareIds.includes(p.programId)} onChange={() => toggleCompare(p.programId)} aria-label={`Compare ${p.name}`} />
+                        </td>
+                        <td>
+                          <strong style={{ fontSize: 11 }}>{p.name}</strong>
+                          <div className="v-mono muted" style={{ fontSize: 9.5 }}>{p.toolchain}</div>
+                        </td>
+                        <td className="v-mono" style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>{fmtBytes(p.elfBytes)}</td>
+                        <td className="v-mono" style={{ fontSize: 10 }}>{p.sbpfVersion.replace('sBPF ', '')}</td>
+                        <td><span className={`v-tag${p.immutable ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{p.immutable ? 'YES' : 'MUT'}</span></td>
+                        <td>
+                          <span className={`v-tag${p.pqc.score >= 3 ? ' emerald' : ''}`} style={{ fontSize: 9.5, color: p.pqc.score >= 3 ? undefined : pqcColor(p.pqc.score) }} title={p.pqc.status}>
+                            {p.pqc.score}/5
+                          </span>
+                        </td>
+                        <td className="v-mono" style={{ fontSize: 10.5 }}>{p.syscallCount}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
               <div className="v-between" style={{ fontSize: 10.5 }}>
-                <span className="muted">Click any row to inspect · check up to 3 rows for visual comparison</span>
-                <button type="button" className="button primary" onClick={() => openOrFocus('compare')}>
-                  Compare ({comparePrograms.length}) →
+                <span className="muted">Click row to inspect · check up to 3 to compare</span>
+                <button type="button" className="button primary" onClick={() => openOrFocus('compare')}>Compare ({comparePrograms.length}) →</button>
+              </div>
+            </div>
+          </WindowFrame>
+        ) : null}
+
+        {/* WINDOW 4: INSPECTOR */}
+        {windows.inspector.open ? (
+          <WindowFrame
+            title={`Inspector — ${knownMeta ? knownMeta.name : shortKey(result.programId)}`}
+            desktop={makeDesktop('inspector')}
+            note={<span className="muted" style={{ fontSize: 10.5 }}>{isLiveResult ? 'LIVE RPC' : 'SNAPSHOT'} · paste any Program ID or verify local .so</span>}
+          >
+            <div className="v-stack" style={{ gap: 9 }}>
+              <form className="v-row" style={{ gap: 6 }} onSubmit={(e) => { e.preventDefault(); void runLiveInspect(queryId); }}>
+                <input type="text" value={queryId} onChange={(e) => setQueryId(e.target.value)} placeholder="Solana Mainnet / Devnet Program ID..." className="v-mono" style={{ flex: 1, fontSize: 11 }} />
+                <button type="submit" className="button primary" disabled={loading}>{loading ? 'Scanning…' : 'Live Scan'}</button>
+              </form>
+
+              {error ? <div className="v-pane" style={{ borderColor: '#ef4444', color: '#fca5a5', fontSize: 11 }}>{error}</div> : null}
+
+              <div className="v-grid-3">
+                <div className="v-stat">
+                  <span>Immutability</span>
+                  <strong style={{ color: result.immutable ? 'var(--brand-hi)' : '#fbbf24' }}>{result.immutable ? 'IMMUTABLE ✓' : 'MUTABLE'}</strong>
+                </div>
+                <div className="v-stat">
+                  <span>PQC Scorecard</span>
+                  <strong style={{ color: pqcColor(result.elf.pqc.score) }}>{result.elf.pqc.score}/5 · {result.elf.pqc.status}</strong>
+                </div>
+                <div className="v-stat">
+                  <span>ELF Binary</span>
+                  <strong>{fmtBytes(result.elf.elfBytes)} ({result.elf.sbpfVersion})</strong>
+                </div>
+              </div>
+
+              <div className="v-pane v-stack" style={{ gap: 4, fontSize: 10.5 }}>
+                <div className="v-between"><span className="muted">Toolchain</span><span className="v-mono">{result.elf.toolchain}</span></div>
+                <div className="v-between"><span className="muted">SHA-256</span><code className="v-mono">{result.elf.sha256.slice(0, 18)}…{result.elf.sha256.slice(-10)}</code></div>
+                <div className="v-between"><span className="muted">Slots / Writable / Relocs</span><span className="v-mono">{result.elf.instructionSlots.toLocaleString()} · {result.elf.writableBytes} B · {result.elf.relocationCount}</span></div>
+                <div className="v-between"><span className="muted">Upgrade Authority</span><span className="v-mono">{result.upgradeAuthority ? shortKey(result.upgradeAuthority, 5, 4) : 'null (burned)'}</span></div>
+              </div>
+
+              <div className="v-pane v-stack" style={{ gap: 4, fontSize: 10.5 }}>
+                <strong>PQC Findings ({result.elf.pqc.tier})</strong>
+                <span className="muted">{result.elf.pqc.summary}</span>
+                {result.elf.pqc.findings.map((f, i) => (
+                  <div key={i} className="v-mono" style={{ fontSize: 10 }}>[{f.severity.toUpperCase()}] {f.name} — {f.reason}</div>
+                ))}
+              </div>
+
+              <div className="v-pane v-stack" style={{ gap: 4, fontSize: 10.5 }}>
+                <div className="v-between">
+                  <strong>Local .so SHA-256 Parity</strong>
+                  <label className="button" style={{ cursor: 'pointer', fontSize: 10 }}>
+                    Choose .so
+                    <input type="file" accept=".so" style={{ display: 'none' }} onChange={handleLocalElfUpload} />
+                  </label>
+                </div>
+                {localParity ? (
+                  <span className="v-mono" style={{ color: localParity.match ? 'var(--brand-hi)' : '#f87171' }}>
+                    {localParity.fileName}: {localParity.match ? 'EXACT BIT-FOR-BIT MATCH ✓' : 'SHA-256 MISMATCH ✗'}
+                  </span>
+                ) : (
+                  <span className="muted">Verify local compiled .so against live RPC SHA-256 in-browser.</span>
+                )}
+              </div>
+
+              <div className="v-row" style={{ gap: 6 }}>
+                <button type="button" className="button primary" onClick={() => copyText('passport', JSON.stringify(result, null, 2))}>
+                  {copiedKey === 'passport' ? 'Copied ✓' : 'Copy passport.json'}
+                </button>
+                <button type="button" className="button" onClick={() => copyText('insp-cli', `node cli/bin/ratum-verify.mjs check ${result.programId} --report findings.md`)}>
+                  {copiedKey === 'insp-cli' ? 'Copied ✓' : 'Copy CLI'}
                 </button>
               </div>
             </div>
           </WindowFrame>
         ) : null}
 
-        {/* WINDOW 3: SIDE-BY-SIDE COMPARE + LIVE VISUAL CHARTS */}
+        {/* WINDOW 5: COMPARE */}
         {windows.compare.open ? (
           <WindowFrame
             title={`Compare — ${comparePrograms.map((p) => p.name).join(' vs ')}`}
             desktop={makeDesktop('compare')}
-            note={
-              <span className="muted" style={{ fontSize: 10.5 }}>
-                Check up to 3 programs in Index to compare live ELF size, instruction slots, PQC readiness, and syscalls
-              </span>
-            }
           >
-            {comparePrograms.length === 0 ? (
-              <div className="v-pane" style={{ fontSize: 11.5 }}>
-                Select 2 or 3 programs from the Mainnet Index to compare them side-by-side.
+            <div className="v-stack" style={{ gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 8 }}>
+                <BarChart
+                  title="ELF Footprint"
+                  subtitle="Lower = smaller surface"
+                  rows={comparePrograms.map((p) => ({
+                    label: p.name,
+                    sublabel: p.sbpfVersion,
+                    value: p.elfBytes,
+                    display: fmtBytes(p.elfBytes),
+                    tone: p.elfBytes === Math.min(...comparePrograms.map((x) => x.elfBytes)) ? 'emerald' : 'neutral',
+                  }))}
+                />
+                <BarChart
+                  title="PQC Migration Score (0–5)"
+                  subtitle="5/5 = Live On-Chain PQC"
+                  maxOverride={5}
+                  rows={comparePrograms.map((p) => ({
+                    label: p.name,
+                    sublabel: p.pqc.status,
+                    value: Math.max(0.15, p.pqc.score),
+                    display: `${p.pqc.score}/5`,
+                    tone: pqcTone(p.pqc.score),
+                  }))}
+                />
               </div>
-            ) : (
-              <div className="v-stack" style={{ gap: 10 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 8 }}>
-                  <BarChart
-                    title="ELF Binary Footprint (Lower = Smaller Attack Surface)"
-                    subtitle="Canonical ELF64"
-                    rows={comparePrograms.map((p) => ({
-                      label: p.name,
-                      sublabel: p.sbpfVersion,
-                      value: p.elfBytes,
-                      display: fmtBytes(p.elfBytes),
-                      tone: p.elfBytes === Math.min(...comparePrograms.map((x) => x.elfBytes)) ? 'emerald' : 'neutral',
-                    }))}
-                  />
-                  <BarChart
-                    title="PQC Migration Readiness (0–5 Rubric)"
-                    subtitle="5/5 = Live On-Chain PQC"
-                    maxOverride={5}
-                    rows={comparePrograms.map((p) => ({
-                      label: p.name,
-                      sublabel: p.pqc.status,
-                      value: Math.max(0.15, p.pqc.score),
-                      display: `${p.pqc.score}/5`,
-                      tone: pqcTone(p.pqc.score),
-                    }))}
-                  />
-                </div>
-
-                <div className="v-table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Metric</th>
-                        {comparePrograms.map((p) => (
-                          <th key={p.programId}>
-                            <strong>{p.name}</strong>
-                            <div className="v-mono muted" style={{ fontSize: 9.5 }}>{shortKey(p.programId, 5, 4)}</div>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="muted">Toolchain</td>
-                        {comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10.5 }}>{p.toolchain}</td>)}
-                      </tr>
-                      <tr>
-                        <td className="muted">ELF Ratio</td>
-                        {comparePrograms.map((p) => {
-                          const minBytes = Math.min(...comparePrograms.map((x) => x.elfBytes));
-                          const ratio = (p.elfBytes / minBytes).toFixed(1);
-                          return (
-                            <td key={p.programId} className="v-mono" style={{ fontSize: 10.5 }}>
-                              <strong>{fmtBytes(p.elfBytes)}</strong>
-                              {p.elfBytes > minBytes ? <span className="muted"> ({ratio}×)</span> : <span style={{ color: 'var(--brand-hi)' }}> (1.0×)</span>}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                      <tr>
-                        <td className="muted">.text Slots / Relocs</td>
-                        {comparePrograms.map((p) => (
-                          <td key={p.programId} className="v-mono" style={{ fontSize: 10.5 }}>
-                            {p.instructionSlots.toLocaleString()} slots · {p.relocationCount} relocs
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="muted">Immutability</td>
-                        {comparePrograms.map((p) => (
-                          <td key={p.programId}>
-                            <span className={`v-tag${p.immutable ? ' emerald' : ''}`}>{p.immutable ? 'IMMUTABLE ✓' : 'MUTABLE'}</span>
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="muted">Writable Globals</td>
-                        {comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10.5 }}>{p.writableBytes} B</td>)}
-                      </tr>
-                      <tr>
-                        <td className="muted">PQC Score</td>
-                        {comparePrograms.map((p) => (
-                          <td key={p.programId} style={{ color: pqcColor(p.pqc.score), fontSize: 10.5 }} className="v-mono">
-                            <strong>{p.pqc.score}/5</strong> · {p.pqc.status}
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="muted">Syscalls</td>
-                        {comparePrograms.map((p) => (
-                          <td key={p.programId} className="v-mono" style={{ fontSize: 9.5 }}>
-                            <strong>{p.syscallCount}:</strong> {p.syscalls.slice(0, 5).join(', ')}{p.syscalls.length > 5 ? ` +${p.syscalls.length - 5}` : ''}
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="muted">Formal Checkers</td>
-                        {comparePrograms.map((p) => (
-                          <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>
-                            {p.checkers.length > 0 ? p.checkers.join(', ') : 'None indexed'}
-                          </td>
-                        ))}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+              <div className="v-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      {comparePrograms.map((p) => <th key={p.programId}>{p.name}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td className="muted">Toolchain</td>{comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>{p.toolchain}</td>)}</tr>
+                    <tr><td className="muted">Immutability</td>{comparePrograms.map((p) => <td key={p.programId}><span className={`v-tag${p.immutable ? ' emerald' : ''}`}>{p.immutable ? 'IMMUTABLE' : 'MUTABLE'}</span></td>)}</tr>
+                    <tr><td className="muted">Slots / Writable</td>{comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>{p.instructionSlots.toLocaleString()} · {p.writableBytes} B</td>)}</tr>
+                    <tr><td className="muted">Syscalls</td>{comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>{p.syscallCount}</td>)}</tr>
+                  </tbody>
+                </table>
               </div>
-            )}
+            </div>
           </WindowFrame>
         ) : null}
 
-        {/* WINDOW 4: PROVERS, CU GRAPHS & RECURSIVE BUG-FIX LOOP */}
-        {windows.provers.open ? (
-          <WindowFrame
-            title="Provers, CU Benchmarks & Recursive Compiler Loop"
-            desktop={makeDesktop('provers')}
-            note={
-              <div className="v-tabs" role="tablist">
-                <button type="button" className={`button${proverTab === 'charts' ? ' primary' : ''}`} onClick={() => setProverTab('charts')}>
-                  CU &amp; ELF Graphs
-                </button>
-                <button type="button" className={`button${proverTab === 'matrix' ? ' primary' : ''}`} onClick={() => setProverTab('matrix')}>
-                  Provers &amp; Ports ({PROVER_STACKS.length})
-                </button>
-                <button type="button" className={`button${proverTab === 'loop' ? ' primary' : ''}`} onClick={() => setProverTab('loop')}>
-                  Compiler Bug Loop ({UPSTREAM_FEEDBACK.length})
-                </button>
-              </div>
-            }
-          >
-            {proverTab === 'charts' ? (
-              <div className="v-stack" style={{ gap: 10 }}>
-                <div className="v-row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                  {PROVER_BENCHMARKS.map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      className={`button${benchId === b.id ? ' primary' : ''}`}
-                      style={{ fontSize: 10.5 }}
-                      onClick={() => setBenchId(b.id)}
-                    >
-                      {b.name}
-                    </button>
-                  ))}
-                </div>
-                <div className="v-pane" style={{ fontSize: 11 }}>
-                  <strong>{activeBenchmark.provenance}:</strong>{' '}
-                  <span className="muted">{activeBenchmark.note}</span>
-                </div>
-                <BarChart
-                  title="Compute Units (CU) per Prover / Compiler (Lower is Better)"
-                  subtitle={activeBenchmark.name}
-                  rows={activeBenchmark.cuRows}
-                />
-                <BarChart
-                  title="Compiled sBPF ELF Size (Bytes)"
-                  subtitle={activeBenchmark.name}
-                  rows={activeBenchmark.elfRows}
-                />
-              </div>
-            ) : proverTab === 'matrix' ? (
-              <div className="v-stack" style={{ gap: 8 }}>
-                <div className="v-row" style={{ gap: 5, flexWrap: 'wrap' }}>
-                  {(['All', 'Compiler + Prover', 'External Kernel', 'sBPF Runtime / JIT', 'PQC Signer', 'Static Hygiene'] as const).map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      className={`button${proverFilter === cat ? ' primary' : ''}`}
-                      style={{ fontSize: 10 }}
-                      onClick={() => setProverFilter(cat)}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-                <div className="v-table-wrap" style={{ maxHeight: 410, overflowY: 'auto' }}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Tool / Stack</th>
-                        <th>Paradigm &amp; Target</th>
-                        <th>Status</th>
-                        <th>Ratum / CLI Integration</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredProvers.map((s) => (
-                        <tr key={s.id}>
-                          <td style={{ whiteSpace: 'nowrap' }}>
-                            <a href={s.repo} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11.5 }}>
-                              {s.name} ↗
-                            </a>
-                            <div className="v-mono muted" style={{ fontSize: 9.5 }}>{s.author} · {s.license}</div>
-                          </td>
-                          <td style={{ fontSize: 10.5 }}>
-                            <div><strong>{s.paradigm}</strong></div>
-                            <div className="muted">{s.targetLevel} · Axioms: {s.axioms}</div>
-                            <div className="v-mono" style={{ fontSize: 9.5, marginTop: 2 }}>PQC: {s.pqcNote}</div>
-                          </td>
-                          <td>
-                            <span
-                              className={`v-tag${s.ratumStatus === 'PASSED' || s.ratumStatus === 'COMPATIBLE' ? ' emerald' : ''}`}
-                              style={{ fontSize: 9.5, whiteSpace: 'nowrap' }}
-                            >
-                              {s.ratumStatus}
-                            </span>
-                          </td>
-                          <td style={{ fontSize: 10.5 }}>
-                            <div>{s.ratumDetail}</div>
-                            <code className="v-mono muted" style={{ fontSize: 9.5 }}>{s.cliAdapter}</code>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <div className="v-stack" style={{ gap: 10, fontSize: 11 }}>
-                <div className="v-pane v-stack" style={{ gap: 5 }}>
-                  <strong>Recursive Ecosystem Flywheel: Verify Programs → Fix Compilers Retroactively</strong>
-                  <span className="muted">
-                    Every time a team runs <code>ratum-verify</code> across multiple provers (Lean 4, AnTT/Rattle, Rootbit Z3, trjitt, CRUST), discrepancies expose either a bug in the Solana program OR a missing rule in the compiler/verifier. Exporting <code>--report findings.md</code> turns every check into an upstream PR.
-                  </span>
-                  <pre className="v-mono" style={{ margin: '4px 0 0 0', overflowX: 'auto', fontSize: 10 }}>{repoCmd}</pre>
-                  <button type="button" className="button primary" style={{ alignSelf: 'flex-start' }} onClick={() => copyText('loop-cmd', repoCmd)}>
-                    {copiedKey === 'loop-cmd' ? 'Copied ✓' : 'Copy Multi-Prover Report Command'}
-                  </button>
-                </div>
-
-                <div className="v-table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Upstream Repo</th>
-                        <th>Ref</th>
-                        <th>Retroactive Fix / Finding</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {UPSTREAM_FEEDBACK.map((item) => (
-                        <tr key={item.url}>
-                          <td className="v-mono" style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>{item.target}</td>
-                          <td style={{ whiteSpace: 'nowrap' }}>
-                            <a href={item.url} target="_blank" rel="noreferrer" className={`v-tag${item.kind === 'PR' ? ' emerald' : ''}`} style={{ fontSize: 10, textDecoration: 'none' }}>
-                              {item.ref} ↗
-                            </a>
-                          </td>
-                          <td style={{ fontSize: 10.5 }}>{item.summary}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </WindowFrame>
-        ) : null}
-
-        {/* WINDOW 5: CLI, CI & AGENT SKILL.MD */}
+        {/* WINDOW 6: MINIMALIST SKILL.MD (ZERO SCROLLBARS!) */}
         {windows.skill.open ? (
-          <WindowFrame
-            title="CLI, GitHub Actions & Agent SKILL.md"
-            desktop={makeDesktop('skill')}
-          >
-            <div className="v-stack" style={{ gap: 10, fontSize: 11 }}>
-              <div className="v-pane v-stack" style={{ gap: 6 }}>
-                <strong>1. Zero-Dependency CLI — Audit Any Program + Emit Upstream Bug Report</strong>
-                <pre className="v-mono" style={{ margin: 0, overflowX: 'auto', fontSize: 10 }}>{cliCmd}</pre>
-                <button type="button" className="button" style={{ alignSelf: 'flex-start' }} onClick={() => copyText('skill-cli', cliCmd)}>
-                  {copiedKey === 'skill-cli' ? 'Copied ✓' : 'Copy Command'}
-                </button>
-              </div>
-
-              <div className="v-pane v-stack" style={{ gap: 6 }}>
-                <strong>2. Run All Installed Provers on Your Repo (Lean 4, AnTT, Rootbit, trjitt)</strong>
-                <pre className="v-mono" style={{ margin: 0, overflowX: 'auto', fontSize: 10 }}>{repoCmd}</pre>
-                <button type="button" className="button" style={{ alignSelf: 'flex-start' }} onClick={() => copyText('skill-repo', repoCmd)}>
-                  {copiedKey === 'skill-repo' ? 'Copied ✓' : 'Copy Repo Suite Command'}
-                </button>
-              </div>
-
-              <div className="v-pane v-stack" style={{ gap: 6 }}>
-                <strong>3. Install Agent SKILL.md (Claude Code, Cursor, Codex, Antigravity)</strong>
-                <pre className="v-mono" style={{ margin: 0, overflowX: 'auto', fontSize: 10 }}>{skillCmd}</pre>
-                <div className="v-row" style={{ gap: 6 }}>
-                  <button type="button" className="button" onClick={() => copyText('skill-dl', skillCmd)}>
-                    {copiedKey === 'skill-dl' ? 'Copied ✓' : 'Copy Skill Install'}
-                  </button>
-                  <a className="button" href="/SKILL.md" target="_blank" rel="noreferrer">Open SKILL.md ↗</a>
+          <WindowFrame title="SKILL.md — Minimal CLI & Agent Install" desktop={makeDesktop('skill')}>
+            <div className="v-stack" style={{ gap: 8, fontSize: 11 }}>
+              <div className="v-pane v-between" style={{ gap: 8 }}>
+                <div className="v-stack" style={{ gap: 2, minWidth: 0 }}>
+                  <strong>Audit Any Program ID + Local .so</strong>
+                  <code className="v-mono muted" style={{ fontSize: 10, wordBreak: 'break-all' }}>{cliCheckCmd}</code>
                 </div>
-              </div>
-
-              <div className="v-pane v-stack" style={{ gap: 6 }}>
-                <strong>4. Drop-In GitHub Actions Verification Gate</strong>
-                <pre className="v-mono" style={{ margin: 0, overflowX: 'auto', fontSize: 10 }}>{ciYaml}</pre>
-                <button type="button" className="button" style={{ alignSelf: 'flex-start' }} onClick={() => copyText('skill-ci', ciYaml)}>
-                  {copiedKey === 'skill-ci' ? 'Copied ✓' : 'Copy CI YAML'}
+                <button type="button" className="button" onClick={() => copyText('s-check', cliCheckCmd)}>
+                  {copiedKey === 's-check' ? '✓' : 'Copy'}
                 </button>
               </div>
-            </div>
-          </WindowFrame>
-        ) : null}
 
-        {/* WINDOW 6: TRUST MODEL */}
-        {windows.trust.open ? (
-          <WindowFrame
-            title="README.txt — PQC Rubric & Trust Boundaries"
-            desktop={makeDesktop('trust')}
-          >
-            <div className="v-stack" style={{ gap: 10, fontSize: 11.5 }}>
-              <div className="v-pane v-stack" style={{ gap: 6 }}>
-                <strong>Honest 0–5 PQC Migration Scorecard</strong>
-                <p style={{ margin: 0 }} className="muted">
-                  Solana Mainnet L1 transactions are still signed with Ed25519 today. Therefore, no program without active on-chain post-quantum signature verification earns 5/5.
-                </p>
-                <ul style={{ margin: '4px 0 0 16px', padding: 0, lineHeight: 1.55, fontSize: 11 }}>
-                  <li><strong>5/5 PQC-NATIVE:</strong> Actively verifies post-quantum signatures on-chain (e.g., Blueshift Vector ML-DSA-44 / Falcon-512 / XMSS).</li>
-                  <li><strong>3/5 ZERO-MIGRATION (Max on Mainnet today):</strong> Immutable (`upgradeAuthority = null`) + zero hardcoded classical crypto in ELF. Inherits L1/Vector PQC automatically with 0 code changes.</li>
-                  <li><strong>2/5 UPGRADE-KEY-RISK:</strong> Clean `isSigner` bytecode, but a mutable Ed25519 upgrade authority is a quantum takeover vector.</li>
-                  <li><strong>1/5 CURVE-EXPOSED:</strong> Invokes elliptic-curve / ElGamal syscalls vulnerable to Shor’s algorithm.</li>
-                  <li><strong>0/5 CLASSICAL-LOCKED:</strong> Hardcodes Ed25519 / Secp256k1 / Secp256r1 / BN254 directly in the ELF — broken even after L1 PQC.</li>
-                </ul>
+              <div className="v-pane v-between" style={{ gap: 8 }}>
+                <div className="v-stack" style={{ gap: 2, minWidth: 0 }}>
+                  <strong>Run Multi-Prover Bug Loop (Lean · AnTT · Rootbit · trjitt)</strong>
+                  <code className="v-mono muted" style={{ fontSize: 10, wordBreak: 'break-all' }}>{cliLoopCmd}</code>
+                </div>
+                <button type="button" className="button primary" onClick={() => copyText('s-loop', cliLoopCmd)}>
+                  {copiedKey === 's-loop' ? '✓' : 'Copy'}
+                </button>
               </div>
-              <div className="v-pane v-stack" style={{ gap: 4 }}>
-                <strong>Honest Binary &amp; RPC Trust Boundaries</strong>
-                <span className="muted">
-                  Static ELF scanning proves absence of hardcoded classical precompile addresses and syscalls in bytecode, not dynamic runtime CPI targets. Live RPC checks trust your configured RPC endpoint (override with a private RPC in the menubar).
-                </span>
+
+              <div className="v-pane v-between" style={{ gap: 8 }}>
+                <div className="v-stack" style={{ gap: 2, minWidth: 0 }}>
+                  <strong>Install Agent Skill (Claude Code · Cursor · Codex · Antigravity)</strong>
+                  <code className="v-mono muted" style={{ fontSize: 10, wordBreak: 'break-all' }}>{skillInstallCmd}</code>
+                </div>
+                <button type="button" className="button" onClick={() => copyText('s-agent', skillInstallCmd)}>
+                  {copiedKey === 's-agent' ? '✓' : 'Copy'}
+                </button>
+              </div>
+
+              <div className="v-between" style={{ fontSize: 10.5 }}>
+                <span className="muted">Zero npm dependencies · Node 18+ · Apache-2.0 public good</span>
+                <a className="button" href="/SKILL.md" target="_blank" rel="noreferrer">Raw SKILL.md ↗</a>
               </div>
             </div>
           </WindowFrame>
         ) : null}
 
-        {/* RIGHT-SIDE PLATINUM MAC DESKTOP ICONS */}
         <VerifyDesktopIcons
           activeWindow={activeWindow}
           openWindows={openWindowIds}
           compareCount={comparePrograms.length}
           indexCount={INDEXED_PROGRAMS.length}
+          feedCount={feedItems.length}
           onOpenWindow={openOrFocus}
         />
       </main>

@@ -1,0 +1,126 @@
+{
+  "schema": "ratum-verify/pqc-prover-feed/v1",
+  "updatedAt": "2026-12-20T22:44:31.754Z",
+  "items": [
+    {
+      "repo": "blueshift-gg/vector",
+      "figure": "Blueshift / Dean",
+      "track": "PQC Signing",
+      "focus": "ML-DSA-44, Falcon-512, Winternitz & XMSS offline signing on Solana",
+      "url": "https://github.com/blueshift-gg/vector",
+      "stars": 69,
+      "pushedAt": "2026-12-20T10:43:56Z",
+      "latestSha": "fddfd82",
+      "latestMsg": "Merge pull request #50 from blueshift-gg/feat/valid-until-slots",
+      "latestDate": "2026-12-20T10:43:35Z"
+    },
+    {
+      "repo": "blueshift-gg/solana-winternitz-vault",
+      "figure": "Blueshift / Dean",
+      "track": "PQC Vault",
+      "focus": "Hash-based Winternitz quantum-resistant Solana vault",
+      "url": "https://github.com/blueshift-gg/solana-winternitz-vault",
+      "stars": 107,
+      "pushedAt": "2025-01-09T07:55:05Z",
+      "latestSha": "beb312c",
+      "latestMsg": "Merge pull request #2 from eltociear/patch-1",
+      "latestDate": "2025-01-09T07:55:04Z"
+    },
+    {
+      "repo": "blueshift-gg/sbpf",
+      "figure": "Blueshift",
+      "track": "sBPF Assembly",
+      "focus": "Direct sBPF assembly toolchain for ultra-minimal Solana programs",
+      "url": "https://github.com/blueshift-gg/sbpf",
+      "stars": 139,
+      "pushedAt": "2026-12-18T21:29:39Z",
+      "latestSha": "66c9cff",
+      "latestMsg": "chore: bump version to 0.4.0 (#225)",
+      "latestDate": "2026-12-18T21:18:22Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "figure": "Anatoly Yakovenko",
+      "track": "Lean 4 → sBPF",
+      "focus": "Certified Lean 4 to sBPF v3 compiler (--certify)",
+      "url": "https://github.com/aeyakovenko/lean-svm",
+      "stars": 90,
+      "pushedAt": "2026-12-20T21:59:03Z",
+      "latestSha": "e3659f4",
+      "latestMsg": "fix(verify): address Astra P1/P2 findings on #18/#17 (defaultCpiHandler, universal liven",
+      "latestDate": "2026-12-20T21:58:21Z"
+    },
+    {
+      "repo": "aeyakovenko/svm-antt",
+      "figure": "Anatoly Yakovenko",
+      "track": "AnTT / Rattle",
+      "focus": "Solana VM runtime model in Anthropic AnTT (0 axioms)",
+      "url": "https://github.com/aeyakovenko/svm-antt",
+      "stars": 4,
+      "pushedAt": "2026-12-19T20:58:55Z",
+      "latestSha": "0257302",
+      "latestMsg": "RESULTS.md: wind-down note (what svm-antt proved, final size, what worked, what did not,",
+      "latestDate": "2026-12-19T20:58:54Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-rattle",
+      "figure": "Anatoly Yakovenko",
+      "track": "AnTT Port",
+      "focus": "Percolator protocol specs & proofs ported to AnTT/Rattle",
+      "url": "https://github.com/aeyakovenko/percolator-antt",
+      "stars": 12,
+      "pushedAt": "2026-12-19T21:36:06Z",
+      "latestSha": "1c1f941",
+      "latestMsg": "RESULTS.md: final summary; repo frozen",
+      "latestDate": "2026-12-19T21:36:05Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "figure": "Anthropic",
+      "track": "AnTT / Rattle",
+      "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
+      "url": "https://github.com/anthropics/rattle",
+      "stars": 25486,
+      "pushedAt": "2026-12-17T18:59:46Z",
+      "latestSha": "3237c14",
+      "latestMsg": "Initial release",
+      "latestDate": "2026-12-17T18:59:25Z"
+    },
+    {
+      "repo": "SrMessiSOL/rootbit",
+      "figure": "SrMessiSOL",
+      "track": "Rootbit Z3",
+      "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
+      "url": "https://github.com/SrMessiSOL/rootbit",
+      "stars": 6,
+      "pushedAt": "2026-12-20T22:43:09Z",
+      "latestSha": "3cd0c03",
+      "latestMsg": "Give the Rootbit illustration and interactive fee example separate sections",
+      "latestDate": "2026-12-20T22:43:05Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "figure": "Solizardking",
+      "track": "CRUST / PQ",
+      "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
+      "url": "https://github.com/Solizardking/Crust",
+      "stars": 0,
+      "pushedAt": "2026-12-20T22:31:29Z",
+      "latestSha": "6fccaf5",
+      "latestMsg": "Merge pull request #98 from Solizardking/clawd/bounty-payout-review",
+      "latestDate": "2026-12-20T22:31:28Z"
+    },
+    {
+      "repo": "emberian/trjitt",
+      "figure": "emberian",
+      "track": "sBPF JIT",
+      "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
+      "url": "https://github.com/emberian/trjitt",
+      "stars": 2,
+      "pushedAt": "2026-12-20T15:27:40Z",
+      "latestSha": "b9d002e",
+      "latestMsg": "Revise README with updated AI usage warning",
+      "latestDate": "2026-12-20T15:27:39Z"
+    }
+  ]
+}

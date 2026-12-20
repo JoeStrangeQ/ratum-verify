@@ -7,18 +7,19 @@ import vaultSafeIcon from '../styles/icons/vault-safe.svg';
 import { playSound } from '../lib/sound';
 
 export type VerifyWindowId =
-  | 'inspector'
-  | 'index'
-  | 'compare'
   | 'provers'
-  | 'skill'
-  | 'trust';
+  | 'feed'
+  | 'index'
+  | 'inspector'
+  | 'compare'
+  | 'skill';
 
 interface VerifyDesktopIconsProps {
   activeWindow: VerifyWindowId | null;
   openWindows: VerifyWindowId[];
   compareCount: number;
   indexCount: number;
+  feedCount: number;
   onOpenWindow: (id: VerifyWindowId) => void;
 }
 
@@ -29,40 +30,40 @@ const ICONS: {
   title: string;
 }[] = [
   {
-    id: 'inspector',
-    label: 'Inspector',
-    src: vaultSafeIcon,
-    title: 'Live Solana sBPF ELF, Immutability & PQC Auditor',
+    id: 'provers',
+    label: 'Bug Loop',
+    src: docsIcon,
+    title: 'Recursive Bug Loop, CU/ELF Graphs & Prover Matrix',
+  },
+  {
+    id: 'feed',
+    label: 'PQC Feed',
+    src: noteIcon,
+    title: 'Live Async Feed of Solana PQC & Prover Repos',
   },
   {
     id: 'index',
     label: 'Index',
     src: diskIcon,
-    title: 'Live Mainnet Program Index (28 Programs)',
+    title: 'Live Mainnet Index (28 Programs)',
+  },
+  {
+    id: 'inspector',
+    label: 'Inspector',
+    src: vaultSafeIcon,
+    title: 'Audit Any Solana Program ID or Local .so',
   },
   {
     id: 'compare',
     label: 'Compare',
     src: folderIcon,
-    title: 'Side-by-Side Binary, Syscall & PQC Comparison',
-  },
-  {
-    id: 'provers',
-    label: 'Provers',
-    src: docsIcon,
-    title: 'Lean 4, AnTT/Rattle, Rootbit, CRUST, trjitt, Vector & Kernels',
+    title: 'Side-by-Side Binary & PQC Comparison',
   },
   {
     id: 'skill',
     label: 'SKILL.md',
     src: agentIcon,
-    title: 'CLI, CI Workflow & AI Agent Skill',
-  },
-  {
-    id: 'trust',
-    label: 'README.txt',
-    src: noteIcon,
-    title: 'Trust Boundaries & Verification Scope',
+    title: 'Minimal CLI & AI Agent Skill',
   },
 ];
 
@@ -71,6 +72,7 @@ export function VerifyDesktopIcons({
   openWindows,
   compareCount,
   indexCount,
+  feedCount,
   onOpenWindow,
 }: VerifyDesktopIconsProps) {
   const iconClass = (id: VerifyWindowId) => {
@@ -88,7 +90,9 @@ export function VerifyDesktopIcons({
               ? ` (${compareCount})`
               : ic.id === 'index'
                 ? ` (${indexCount})`
-                : '';
+                : ic.id === 'feed'
+                  ? ` (${feedCount})`
+                  : '';
           return (
             <button
               key={ic.id}
