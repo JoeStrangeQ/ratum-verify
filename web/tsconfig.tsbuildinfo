@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/classicscrollarea.tsx","./src/components/windowframe.tsx","./src/lib/sound.ts","./src/lib/verifier.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/classicscrollarea.tsx","./src/components/soundtoggle.tsx","./src/components/verifydesktopicons.tsx","./src/components/verifystatusbar.tsx","./src/components/windowframe.tsx","./src/data/provers.ts","./src/lib/sound.ts","./src/lib/verifier.ts"],"version":"5.9.3"}

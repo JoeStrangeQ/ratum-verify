@@ -1,4 +1,4 @@
-// Browser-native Solana sBPF ELF64 parser, RPC dumper, and PQC-readiness engine.
+// Browser-native Solana sBPF ELF64 parser, RPC dumper, toolchain fingerprinter, and PQC auditor.
 // Mirrors cli/src/elf.mjs + cli/src/rpc.mjs with zero external dependencies.
 
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
@@ -29,6 +29,18 @@ export interface PqcReport {
   findings: PqcFinding[];
 }
 
+export interface ForensicSurfaces {
+  cpi: string[];
+  pdaAndHash: string[];
+  sysvars: string[];
+  panic: string[];
+  usesO1Pda: boolean;
+  usesFindPdaLoop: boolean;
+  zeroWritableGlobals: boolean;
+  zeroRelocations: boolean;
+  zeroPanicSyscalls: boolean;
+}
+
 export interface ElfAnalysis {
   elfBytes: number;
   rawAccountBytes: number;
@@ -36,12 +48,17 @@ export interface ElfAnalysis {
   eMachine: number;
   eFlags: number;
   sbpfVersion: string;
+  toolchain: string;
   textBytes: number;
+  rodataBytes: number;
   instructionSlots: number;
+  relocationCount: number;
+  sectionCount: number;
   writableSections: { name: string; size: number }[];
   writableBytes: number;
   syscalls: string[];
   syscallCount: number;
+  surfaces: ForensicSurfaces;
   pqc: PqcReport;
 }
 
@@ -60,7 +77,6 @@ export interface ProgramInspection {
 export interface IndexedProgram {
   name: string;
   category: string;
-  language: string;
   programId: string;
   checkers: string[];
   repo: string;
@@ -70,11 +86,16 @@ export interface IndexedProgram {
   lastDeployedSlot: number | null;
   elfBytes: number;
   sbpfVersion: string;
+  toolchain: string;
+  textBytes: number;
+  rodataBytes: number;
   instructionSlots: number;
+  relocationCount: number;
   writableBytes: number;
   sha256: string;
   syscallCount: number;
   syscalls: string[];
+  surfaces: ForensicSurfaces;
   pqc: PqcReport;
 }
 
@@ -222,6 +243,9 @@ const CURVE_SYSCALLS = new Set([
   'sol_curve_group_op',
   'sol_curve_multiscalar_mul',
   'sol_curve_pairing_map',
+  'sol_zk_token_elgamal_op',
+  'sol_zk_token_elgamal_op_with_lo_hi',
+  'sol_zk_token_elgamal_op_with_scalar',
 ]);
 
 function readCString(bytes: Uint8Array, start: number, end: number): string {
@@ -243,6 +267,10 @@ function containsSubarray(haystack: Uint8Array, needle: Uint8Array): number {
   return -1;
 }
 
+function containsAscii(bytes: Uint8Array, text: string): boolean {
+  return containsSubarray(bytes, new TextEncoder().encode(text)) >= 0;
+}
+
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
@@ -250,6 +278,27 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
+}
+
+function fingerprintToolchain(
+  bytes: Uint8Array,
+  sections: { type: number }[],
+  syscalls: string[],
+  eFlags: number,
+): string {
+  if (containsAscii(bytes, 'RatumError:') && eFlags === 3) return 'Lean 4 (lean-svm)';
+  if (containsAscii(bytes, 'AnchorError') || containsAscii(bytes, 'anchor_lang')) return 'Rust / Anchor (LLVM)';
+  if (containsAscii(bytes, 'pinocchio')) return 'Rust / Pinocchio (LLVM)';
+  if (containsAscii(bytes, 'panicked at') || containsAscii(bytes, 'core::panicking') || containsAscii(bytes, '.rs:')) {
+    return 'Rust (LLVM)';
+  }
+  if (containsAscii(bytes, 'rootbit')) return 'Rootbit';
+  if (containsAscii(bytes, 'crust')) return 'Crust';
+  if (eFlags >= 3 && sections.every((s) => s.type !== 11)) {
+    return bytes.length < 65536 ? 'Direct sBPF v3 (Zero-LLVM)' : 'Stripped sBPF v3 (Rust/LLVM)';
+  }
+  if (syscalls.includes('sol_panic_')) return 'Rust / Native sBPF';
+  return 'sBPF Binary';
 }
 
 export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
@@ -325,6 +374,13 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
   const textBytes = textSec ? textSec.size : 0;
   const instructionSlots = Math.floor(textBytes / 8);
 
+  const rodataSec = sections.find((s) => s.name === '.rodata');
+  const rodataBytes = rodataSec ? rodataSec.size : 0;
+
+  const relocationCount = sections
+    .filter((s) => s.type === 4 || s.type === 9)
+    .reduce((acc, s) => acc + Math.floor(s.size / (s.entsize || 16)), 0);
+
   const writableSections = sections
     .filter((s) => (s.flags & 0x3) === 0x3 && s.size > 0)
     .map((s) => ({ name: s.name || `sec#${s.index}`, size: s.size }));
@@ -358,6 +414,12 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
   }
   const syscalls = Array.from(syscallSet).sort();
 
+  const cpiSyscalls = syscalls.filter((s) => s.includes('invoke') || s.includes('return_data') || s.includes('sibling'));
+  const pdaSyscalls = syscalls.filter((s) => s.includes('program_address') || s === 'sol_sha256' || s === 'sol_keccak256' || s === 'sol_blake3' || s === 'sol_poseidon');
+  const sysvarSyscalls = syscalls.filter((s) => s.includes('sysvar') || s.includes('restart_slot') || s.includes('epoch_stake'));
+  const panicSyscalls = syscalls.filter((s) => s === 'abort' || s === 'sol_panic_');
+  const toolchain = fingerprintToolchain(canonicalBytes, sections, syscalls, eFlags);
+
   const findings: PqcFinding[] = [];
   for (const pre of CLASSICAL_PRECOMPILES) {
     const pos = containsSubarray(canonicalBytes, pre.bytes);
@@ -369,7 +431,7 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
     if (CLASSICAL_SYSCALLS.has(sc)) {
       findings.push({ kind: 'syscall', name: sc, severity: 'blocking', reason: `Invokes quantum-vulnerable classical syscall (${sc})` });
     } else if (CURVE_SYSCALLS.has(sc)) {
-      findings.push({ kind: 'syscall', name: sc, severity: 'warning', reason: `Uses elliptic-curve syscall (${sc}) — verify whether used for auth or PDA/ZK` });
+      findings.push({ kind: 'syscall', name: sc, severity: 'warning', reason: `Uses elliptic-curve / ElGamal syscall (${sc}) — review whether used for auth or confidential transfers/ZK` });
     }
   }
 
@@ -379,9 +441,9 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
     grade: hasBlocking ? 'C' : hasWarning ? 'B' : 'A',
     status: hasBlocking ? 'CLASSICAL-LOCKED' : hasWarning ? 'REVIEW-CURVE-OPS' : 'PQC-READY',
     summary: hasBlocking
-      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires migration for post-quantum signers.'
+      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.'
       : hasWarning
-        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve syscalls — review whether auth delegates purely to native isSigner.'
+        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve/ElGamal syscalls — review whether auth delegates purely to native isSigner.'
         : 'Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).',
     findings,
   };
@@ -393,12 +455,27 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
     eMachine,
     eFlags,
     sbpfVersion: eFlags === 0x20 ? 'sBPF v2' : `sBPF v${eFlags}`,
+    toolchain,
     textBytes,
+    rodataBytes,
     instructionSlots,
+    relocationCount,
+    sectionCount: sections.length,
     writableSections,
     writableBytes,
     syscalls,
     syscallCount: syscalls.length,
+    surfaces: {
+      cpi: cpiSyscalls,
+      pdaAndHash: pdaSyscalls,
+      sysvars: sysvarSyscalls,
+      panic: panicSyscalls,
+      usesO1Pda: syscalls.includes('sol_create_program_address'),
+      usesFindPdaLoop: syscalls.includes('sol_try_find_program_address'),
+      zeroWritableGlobals: writableBytes === 0,
+      zeroRelocations: relocationCount === 0,
+      zeroPanicSyscalls: panicSyscalls.length === 0,
+    },
     pqc,
   };
 }
@@ -492,5 +569,38 @@ export async function inspectOnChainProgram(
     lastDeployedSlot,
     slotFetched: accRes?.context?.slot ?? null,
     elf,
+  };
+}
+
+export function indexedToInspection(p: IndexedProgram): ProgramInspection {
+  return {
+    programId: p.programId,
+    rpcUrl: DEFAULT_MAINNET_RPC,
+    loader: p.loader,
+    immutable: p.immutable,
+    upgradeAuthority: p.upgradeAuthority,
+    programDataAddress: null,
+    lastDeployedSlot: p.lastDeployedSlot,
+    slotFetched: null,
+    elf: {
+      elfBytes: p.elfBytes,
+      rawAccountBytes: p.elfBytes,
+      sha256: p.sha256,
+      eMachine: 247,
+      eFlags: p.sbpfVersion === 'sBPF v3' ? 3 : 0,
+      sbpfVersion: p.sbpfVersion,
+      toolchain: p.toolchain,
+      textBytes: p.textBytes,
+      rodataBytes: p.rodataBytes,
+      instructionSlots: p.instructionSlots,
+      relocationCount: p.relocationCount,
+      sectionCount: 0,
+      writableSections: [],
+      writableBytes: p.writableBytes,
+      syscalls: p.syscalls,
+      syscallCount: p.syscallCount,
+      surfaces: p.surfaces,
+      pqc: p.pqc,
+    },
   };
 }

@@ -1,22 +1,23 @@
 {
-  "schema": "ratum-verify/index/v1",
-  "generatedAt": "2026-12-20T21:58:03.985Z",
+  "schema": "ratum-verify/index/v2",
+  "generatedAt": "2026-12-20T22:08:50.802Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
       "name": "Ratum Vault",
       "category": "Custody",
-      "language": "Lean 4 (lean-svm)",
       "programId": "raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe",
       "checkers": [
         "Lean 4 C++",
+        "lean-svm --certify",
         "nanoda",
         "lean4lean",
         "con-leche",
         "con-ron",
         "AnTT/Rattle",
         "Rootbit Z3",
-        "trjitt"
+        "trjitt",
+        "forensics"
       ],
       "repo": "https://github.com/JoeStrangeQ/ratum",
       "loader": "BPFLoaderUpgradeable (v3)",
@@ -25,7 +26,11 @@
       "lastDeployedSlot": 481340165,
       "elfBytes": 9880,
       "sbpfVersion": "sBPF v3",
+      "toolchain": "Lean 4 (lean-svm)",
+      "textBytes": 9144,
+      "rodataBytes": 272,
       "instructionSlots": 1143,
+      "relocationCount": 0,
       "writableBytes": 0,
       "sha256": "52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81",
       "syscallCount": 6,
@@ -37,6 +42,151 @@
         "sol_log_",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_c"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": true,
+        "zeroRelocations": true,
+        "zeroPanicSyscalls": true
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Squads v4",
+      "category": "Custody",
+      "programId": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+      "checkers": [],
+      "repo": "https://github.com/Squads-Protocol/v4",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": true,
+      "upgradeAuthority": null,
+      "lastDeployedSlot": 302582236,
+      "elfBytes": 980176,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 880856,
+      "rodataBytes": 22119,
+      "instructionSlots": 110107,
+      "relocationCount": 4030,
+      "writableBytes": 11120,
+      "sha256": "ae9587376b1d5febf83f558b87ed876cdd4bdcc9ad877f257992287fb09d0b11",
+      "syscallCount": 13,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Squads v3",
+      "category": "Custody",
+      "programId": "SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu",
+      "checkers": [],
+      "repo": "https://github.com/Squads-Protocol/squads-mpl",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": true,
+      "upgradeAuthority": null,
+      "lastDeployedSlot": 178977035,
+      "elfBytes": 392496,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 346048,
+      "rodataBytes": 11943,
+      "instructionSlots": 43256,
+      "relocationCount": 1726,
+      "writableBytes": 5256,
+      "sha256": "2085c0f0d0d55539a1b08406981ebbc429e9b1bb6b9e3b2c3115c3d410ece464",
+      "syscallCount": 12,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -47,7 +197,6 @@
     {
       "name": "SPL Token",
       "category": "Core",
-      "language": "Rust",
       "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
       "checkers": [],
       "repo": "https://github.com/solana-program/token",
@@ -57,7 +206,11 @@
       "lastDeployedSlot": 419472000,
       "elfBytes": 108600,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Pinocchio (LLVM)",
+      "textBytes": 102608,
+      "rodataBytes": 2503,
       "instructionSlots": 12826,
+      "relocationCount": 107,
       "writableBytes": 520,
       "sha256": "8190d3f7ceb6cb7a7a8d8924bff89f9f611e15ce1f806f2b6237f3311a98f697",
       "syscallCount": 7,
@@ -70,6 +223,23 @@
         "sol_panic_",
         "sol_set_return_data"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [],
+        "sysvars": [
+          "sol_get_sysvar"
+        ],
+        "panic": [
+          "sol_panic_"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": false,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -80,7 +250,6 @@
     {
       "name": "SPL Token-2022",
       "category": "Core",
-      "language": "Rust",
       "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
       "checkers": [],
       "repo": "https://github.com/solana-program/token-2022",
@@ -90,7 +259,11 @@
       "lastDeployedSlot": 460497271,
       "elfBytes": 611056,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Native sBPF",
+      "textBytes": 531640,
+      "rodataBytes": 35880,
       "instructionSlots": 66455,
+      "relocationCount": 2041,
       "writableBytes": 9184,
       "sha256": "3dde54d202caa2d10514fd58a154df5f26f07643f9f5fd0402ff08084f0cb954",
       "syscallCount": 15,
@@ -111,16 +284,39 @@
         "sol_set_return_data",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_processed_sibling_instruction",
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "B",
         "status": "REVIEW-CURVE-OPS",
-        "summary": "No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve syscalls — review whether auth delegates purely to native isSigner.",
+        "summary": "No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve/ElGamal syscalls — review whether auth delegates purely to native isSigner.",
         "findings": [
           {
             "kind": "syscall",
             "name": "sol_curve_group_op",
             "severity": "warning",
-            "reason": "Uses elliptic-curve syscall (sol_curve_group_op) — verify whether used for auth or PDA/ZK"
+            "reason": "Uses elliptic-curve / ElGamal syscall (sol_curve_group_op) — verify whether used for auth or confidential transfers/ZK"
           }
         ]
       }
@@ -128,7 +324,6 @@
     {
       "name": "Associated Token",
       "category": "Core",
-      "language": "Rust",
       "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
       "checkers": [],
       "repo": "https://github.com/solana-program/associated-token-account",
@@ -138,7 +333,11 @@
       "lastDeployedSlot": null,
       "elfBytes": 105032,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust (LLVM)",
+      "textBytes": 92056,
+      "rodataBytes": 4555,
       "instructionSlots": 11507,
+      "relocationCount": 346,
       "writableBytes": 1488,
       "sha256": "6804554e69fd3a58caa191dc4a58f4c67223d30ca28ab8987f39fc18d2f7374d",
       "syscallCount": 9,
@@ -153,6 +352,26 @@
         "sol_memset_",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_return_data",
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -163,7 +382,6 @@
     {
       "name": "SPL Memo v2",
       "category": "Core",
-      "language": "Rust",
       "programId": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
       "checkers": [],
       "repo": "https://github.com/solana-program/memo",
@@ -173,7 +391,11 @@
       "lastDeployedSlot": null,
       "elfBytes": 74800,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "sBPF Binary",
+      "textBytes": 57864,
+      "rodataBytes": 6118,
       "instructionSlots": 7233,
+      "relocationCount": 350,
       "writableBytes": 3688,
       "sha256": "f520eaf096361abbb9639ea4dc3e5388a87b9330e121f476607b87c46ef67954",
       "syscallCount": 2,
@@ -181,6 +403,19 @@
         "abort",
         "sol_log_"
       ],
+      "surfaces": {
+        "cpi": [],
+        "pdaAndHash": [],
+        "sysvars": [],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": false,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -189,37 +424,186 @@
       }
     },
     {
-      "name": "Squads v4",
-      "category": "Custody",
-      "language": "Rust / Anchor",
-      "programId": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+      "name": "SPL Stake Pool",
+      "category": "Staking",
+      "programId": "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy",
       "checkers": [],
-      "repo": "https://github.com/Squads-Protocol/v4",
+      "repo": "https://github.com/solana-program/stake-pool",
       "loader": "BPFLoaderUpgradeable (v3)",
-      "immutable": true,
-      "upgradeAuthority": null,
-      "lastDeployedSlot": 302582236,
-      "elfBytes": 980176,
+      "immutable": false,
+      "upgradeAuthority": "dPpFfahSWhm5M2RB3nVaHsXfnh9ooz5bWtR3WeUguDH",
+      "lastDeployedSlot": 469669929,
+      "elfBytes": 328264,
       "sbpfVersion": "sBPF v0",
-      "instructionSlots": 110107,
-      "writableBytes": 11120,
-      "sha256": "ae9587376b1d5febf83f558b87ed876cdd4bdcc9ad877f257992287fb09d0b11",
-      "syscallCount": 13,
+      "toolchain": "Rust / Native sBPF",
+      "textBytes": 279584,
+      "rodataBytes": 17528,
+      "instructionSlots": 34948,
+      "relocationCount": 1367,
+      "writableBytes": 7728,
+      "sha256": "40ff077967f1616ea2e14088dbb13c918a93f185ea1a60f87b8025f198f844c7",
+      "syscallCount": 12,
       "syscalls": [
         "abort",
         "sol_create_program_address",
+        "sol_get_return_data",
+        "sol_get_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_return_data",
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Metaplex Metadata",
+      "category": "Core",
+      "programId": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+      "checkers": [],
+      "repo": "https://github.com/metaplex-foundation/mpl-token-metadata",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": true,
+      "upgradeAuthority": null,
+      "lastDeployedSlot": 380725176,
+      "elfBytes": 707448,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust (LLVM)",
+      "textBytes": 628040,
+      "rodataBytes": 21043,
+      "instructionSlots": 78505,
+      "relocationCount": 2749,
+      "writableBytes": 12928,
+      "sha256": "99ee61a5159e15a359b01298b52c9f9f912eb19e47bdfe83987c16de52a4b1ff",
+      "syscallCount": 10,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Metaplex Bubblegum",
+      "category": "Core",
+      "programId": "BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY",
+      "checkers": [],
+      "repo": "https://github.com/metaplex-foundation/mpl-bubblegum",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "bfQVv6niKVgEURYqQ1beJmiEQQN7MrvLRvk3mZGFubb",
+      "lastDeployedSlot": 463294550,
+      "elfBytes": 1337376,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 1246048,
+      "rodataBytes": 22619,
+      "instructionSlots": 155756,
+      "relocationCount": 3613,
+      "writableBytes": 9272,
+      "sha256": "de4f4f4293823f5b680d7ddb536f3f9a17f273cbc48027c5e8f65bec401c59a4",
+      "syscallCount": 14,
+      "syscalls": [
+        "abort",
         "sol_get_clock_sysvar",
         "sol_get_rent_sysvar",
         "sol_invoke_signed_rust",
+        "sol_keccak256",
         "sol_log_",
         "sol_log_pubkey",
         "sol_memcmp_",
         "sol_memcpy_",
         "sol_memmove_",
         "sol_memset_",
+        "sol_set_return_data",
         "sol_sha256",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_keccak256",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -230,7 +614,6 @@
     {
       "name": "Jupiter v6",
       "category": "DEX",
-      "language": "Rust / Anchor",
       "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
       "checkers": [],
       "repo": "https://github.com/jup-ag",
@@ -240,7 +623,11 @@
       "lastDeployedSlot": 482328545,
       "elfBytes": 2173776,
       "sbpfVersion": "sBPF v3",
+      "toolchain": "Stripped sBPF v3 (Rust/LLVM)",
+      "textBytes": 2119904,
+      "rodataBytes": 53352,
       "instructionSlots": 264988,
+      "relocationCount": 0,
       "writableBytes": 53352,
       "sha256": "14d176c310177b738b92d5671059a7c15da4f2ffec56c16d4644fb4a62759de5",
       "syscallCount": 15,
@@ -261,10 +648,33 @@
         "sol_sha256",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_c",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_keccak256",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": true,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "C",
         "status": "CLASSICAL-LOCKED",
-        "summary": "Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires migration for post-quantum signers.",
+        "summary": "Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.",
         "findings": [
           {
             "kind": "syscall",
@@ -276,9 +686,136 @@
       }
     },
     {
+      "name": "Jupiter Limit v2",
+      "category": "DEX",
+      "programId": "j1o2qRpjcyUwEvwtcfhEQefh773ZgjxcVRry7LDqg5X",
+      "checkers": [],
+      "repo": "https://github.com/jup-ag",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+      "lastDeployedSlot": 359276352,
+      "elfBytes": 475656,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 419808,
+      "rodataBytes": 17331,
+      "instructionSlots": 52476,
+      "relocationCount": 1910,
+      "writableBytes": 6480,
+      "sha256": "ea3917337eafa6de8c8dc89229bc082f44e83bff482b6565aa4be3243919e893",
+      "syscallCount": 11,
+      "syscalls": [
+        "abort",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Jupiter Perps",
+      "category": "Perps",
+      "programId": "PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu",
+      "checkers": [],
+      "repo": "https://github.com/jup-ag",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+      "lastDeployedSlot": 477642367,
+      "elfBytes": 2520432,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 2349752,
+      "rodataBytes": 30047,
+      "instructionSlots": 293719,
+      "relocationCount": 7874,
+      "writableBytes": 12880,
+      "sha256": "f61bd8d23a1344181a03865688bb690a09e3fee3c0526489eff4cfc839e0c3c1",
+      "syscallCount": 15,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_set_return_data",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
       "name": "Meteora DLMM",
       "category": "AMM",
-      "language": "Rust / Anchor",
       "programId": "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
       "checkers": [],
       "repo": "https://github.com/MeteoraAg/dlmm-sdk",
@@ -288,7 +825,11 @@
       "lastDeployedSlot": 423977638,
       "elfBytes": 2198032,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 2013280,
+      "rodataBytes": 34688,
       "instructionSlots": 251660,
+      "relocationCount": 8091,
       "writableBytes": 19064,
       "sha256": "7a03a1465ca5f2ed1331188adb8feb024d6663b78f00f1f3f5346909946083b5",
       "syscallCount": 13,
@@ -307,6 +848,89 @@
         "sol_panic_",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Meteora Pools",
+      "category": "AMM",
+      "programId": "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB",
+      "checkers": [],
+      "repo": "https://github.com/MeteoraAg/dynamic-amm-sdk",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+      "lastDeployedSlot": 468782174,
+      "elfBytes": 1428872,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 1334376,
+      "rodataBytes": 25312,
+      "instructionSlots": 166797,
+      "relocationCount": 3636,
+      "writableBytes": 9504,
+      "sha256": "ea4e658199aba1f7d02d9db0e8ade226f99e618f96ffd66f4b7901dbafb97f58",
+      "syscallCount": 12,
+      "syscalls": [
+        "abort",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -317,7 +941,6 @@
     {
       "name": "Orca Whirlpool",
       "category": "AMM",
-      "language": "Rust / Anchor",
       "programId": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
       "checkers": [],
       "repo": "https://github.com/orca-so/whirlpools",
@@ -327,7 +950,11 @@
       "lastDeployedSlot": 457152296,
       "elfBytes": 1495896,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 1391544,
+      "rodataBytes": 29759,
       "instructionSlots": 173943,
+      "relocationCount": 3885,
       "writableBytes": 10760,
       "sha256": "94da79f11a6c57646c7483cbee37dbb135d91dbe4c2a6200e3ef24f4ca776273",
       "syscallCount": 15,
@@ -348,6 +975,352 @@
         "sol_sha256",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_return_data",
+          "sol_invoke_signed_c",
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Raydium AMM v4",
+      "category": "AMM",
+      "programId": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+      "checkers": [],
+      "repo": "https://github.com/raydium-io/raydium-amm",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+      "lastDeployedSlot": 445763204,
+      "elfBytes": 308616,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Native sBPF",
+      "textBytes": 270224,
+      "rodataBytes": 10316,
+      "instructionSlots": 33778,
+      "relocationCount": 1202,
+      "writableBytes": 7320,
+      "sha256": "3849aece6fee86df0090d2824396f29220b5948da34d2ab5c7167655684a6467",
+      "syscallCount": 11,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_pubkey",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Raydium CLMM",
+      "category": "AMM",
+      "programId": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "checkers": [],
+      "repo": "https://github.com/raydium-io/raydium-clmm",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+      "lastDeployedSlot": 459932378,
+      "elfBytes": 1498416,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 1389232,
+      "rodataBytes": 25828,
+      "instructionSlots": 173654,
+      "relocationCount": 4359,
+      "writableBytes": 11928,
+      "sha256": "5409ba8fb81f957149f1a3d203140ce65d62acf45695ffe0ac9bfaf7f6d95cc2",
+      "syscallCount": 15,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_get_return_data",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_return_data",
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Raydium CPMM",
+      "category": "AMM",
+      "programId": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+      "checkers": [],
+      "repo": "https://github.com/raydium-io/raydium-cp-swap",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+      "lastDeployedSlot": 463522946,
+      "elfBytes": 749848,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 679976,
+      "rodataBytes": 19808,
+      "instructionSlots": 84997,
+      "relocationCount": 2448,
+      "writableBytes": 9312,
+      "sha256": "2d9e1c76fd3f760542b19067f3eafaef5febb66bcbfe86bb09f5c7c7b16591de",
+      "syscallCount": 13,
+      "syscalls": [
+        "abort",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Phoenix DEX",
+      "category": "DEX",
+      "programId": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY",
+      "checkers": [],
+      "repo": "https://github.com/Ellipsis-Labs/phoenix-v1",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "8mv7G3fJq5a5ej7E14vgcSGeQKH79emjU9fVfuhyitEq",
+      "lastDeployedSlot": 231433470,
+      "elfBytes": 1344472,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust (LLVM)",
+      "textBytes": 1190216,
+      "rodataBytes": 14879,
+      "instructionSlots": 148777,
+      "relocationCount": 7516,
+      "writableBytes": 17512,
+      "sha256": "6241abb8524488e6dfc5d368f00e26d294745d319d4e3dd34ca8a8b20579db0d",
+      "syscallCount": 13,
+      "syscalls": [
+        "abort",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_keccak256",
+        "sol_log_",
+        "sol_log_compute_units_",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_set_return_data",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_keccak256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "OpenBook v2",
+      "category": "DEX",
+      "programId": "opnb2LAfJYbRMAHHvqjCwQxanZn7ReEHp1k81EohpZb",
+      "checkers": [],
+      "repo": "https://github.com/openbook-dex/openbook-v2",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "CZoAmQErbMwhSNA5WtbWLcwGE1mhXEv4hTvyvvHXGkrr",
+      "lastDeployedSlot": 250859864,
+      "elfBytes": 1035960,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 920960,
+      "rodataBytes": 24651,
+      "instructionSlots": 115120,
+      "relocationCount": 4526,
+      "writableBytes": 16168,
+      "sha256": "a3eb0fad20778b31a20c6b98e4e61b8e9425ccbfb27a96f8165f70c0381bafa8",
+      "syscallCount": 15,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_set_return_data",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -358,7 +1331,6 @@
     {
       "name": "Kamino Lending",
       "category": "Lending",
-      "language": "Rust / Anchor",
       "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
       "checkers": [],
       "repo": "https://github.com/Kamino-Finance/klend",
@@ -368,7 +1340,11 @@
       "lastDeployedSlot": 478596751,
       "elfBytes": 2554024,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 2224688,
+      "rodataBytes": 80355,
       "instructionSlots": 278086,
+      "relocationCount": 13516,
       "writableBytes": 30864,
       "sha256": "13013bdc567acb9bb464750702ee0ad7c3e263fd63854e2991077fdf793764ee",
       "syscallCount": 17,
@@ -391,6 +1367,100 @@
         "sol_sha256",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_return_data",
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Marginfi v2",
+      "category": "Lending",
+      "programId": "MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA",
+      "checkers": [],
+      "repo": "https://github.com/mrgnlabs/marginfi-v2",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "J3oBkTkDXU3TcAggJEa3YeBZE5om5yNAdTtLVNXFD47",
+      "lastDeployedSlot": 483802343,
+      "elfBytes": 3168592,
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 3002208,
+      "rodataBytes": 165864,
+      "instructionSlots": 375276,
+      "relocationCount": 0,
+      "writableBytes": 165864,
+      "sha256": "250199c847d741ed8bdbd9b45781080dbb66a74fa4afad548edfc8e6f4599fdb",
+      "syscallCount": 17,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_clock_sysvar",
+        "sol_get_epoch_schedule_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_get_stack_height",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_epoch_schedule_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": true,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -401,7 +1471,6 @@
     {
       "name": "Drift v2",
       "category": "Perps",
-      "language": "Rust / Anchor",
       "programId": "dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH",
       "checkers": [],
       "repo": "https://github.com/drift-labs/protocol-v2",
@@ -411,7 +1480,11 @@
       "lastDeployedSlot": 429731225,
       "elfBytes": 193728,
       "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 158552,
+      "rodataBytes": 13772,
       "instructionSlots": 19819,
+      "relocationCount": 924,
       "writableBytes": 5152,
       "sha256": "a1e3e0edce6f3ef14bf9e0f8fc1501e88c5f8bb991100b2bf3f181d28fbb5177",
       "syscallCount": 11,
@@ -428,6 +1501,26 @@
         "sol_panic_",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort",
+          "sol_panic_"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",
@@ -436,35 +1529,259 @@
       }
     },
     {
-      "name": "Raydium AMM v4",
-      "category": "AMM",
-      "language": "Rust",
-      "programId": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+      "name": "Marinade Finance",
+      "category": "Staking",
+      "programId": "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD",
       "checkers": [],
-      "repo": "https://github.com/raydium-io/raydium-amm",
+      "repo": "https://github.com/marinade-finance/liquid-staking-program",
       "loader": "BPFLoaderUpgradeable (v3)",
       "immutable": false,
-      "upgradeAuthority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
-      "lastDeployedSlot": 445763204,
-      "elfBytes": 308616,
+      "upgradeAuthority": "551FBXSXdhcRDDkdcb3ThDRg84Mwe5Zs6YjJ1EEoyzBp",
+      "lastDeployedSlot": 433290841,
+      "elfBytes": 1254152,
       "sbpfVersion": "sBPF v0",
-      "instructionSlots": 33778,
-      "writableBytes": 7320,
-      "sha256": "3849aece6fee86df0090d2824396f29220b5948da34d2ab5c7167655684a6467",
-      "syscallCount": 11,
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 1119992,
+      "rodataBytes": 25175,
+      "instructionSlots": 139999,
+      "relocationCount": 5797,
+      "writableBytes": 14512,
+      "sha256": "bc5e696c2a8f08eae31b8601478dfcc270dac90acf632f90d8b838bba29fd168",
+      "syscallCount": 14,
+      "syscalls": [
+        "abort",
+        "sol_create_program_address",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_log_compute_units_",
+        "sol_log_data",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Pyth Receiver",
+      "category": "Oracle",
+      "programId": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+      "checkers": [],
+      "repo": "https://github.com/pyth-network/pyth-crosschain",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
+      "lastDeployedSlot": 327047637,
+      "elfBytes": 481504,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 417304,
+      "rodataBytes": 16903,
+      "instructionSlots": 52163,
+      "relocationCount": 2327,
+      "writableBytes": 8464,
+      "sha256": "543b7a43b58607ba368a5ce76bff9f51408470f1a1e2fb174393dbdf1f5e1a5a",
+      "syscallCount": 14,
+      "syscalls": [
+        "abort",
+        "sol_get_clock_sysvar",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_keccak256",
+        "sol_log_",
+        "sol_log_pubkey",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memmove_",
+        "sol_memset_",
+        "sol_secp256k1_recover",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_keccak256",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "C",
+        "status": "CLASSICAL-LOCKED",
+        "summary": "Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.",
+        "findings": [
+          {
+            "kind": "syscall",
+            "name": "sol_secp256k1_recover",
+            "severity": "blocking",
+            "reason": "Invokes quantum-vulnerable classical cryptography syscall (sol_secp256k1_recover)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Wormhole Core",
+      "category": "Bridge",
+      "programId": "worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth",
+      "checkers": [],
+      "repo": "https://github.com/wormhole-foundation/wormhole",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "2rCAC1VKz5YP1jZTHcVfWDhHMs2iEruUaATdeZe5Fjk5",
+      "lastDeployedSlot": 425583168,
+      "elfBytes": 346008,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust (LLVM)",
+      "textBytes": 311816,
+      "rodataBytes": 7383,
+      "instructionSlots": 38977,
+      "relocationCount": 1331,
+      "writableBytes": 4160,
+      "sha256": "15df5e031a12148dc1405bdeaaf455bfe1ba7193757d80e00f3a2b8c32c067d5",
+      "syscallCount": 8,
+      "syscalls": [
+        "abort",
+        "sol_get_rent_sysvar",
+        "sol_invoke_signed_rust",
+        "sol_log_",
+        "sol_memcmp_",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_try_find_program_address"
+      ],
+      "surfaces": {
+        "cpi": [
+          "sol_invoke_signed_rust"
+        ],
+        "pdaAndHash": [
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": false,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
+      "pqc": {
+        "grade": "A",
+        "status": "PQC-READY",
+        "summary": "Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).",
+        "findings": []
+      }
+    },
+    {
+      "name": "Pump.fun",
+      "category": "Launchpad",
+      "programId": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "checkers": [],
+      "repo": "https://pump.fun",
+      "loader": "BPFLoaderUpgradeable (v3)",
+      "immutable": false,
+      "upgradeAuthority": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+      "lastDeployedSlot": 477469970,
+      "elfBytes": 1955896,
+      "sbpfVersion": "sBPF v0",
+      "toolchain": "Rust / Anchor (LLVM)",
+      "textBytes": 1805512,
+      "rodataBytes": 32711,
+      "instructionSlots": 225689,
+      "relocationCount": 6583,
+      "writableBytes": 10664,
+      "sha256": "9278b7bc2876e3507b0e9b6aa5cde07063a2fa05da68f6de29a6eba61d684447",
+      "syscallCount": 16,
       "syscalls": [
         "abort",
         "sol_create_program_address",
         "sol_get_clock_sysvar",
         "sol_get_rent_sysvar",
+        "sol_get_return_data",
         "sol_invoke_signed_rust",
         "sol_log_",
+        "sol_log_data",
         "sol_log_pubkey",
+        "sol_memcmp_",
         "sol_memcpy_",
+        "sol_memmove_",
         "sol_memset_",
-        "sol_panic_",
+        "sol_set_return_data",
+        "sol_sha256",
         "sol_try_find_program_address"
       ],
+      "surfaces": {
+        "cpi": [
+          "sol_get_return_data",
+          "sol_invoke_signed_rust",
+          "sol_set_return_data"
+        ],
+        "pdaAndHash": [
+          "sol_create_program_address",
+          "sol_sha256",
+          "sol_try_find_program_address"
+        ],
+        "sysvars": [
+          "sol_get_clock_sysvar",
+          "sol_get_rent_sysvar"
+        ],
+        "panic": [
+          "abort"
+        ],
+        "usesO1Pda": true,
+        "usesFindPdaLoop": true,
+        "zeroWritableGlobals": false,
+        "zeroRelocations": false,
+        "zeroPanicSyscalls": false
+      },
       "pqc": {
         "grade": "A",
         "status": "PQC-READY",

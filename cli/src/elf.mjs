@@ -3,14 +3,14 @@ import { decodeBase58 } from './base58.mjs';
 const ELF_MAGIC = [0x7f, 0x45, 0x4c, 0x46];
 const SHT_SYMTAB = 2;
 const SHT_STRTAB = 3;
+const SHT_RELA = 4;
 const SHT_NOBITS = 8;
+const SHT_REL = 9;
 const SHT_DYNSYM = 11;
 const SHF_WRITE = 0x1;
 const SHF_ALLOC = 0x2;
 const SHF_EXECINSTR = 0x4;
 
-// Classical precompile program IDs whose embedded 32-byte keys indicate
-// hardcoded classical signature verification inside an sBPF binary.
 const CLASSICAL_PRECOMPILES = [
   {
     name: 'Ed25519SigVerify',
@@ -46,6 +46,9 @@ const CURVE_SYSCALLS = new Set([
   'sol_curve_group_op',
   'sol_curve_multiscalar_mul',
   'sol_curve_pairing_map',
+  'sol_zk_token_elgamal_op',
+  'sol_zk_token_elgamal_op_with_lo_hi',
+  'sol_zk_token_elgamal_op_with_scalar',
 ]);
 
 const KNOWN_SOLANA_SYSCALLS = [
@@ -130,15 +133,9 @@ function murmur3_32(str) {
 
 const SYSCALL_BY_HASH = new Map(KNOWN_SOLANA_SYSCALLS.map((name) => [murmur3_32(name), name]));
 
-function readU16(view, off) {
-  return view.getUint16(off, true);
-}
-function readU32(view, off) {
-  return view.getUint32(off, true);
-}
-function readU64(view, off) {
-  return Number(view.getBigUint64(off, true));
-}
+function readU16(view, off) { return view.getUint16(off, true); }
+function readU32(view, off) { return view.getUint32(off, true); }
+function readU64(view, off) { return Number(view.getBigUint64(off, true)); }
 
 function readCString(bytes, start, end) {
   if (start < 0 || start >= end) return '';
@@ -159,6 +156,10 @@ function containsSubarray(haystack, needle) {
   return -1;
 }
 
+function containsAscii(bytes, text) {
+  return containsSubarray(bytes, new TextEncoder().encode(text)) >= 0;
+}
+
 export async function sha256Hex(bytes) {
   if (globalThis.crypto?.subtle) {
     const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
@@ -171,33 +172,37 @@ export async function sha256Hex(bytes) {
 }
 
 export function detectSbpfVersion(eFlags, eMachine) {
-  if (eMachine === 263) {
-    if (eFlags === 0) return 'sBPF v0';
-    if (eFlags === 1) return 'sBPF v1';
-    if (eFlags === 2) return 'sBPF v2';
-    if (eFlags === 3) return 'sBPF v3';
-    if (eFlags === 4) return 'sBPF v4';
-    return `sBPF v${eFlags}`;
-  }
+  if (eMachine === 263) return `sBPF v${eFlags}`;
   if (eFlags === 0x20) return 'sBPF v2';
   return `sBPF v${eFlags}`;
 }
 
-/**
- * Parse a Solana sBPF ELF64 binary (works in both Node and Browser).
- * Computes canonical ELF end (stripping trailing RPC zero padding),
- * extracts .text slots, writable sections, exact syscalls, and runs
- * static Post-Quantum Cryptography (PQC) readiness analysis.
- */
+function fingerprintToolchain(bytes, sections, syscalls, eFlags) {
+  const hasAnchor = containsAscii(bytes, 'AnchorError') || containsAscii(bytes, 'anchor_lang');
+  const hasRustPanic = containsAscii(bytes, 'panicked at') || containsAscii(bytes, 'core::panicking') || containsAscii(bytes, '.rs:');
+  const hasPinocchio = containsAscii(bytes, 'pinocchio');
+  const hasRatumLean = containsAscii(bytes, 'RatumError:') && eFlags === 3;
+  const hasRootbit = containsAscii(bytes, 'rootbit');
+  const hasCrust = containsAscii(bytes, 'crust');
+
+  if (hasRatumLean) return 'Lean 4 (lean-svm)';
+  if (hasAnchor) return 'Rust / Anchor (LLVM)';
+  if (hasPinocchio) return 'Rust / Pinocchio (LLVM)';
+  if (hasRustPanic) return 'Rust (LLVM)';
+  if (hasRootbit) return 'Rootbit';
+  if (hasCrust) return 'Crust';
+  if (eFlags >= 3 && !hasRustPanic && sections.every((s) => s.type !== SHT_DYNSYM)) {
+    return bytes.length < 65536 ? 'Direct sBPF v3 (Zero-LLVM)' : 'Stripped sBPF v3 (Rust/LLVM)';
+  }
+  if (syscalls.includes('sol_panic_')) return 'Rust / Native sBPF';
+  return 'sBPF Binary';
+}
+
 export async function analyzeElf(rawBytes) {
   const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
-  if (bytes.length < 64) {
-    throw new Error(`ELF too small (${bytes.length} bytes)`);
-  }
+  if (bytes.length < 64) throw new Error(`ELF too small (${bytes.length} bytes)`);
   for (let i = 0; i < 4; i++) {
-    if (bytes[i] !== ELF_MAGIC[i]) {
-      throw new Error('Not a valid ELF binary (bad magic)');
-    }
+    if (bytes[i] !== ELF_MAGIC[i]) throw new Error('Not a valid ELF binary (bad magic)');
   }
   if (bytes[4] !== 2) throw new Error(`Unsupported ELF class ${bytes[4]} (expected ELF64)`);
   if (bytes[5] !== 1) throw new Error(`Unsupported ELF endianness ${bytes[5]} (expected LE)`);
@@ -220,9 +225,7 @@ export async function analyzeElf(rawBytes) {
     for (let i = 0; i < ePhnum; i++) {
       const off = ePhoff + i * ePhentsize;
       if (off + 56 > bytes.length) break;
-      const pOffset = readU64(view, off + 8);
-      const pFilesz = readU64(view, off + 32);
-      canonicalEnd = Math.max(canonicalEnd, pOffset + pFilesz);
+      canonicalEnd = Math.max(canonicalEnd, readU64(view, off + 8) + readU64(view, off + 32));
     }
   }
 
@@ -254,36 +257,32 @@ export async function analyzeElf(rawBytes) {
       }
 
       sections.push({
-        index: i,
-        name,
-        type: shType,
-        flags: shFlags,
-        addr: shAddr,
-        offset: shOffset,
-        size: shSize,
-        link: shLink,
-        entsize: shEntsize,
+        index: i, name, type: shType, flags: shFlags,
+        addr: shAddr, offset: shOffset, size: shSize, link: shLink, entsize: shEntsize,
       });
     }
   }
 
-  const trimmedLen = Math.min(canonicalEnd, bytes.length);
-  const canonicalBytes = bytes.subarray(0, trimmedLen);
+  const canonicalBytes = bytes.subarray(0, Math.min(canonicalEnd, bytes.length));
   const sha256 = await sha256Hex(canonicalBytes);
 
-  // Code size & sBPF instruction slots
   const textSec = sections.find((s) => s.name === '.text')
     || sections.find((s) => (s.flags & SHF_EXECINSTR) !== 0);
   const textBytes = textSec ? textSec.size : 0;
   const instructionSlots = Math.floor(textBytes / 8);
 
-  // Writable allocated sections (.data, .bss, .data.rel.ro excluded if read-only)
+  const rodataSec = sections.find((s) => s.name === '.rodata');
+  const rodataBytes = rodataSec ? rodataSec.size : 0;
+
+  const relocationCount = sections
+    .filter((s) => s.type === SHT_REL || s.type === SHT_RELA)
+    .reduce((acc, s) => acc + Math.floor(s.size / (s.entsize || 16)), 0);
+
   const writableSections = sections
     .filter((s) => (s.flags & (SHF_WRITE | SHF_ALLOC)) === (SHF_WRITE | SHF_ALLOC) && s.size > 0)
     .map((s) => ({ name: s.name || `sec#${s.index}`, size: s.size }));
   const writableBytes = writableSections.reduce((acc, s) => acc + s.size, 0);
 
-  // Extract external syscalls from .dynsym (and fallback .symtab)
   const syscallSet = new Set();
   for (const sec of sections) {
     if (sec.type !== SHT_DYNSYM && sec.type !== SHT_SYMTAB) continue;
@@ -291,45 +290,38 @@ export async function analyzeElf(rawBytes) {
     if (!strSec || strSec.type !== SHT_STRTAB) continue;
     const entSize = sec.entsize || 24;
     const count = Math.floor(sec.size / entSize);
-    const strStart = strSec.offset;
-    const strEnd = Math.min(strStart + strSec.size, bytes.length);
-
+    const strEnd = Math.min(strSec.offset + strSec.size, bytes.length);
     for (let i = 0; i < count; i++) {
       const symOff = sec.offset + i * entSize;
       if (symOff + 24 > bytes.length) break;
-      const stName = readU32(view, symOff);
-      const stShndx = readU16(view, symOff + 6);
-      if (stShndx !== 0) continue; // only undefined external imports
-      const symName = readCString(bytes, strStart + stName, strEnd);
-      if (!symName) continue;
-      if (
-        symName.startsWith('sol_')
-        || symName === 'abort'
-        || symName === 'sol_panic_'
-      ) {
+      if (readU16(view, symOff + 6) !== 0) continue;
+      const symName = readCString(bytes, strSec.offset + readU32(view, symOff), strEnd);
+      if (symName && (symName.startsWith('sol_') || symName === 'abort')) {
         syscallSet.add(symName);
       }
     }
   }
 
-  // Also scan .text for direct sBPF syscall invocations: opcode 0x85 with src==0 (sBPF v3 & static calls)
   if (textSec && textSec.offset + textSec.size <= bytes.length) {
     const start = textSec.offset;
     const end = start + textSec.size;
     for (let pos = start; pos + 8 <= end; pos += 8) {
       const op = bytes[pos];
-      if (op === 0x18) {
-        pos += 8; // skip 2nd slot of 16-byte lddw
-        continue;
-      }
+      if (op === 0x18) { pos += 8; continue; }
       if (op === 0x85 && (bytes[pos + 1] >> 4) === 0) {
-        const imm = view.getUint32(pos + 4, true);
-        const match = SYSCALL_BY_HASH.get(imm);
+        const match = SYSCALL_BY_HASH.get(view.getUint32(pos + 4, true));
         if (match) syscallSet.add(match);
       }
     }
   }
   const syscalls = Array.from(syscallSet).sort();
+
+  // Deep forensic surface checks
+  const cpiSyscalls = syscalls.filter((s) => s.includes('invoke') || s.includes('return_data') || s.includes('sibling'));
+  const pdaSyscalls = syscalls.filter((s) => s.includes('program_address') || s === 'sol_sha256' || s === 'sol_keccak256' || s === 'sol_blake3' || s === 'sol_poseidon');
+  const sysvarSyscalls = syscalls.filter((s) => s.includes('sysvar') || s.includes('restart_slot') || s.includes('epoch_stake'));
+  const panicSyscalls = syscalls.filter((s) => s === 'abort' || s === 'sol_panic_');
+  const toolchain = fingerprintToolchain(canonicalBytes, sections, syscalls, eFlags);
 
   // PQC Readiness Audit
   const pqcFindings = [];
@@ -359,7 +351,7 @@ export async function analyzeElf(rawBytes) {
         kind: 'syscall',
         name: sc,
         severity: 'warning',
-        reason: `Uses elliptic-curve syscall (${sc}) — verify whether used for auth or PDA/ZK`,
+        reason: `Uses elliptic-curve / ElGamal syscall (${sc}) — verify whether used for auth or confidential transfers/ZK`,
       });
     }
   }
@@ -368,15 +360,11 @@ export async function analyzeElf(rawBytes) {
   const hasWarning = pqcFindings.some((f) => f.severity === 'warning');
   const pqc = {
     grade: hasBlocking ? 'C' : hasWarning ? 'B' : 'A',
-    status: hasBlocking
-      ? 'CLASSICAL-LOCKED'
-      : hasWarning
-        ? 'REVIEW-CURVE-OPS'
-        : 'PQC-READY',
+    status: hasBlocking ? 'CLASSICAL-LOCKED' : hasWarning ? 'REVIEW-CURVE-OPS' : 'PQC-READY',
     summary: hasBlocking
-      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires migration for post-quantum signers.'
+      ? 'Hardcodes classical signature verification (Ed25519/Secp256k1/Secp256r1 or BN254); requires program migration for post-quantum signers.'
       : hasWarning
-        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve syscalls — review whether auth delegates purely to native isSigner.'
+        ? 'No hardcoded Ed25519/Secp256k1 precompiles, but invokes curve/ElGamal syscalls — review whether auth delegates purely to native isSigner.'
         : 'Zero hardcoded Ed25519/Secp256k1/BN254 dependencies; delegates signing purely to native isSigner / PDA (compatible with Blueshift Vector PQC signers).',
     findings: pqcFindings,
   };
@@ -389,12 +377,27 @@ export async function analyzeElf(rawBytes) {
     eFlags,
     eEntry,
     sbpfVersion: detectSbpfVersion(eFlags, eMachine),
+    toolchain,
     textBytes,
+    rodataBytes,
     instructionSlots,
+    relocationCount,
+    sectionCount: sections.length,
     writableSections,
     writableBytes,
     syscalls,
     syscallCount: syscalls.length,
+    surfaces: {
+      cpi: cpiSyscalls,
+      pdaAndHash: pdaSyscalls,
+      sysvars: sysvarSyscalls,
+      panic: panicSyscalls,
+      usesO1Pda: syscalls.includes('sol_create_program_address'),
+      usesFindPdaLoop: syscalls.includes('sol_try_find_program_address'),
+      zeroWritableGlobals: writableBytes === 0,
+      zeroRelocations: relocationCount === 0,
+      zeroPanicSyscalls: panicSyscalls.length === 0,
+    },
     pqc,
   };
 }
