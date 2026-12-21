@@ -139,10 +139,10 @@ function runCmd(bin, args, cwd, timeoutMs = 120000) {
   }
 }
 
-export function auditLeanHygiene(repoDir) {
-  const findings = [];
+function walkLeanFiles(repoDir) {
   const files = [];
   function walk(dir) {
+    if (!fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'vendor' || entry.name === 'ratum-verify') continue;
       const full = path.join(dir, entry.name);
@@ -151,6 +151,12 @@ export function auditLeanHygiene(repoDir) {
     }
   }
   walk(repoDir);
+  return files;
+}
+
+export function auditLeanHygiene(repoDir) {
+  const findings = [];
+  const files = walkLeanFiles(repoDir);
 
   const patterns = [
     { name: 'sorry', re: /\bsorry\b/ },
@@ -190,6 +196,92 @@ export function auditLeanHygiene(repoDir) {
     upstreamRepo: 'aeyakovenko/lean-svm',
     status: findings.length === 0 ? 'passed' : 'failed',
     filesScanned: files.length,
+    findings,
+  };
+}
+
+/**
+ * Audit Lean 4 human-audit-surface isolation following lean-svm#128 / Svm.Checker:
+ * - Splits Impl/ + Audit/ (human-audited surface) vs Proofs/ (machine-checked proofs)
+ * - Flags forbidden imports from Impl/ or Audit/ into Proofs/ or LeanSVM.Verify.*
+ * - Flags vacuous promises (: True, False ->) in Audit/ and counts *NV non-vacuity witnesses
+ */
+export function auditLeanSurface(repoDir) {
+  const files = walkLeanFiles(repoDir);
+  if (files.length === 0) return null;
+
+  let implLoc = 0;
+  let auditLoc = 0;
+  let proofsLoc = 0;
+  let otherLoc = 0;
+  let nvWitnessCount = 0;
+  let auditPromiseCount = 0;
+  const findings = [];
+
+  for (const file of files) {
+    const rel = path.relative(repoDir, file).replace(/\\/g, '/');
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    const codeLines = lines.filter((l) => l.trim().length > 0 && !l.trim().startsWith('--')).length;
+
+    const isImpl = /(^|\/)Impl(\/|\.lean$)|(^|\/)Instructions\//.test(rel);
+    const isAudit = /(^|\/)Audit(\/|\.lean$)/.test(rel);
+    const isProofs = /(^|\/)Proofs(\/|\.lean$)/.test(rel);
+
+    if (isImpl) implLoc += codeLines;
+    else if (isAudit) auditLoc += codeLines;
+    else if (isProofs) proofsLoc += codeLines;
+    else otherLoc += codeLines;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (trimmed.startsWith('--')) continue;
+
+      if ((isImpl || isAudit) && /^import\s+/.test(trimmed)) {
+        if (/(?:^|\s|\.)Proofs\b|LeanSVM\.Verify\./.test(trimmed)) {
+          findings.push({
+            file: rel,
+            line: i + 1,
+            code: 'AUDIT_SURFACE_IMPORT_LEAK',
+            reason: `Human audit surface (${isAudit ? 'Audit/' : 'Impl/'}) must not import Proofs or LeanSVM.Verify internals`,
+          });
+        }
+      }
+      if (isAudit) {
+        if (/^(theorem|def)\s+\S+/.test(trimmed)) auditPromiseCount++;
+        if (/(^|\s)theorem\s+\S+\s*[^:]*:\s*(True\b|False\s*->|False\s*→)/.test(trimmed)) {
+          findings.push({
+            file: rel,
+            line: i + 1,
+            code: 'VACUOUS_AUDIT_PROMISE',
+            reason: 'Audit promise has vacuous True or False -> conclusion',
+          });
+        }
+      }
+      if (/\btheorem\s+\w*NV\b|\bdef\s+\w*NV\b/.test(trimmed)) {
+        nvWitnessCount++;
+      }
+    }
+  }
+
+  const humanSurfaceLoc = implLoc + auditLoc;
+  const auditToImplRatio = implLoc > 0 ? Number((auditLoc / implLoc).toFixed(2)) : null;
+
+  return {
+    checker: 'lean-audit-surface',
+    upstreamRepo: 'aeyakovenko/lean-svm',
+    status: findings.length === 0 ? 'passed' : 'failed',
+    filesScanned: files.length,
+    metrics: {
+      implLoc,
+      auditLoc,
+      proofsLoc,
+      otherLoc,
+      humanSurfaceLoc,
+      auditToImplRatio,
+      auditPromiseCount,
+      nvWitnessCount,
+    },
     findings,
   };
 }
@@ -289,6 +381,8 @@ export function runLocalProvers(repoDir, elfPath = null) {
   const hasLean = fs.existsSync(path.join(absDir, 'lakefile.toml')) || fs.existsSync(path.join(absDir, 'lakefile.lean'));
   if (hasLean) {
     results.push(auditLeanHygiene(absDir));
+    const surface = auditLeanSurface(absDir);
+    if (surface) results.push(surface);
     const lakeBin = which('lake');
     if (lakeBin) {
       results.push({

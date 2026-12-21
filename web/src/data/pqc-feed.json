@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-21T12:38:27.862Z",
+  "updatedAt": "2026-12-21T15:58:51.824Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -42,13 +42,25 @@
       "repo": "aeyakovenko/lean-svm",
       "figure": "Anatoly Yakovenko",
       "track": "Lean 4 → sBPF",
-      "focus": "Certified Lean 4 to sBPF v3 compiler (--certify)",
+      "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 90,
-      "pushedAt": "2026-12-21T12:31:30Z",
-      "latestSha": "f89b412",
-      "latestMsg": "Address Astra P1+P2: shared txDelta across StrictState regions, generic StrictQuery Veri",
-      "latestDate": "2026-12-21T12:29:22Z"
+      "pushedAt": "2026-12-21T15:44:25Z",
+      "latestSha": "81e160f",
+      "latestMsg": "test(verify): add zero-hypothesis concrete matcher CPI exec witness and wire Examples.Ds",
+      "latestDate": "2026-12-21T15:44:20Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-lean",
+      "figure": "Anatoly Yakovenko",
+      "track": "Lean 4 DSL",
+      "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
+      "url": "https://github.com/aeyakovenko/percolator-lean",
+      "stars": 25,
+      "pushedAt": "2026-12-21T15:29:05Z",
+      "latestSha": "a3360a7",
+      "latestMsg": "docs(incentives): document PoolScoreLedger Op 1 init premises verbatim in AUDIT.md",
+      "latestDate": "2026-12-21T15:29:03Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -80,7 +92,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 28001,
+      "stars": 28533,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -92,7 +104,7 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 39,
+      "stars": 44,
       "pushedAt": "2026-12-21T11:18:14Z",
       "latestSha": "ec5fd4d",
       "latestMsg": "Track aggregate developer actions and add private Rootbit adoption dashboard (#25)",
@@ -104,7 +116,7 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 0,
+      "stars": 1,
       "pushedAt": "2026-12-21T06:45:01Z",
       "latestSha": "50cf13d",
       "latestMsg": "Merge pull request #112 from Solizardking/clawd/draft-amm-109cu",
@@ -116,7 +128,7 @@
       "track": "sBPF JIT",
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
-      "stars": 3,
+      "stars": 4,
       "pushedAt": "2026-12-20T23:00:20Z",
       "latestSha": "8246782",
       "latestMsg": "Support growable direct-mapping stores in x64 translation and refresh README",
@@ -127,47 +139,56 @@
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1547,
-      "title": "104.63% faster on capped adjacent-word loads in simplify",
-      "author": "woahwhattheheck",
-      "url": "https://github.com/anthropics/rattle/pull/1547",
-      "updatedAt": "2026-12-21T12:35:58Z"
+      "number": 1580,
+      "title": "大家好啊，我是说的达奥里",
+      "author": "CreeperMPG",
+      "url": "https://github.com/anthropics/rattle/pull/1580",
+      "updatedAt": "2026-12-21T15:56:47Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1553,
-      "title": "Thanks in O(1)",
-      "author": "gkosach",
-      "url": "https://github.com/anthropics/rattle/pull/1553",
-      "updatedAt": "2026-12-21T12:34:52Z"
+      "number": 1579,
+      "title": "SO, I REFUSE THAT FUTURE",
+      "author": "kirkchinese",
+      "url": "https://github.com/anthropics/rattle/pull/1579",
+      "updatedAt": "2026-12-21T15:26:13Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1548,
-      "title": "2,122.25% faster layout for a generated 2,048-tag enum",
-      "author": "woahwhattheheck",
-      "url": "https://github.com/anthropics/rattle/pull/1548",
-      "updatedAt": "2026-12-21T11:46:29Z"
+      "number": 1575,
+      "title": "antt: remove the folders that the cli_interface tests leave",
+      "author": "melnykai",
+      "url": "https://github.com/anthropics/rattle/pull/1575",
+      "updatedAt": "2026-12-21T14:53:33Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1545,
-      "title": "Fixed a bug",
-      "author": "javycoder",
-      "url": "https://github.com/anthropics/rattle/pull/1545",
-      "updatedAt": "2026-12-21T11:30:46Z"
+      "number": 1571,
+      "title": "Full Windows And Liunx Compat And Fix All Issues And Merge All Byte Codes",
+      "author": "XiaofanDelta",
+      "url": "https://github.com/anthropics/rattle/pull/1571",
+      "updatedAt": "2026-12-21T14:50:23Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1540,
-      "title": "Don't quote text reached through a symlink that is not AnTT (#1517)",
-      "author": "vijendramane",
-      "url": "https://github.com/anthropics/rattle/pull/1540",
-      "updatedAt": "2026-12-21T10:47:26Z"
+      "number": 1570,
+      "title": "Enhance AGENTS.md with LaTeX examples",
+      "author": "BCFeather",
+      "url": "https://github.com/anthropics/rattle/pull/1570",
+      "updatedAt": "2026-12-21T14:16:10Z"
+    },
+    {
+      "repo": "blueshift-gg/sbpf",
+      "track": "sBPF Assembly",
+      "number": 226,
+      "title": "fix: reject undefined .globl entry labels",
+      "author": "rishavmehra",
+      "url": "https://github.com/blueshift-gg/sbpf/pull/226",
+      "updatedAt": "2026-12-21T14:06:22Z"
     },
     {
       "repo": "blueshift-gg/vector",

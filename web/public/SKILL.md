@@ -14,6 +14,9 @@ description: Clean-room audit of any Solana Mainnet/Devnet program or repo acros
    - Clone or `git pull --ff-only` every prover fresh from upstream (`aeyakovenko/lean-svm`, `anthropics/rattle` + `aeyakovenko/svm-antt`, `SrMessiSOL/rootbit`, `emberian/trjitt`, `Solizardking/Crust`) in a clean checkout with `git status --porcelain` empty.
 3. **Every failure emits a clean-room upstream PR/Issue packet.**
    - Run with `--bug-loop ./bug-loop-out` so every failed prover emits `ISSUE.md`, `PR_TEMPLATE.md`, and a standalone `repro/` pinned to the exact upstream repo & commit SHA.
+4. **Minimal Human Audit Surface (`Impl/` + `Audit/` vs `Proofs/`, `lean-svm#128` pattern):**
+   - For Lean 4 / AnTT programs, strictly isolate tiny declarative `Impl/` + human-readable `Audit/` promises (with 1-to-1 `*NV` non-vacuity existential witnesses) away from machine-checked `Proofs/`.
+   - Never import `Proofs/` or `LeanSVM.Verify.*` inside `Impl/` or `Audit/`, and reject vacuous `True` / `False ->` promises. Humans audit only `Impl + Audit`; agents churn out `Proofs/` verified under `[propext, Classical.choice, Quot.sound]`.
 
 ## Commands
 

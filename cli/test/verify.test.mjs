@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditLeanSurface, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -223,6 +223,34 @@ test('runBugMiningLoop deduplicates findings across rounds and writes persistent
     assert.ok(fs.existsSync(res.logMdPath));
     const md = fs.readFileSync(res.logMdPath, 'utf8');
     assert.ok(md.includes('Ratum Continuous Bug-Mining Log') && md.includes('elf-pqc-governance-and-txv2'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('auditLeanSurface enforces Impl/Audit isolation and catches Proofs import leaks & vacuous promises', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-surface-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'Impl'));
+    fs.mkdirSync(path.join(tmp, 'Audit'));
+    fs.mkdirSync(path.join(tmp, 'Proofs'));
+    fs.writeFileSync(path.join(tmp, 'Impl/Vault.lean'), 'import LeanSVM.Svm.Decl\ndef withdraw := 1\n');
+    fs.writeFileSync(path.join(tmp, 'Audit/Vault.lean'), 'import Impl.Vault\ndef AllPromises := True\ntheorem withdrawNV : 1 = 1 := rfl\n');
+    fs.writeFileSync(path.join(tmp, 'Proofs/Vault.lean'), 'import Audit.Vault\ntheorem audit_complete : True := trivial\n');
+
+    const ok = auditLeanSurface(tmp);
+    assert.equal(ok.status, 'passed');
+    assert.equal(ok.metrics.implLoc, 2);
+    assert.equal(ok.metrics.auditLoc, 3);
+    assert.equal(ok.metrics.proofsLoc, 2);
+    assert.equal(ok.metrics.nvWitnessCount, 1);
+
+    // Inject forbidden Audit -> Proofs import + vacuous theorem
+    fs.writeFileSync(path.join(tmp, 'Audit/Bad.lean'), 'import Proofs.Vault\ntheorem bogus : True := trivial\n');
+    const bad = auditLeanSurface(tmp);
+    assert.equal(bad.status, 'failed');
+    assert.ok(bad.findings.some((f) => f.code === 'AUDIT_SURFACE_IMPORT_LEAK'));
+    assert.ok(bad.findings.some((f) => f.code === 'VACUOUS_AUDIT_PROMISE'));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
