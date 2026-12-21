@@ -177,3 +177,33 @@ test('auditPqSource catches off-curve, 1232B wire cap, and legacy ComputeBudget 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('validateBenchSubmission accepts Edgenet PQC-NATIVE submissions and rejects untrusted rpcUrl', async () => {
+  for (const name of ['solana-pq-recovery-vault.json', 'solana-pq-oracle-quorum.json']) {
+    const p = path.resolve(import.meta.dirname, '../../benchmarks/submissions', name);
+    const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const ok = await validateBenchSubmission(data, { verifyChain: false });
+    assert.equal(ok.valid, true, `${name}: ${ok.errors.join('; ')}`);
+    assert.equal(data.entries[0].pqc.score, 5);
+    assert.equal(data.entries[0].pqc.status, 'PQC-NATIVE');
+  }
+
+  const badRpc = {
+    schema: 'ratum-bench/v1',
+    provenance: 'AUTHOR-REPORTED',
+    source: { repo: 'https://example.com/repo', commitSha: '1234567', reproCommand: 'make', hardware: 'x86' },
+    entries: [
+      {
+        label: 'Spoofed RPC',
+        programId: 'AaxpyF3tCcP9bnkwKgJDndzRQWuiUmZrNbGg1FMJLmeJ',
+        rpcUrl: 'https://evil-rpc.example.com',
+        elfBytes: 19592,
+        instructionSlots: 2328,
+        sha256: '4240199fcf07f73391cf148555e24e4125c34287bc504265439eb29f53ee43fa',
+      },
+    ],
+  };
+  const rejected = await validateBenchSubmission(badRpc, { verifyChain: false });
+  assert.equal(rejected.valid, false);
+  assert.ok(rejected.errors.some((e) => e.includes('allowlisted Solana RPC')));
+});

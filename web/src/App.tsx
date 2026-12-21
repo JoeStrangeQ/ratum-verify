@@ -15,6 +15,7 @@ import { VerifyStatusBar } from './components/VerifyStatusBar';
 import { WindowFrame, type DesktopWindowProps } from './components/WindowFrame';
 import {
   BUG_FINDINGS,
+  PINNED_PQC_ARENA_ENTRIES,
   type BugSegment,
 } from './data/benchmarks';
 import bundledIndex from './data/mainnet-index.json';
@@ -202,10 +203,11 @@ export function App() {
       'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4', // Jupiter v6
       'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe', // Ratum Vault
     ];
-    return defaults
+    const indexed = defaults
       .map((id) => (bundledIndex.programs as IndexedProgram[]).find((p) => p.programId === id))
       .filter(Boolean)
       .map((p) => indexedToArenaEntry(p as IndexedProgram));
+    return [...indexed, ...PINNED_PQC_ARENA_ENTRIES];
   });
 
   const addArenaEntry = (entry: ArenaEntry) => {
@@ -897,7 +899,7 @@ export function App() {
             <div className="v-stack" style={{ gap: 8 }}>
               <div className="v-pane" style={{ fontSize: 10 }}>
                 <span className="muted">
-                  Auto-synced every 6h via Solana RPC ({shortDate(indexSyncedAt)}). <strong>PQC:</strong> <code>3/5</code> Zero-Migration · <code>2/5</code> Upgrade-Key Risk · <code>1/5</code> Curve-Exposed · <code>0/5</code> Classical-Locked · <code>5/5</code> reserved for live PQC.
+                  Auto-synced every 6h via Solana RPC ({shortDate(indexSyncedAt)}). <strong>PQC:</strong> <code>3/5</code> Zero-Migration · <code>2/5</code> Upgrade-Key Risk · <code>1/5</code> Curve-Exposed · <code>0/5</code> Classical-Locked · <code>5/5</code> PQC-Native (on-chain PQ verifier).
                 </span>
               </div>
               <div className="v-table-wrap" style={{ maxHeight: 370, overflowY: 'auto' }}>

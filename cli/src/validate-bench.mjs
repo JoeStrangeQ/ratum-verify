@@ -8,6 +8,12 @@ export const ALLOWED_PROVENANCE = new Set([
   'AUTHOR-REPORTED',
 ]);
 
+export const ALLOWED_VERIFY_RPCS = new Set([
+  DEFAULT_MAINNET_RPC,
+  'https://api.devnet.solana.com',
+  'https://edgenet.solana.com',
+]);
+
 const HEX_SHA256 = /^[0-9a-f]{64}$/i;
 const HEX_COMMIT = /^[0-9a-f]{7,40}$/i;
 
@@ -79,12 +85,20 @@ export async function validateBenchSubmission(payload, options = {}) {
     if (typeof e.sha256 !== 'string' || !HEX_SHA256.test(e.sha256)) {
       errors.push(`${prefix}.sha256 must be a 64-char hex SHA-256 of the canonical ELF`);
     }
+    if (e.rpcUrl !== null && e.rpcUrl !== undefined) {
+      if (typeof e.rpcUrl !== 'string' || !ALLOWED_VERIFY_RPCS.has(e.rpcUrl)) {
+        errors.push(
+          `${prefix}.rpcUrl "${e.rpcUrl}" is not an allowlisted Solana RPC (${[...ALLOWED_VERIFY_RPCS].join(', ')})`,
+        );
+      }
+    }
     if (e.programId !== null && e.programId !== undefined) {
       if (!isValidPubkey(e.programId)) {
         errors.push(`${prefix}.programId is not a valid base58 Solana pubkey`);
       } else if (verifyChain) {
+        const targetRpc = typeof e.rpcUrl === 'string' && ALLOWED_VERIFY_RPCS.has(e.rpcUrl) ? e.rpcUrl : rpcUrl;
         try {
-          const live = await inspectOnChainProgram(e.programId, rpcUrl);
+          const live = await inspectOnChainProgram(e.programId, targetRpc);
           if (live.elf.sha256.toLowerCase() !== String(e.sha256).toLowerCase()) {
             errors.push(
               `${prefix} live on-chain SHA-256 mismatch: expected ${e.sha256}, on-chain is ${live.elf.sha256}`,

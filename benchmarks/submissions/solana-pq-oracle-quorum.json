@@ -1,0 +1,51 @@
+{
+  "schema": "ratum-bench/v1",
+  "provenance": "AUTHOR-REPORTED",
+  "generatedAt": "2026-12-21T12:50:44.952Z",
+  "source": {
+    "repo": "https://github.com/0xNyk/solana-pq-oracle-quorum",
+    "commitSha": "cfd75419aa8bf41ced0d051279090cb90985ef81",
+    "reproCommand": "node cli/bin/ratum-verify.mjs check 4y3GedtT2dARUaTNMD5XDetmuABZp3yks2mPgPYiXGSK --rpc https://edgenet.solana.com --local target/deploy/solana_pq_oracle_quorum_program.so",
+    "hardware": "Solana Edgenet (slot 1683147) + linux-x64 (Mollusk-SVM)"
+  },
+  "entries": [
+    {
+      "id": "4y3GedtT2dARUaTNMD5XDetmuABZp3yks2mPgPYiXGSK",
+      "label": "Solana PQ Oracle & Bridge Quorum (WOTS+)",
+      "source": "on-chain",
+      "cluster": "edgenet",
+      "rpcUrl": "https://edgenet.solana.com",
+      "programId": "4y3GedtT2dARUaTNMD5XDetmuABZp3yks2mPgPYiXGSK",
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Rust / Pinocchio (no_std) + Lean 4",
+      "immutable": false,
+      "elfBytes": 38536,
+      "instructionSlots": 4609,
+      "textBytes": 36872,
+      "writableBytes": 1144,
+      "syscallCount": 7,
+      "syscalls": [
+        "sol_get_sysvar",
+        "sol_invoke_signed_c",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "rentSol": 0.269415,
+      "cu": 153672,
+      "instruction": "verify_price_update_3of5",
+      "sha256": "86054521650e3bc41dcc5d1c2b517db678a2a184bee89260b49b2df3186d12c5",
+      "pqc": {
+        "score": 5,
+        "maxScore": 5,
+        "tier": "P5",
+        "status": "PQC-NATIVE",
+        "summary": "Verifies Pyth 3-of-5 (153,672 CU / 2,331 B live TxV2) and Wormhole 13-of-19 (584,048 CU / 8,904 B single 12 KiB TxV2) tweaked SHA-256 WOTS+ quorums on-chain via stock sol_sha256 (8 Lean 4 proofs, 0 sorry).",
+        "findings": []
+      }
+    }
+  ],
+  "vmRuns": []
+}
