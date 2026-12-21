@@ -50,7 +50,7 @@ const CONTRAST_CHIPS = [
   { label: 'SPL Token · 3/5', id: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' },
   { label: 'Squads v4 · 3/5', id: 'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf' },
   { label: 'Kamino · 2/5', id: 'KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD' },
-  { label: 'Drift v2 · 2/5', id: 'dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH' },
+  { label: 'Meteora · 2/5', id: 'LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo' },
   { label: 'Pump.fun · 2/5', id: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P' },
   { label: 'Token-2022 · 1/5', id: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb' },
   { label: 'Jupiter v6 · 0/5', id: 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4' },
