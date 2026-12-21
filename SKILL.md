@@ -38,3 +38,14 @@ node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check "$CLEAN_DIR/target" --rep
    - **Upstream compiler / prover bug** (valid Solana pattern rejected by verifier or compiler) → verify the minimal `repro/` reproduces in a fresh clean-room checkout, then inspect `ISSUE.md` and `PR_TEMPLATE.md`.
 4. **Open a clean upstream PR (never direct-push, never commit build artifacts):**
    - Fork the canonical upstream repo (`gh repo fork <upstream>`), branch cleanly off `main`, apply the minimal fix + positive & rejecting regression tests, run the full upstream test suite from scratch, and open the PR using the generated `PR_TEMPLATE.md`.
+
+## Zeno's Task Scheduler (ZTS) for Proofs & Prover Fixes
+Apply ZTS to every multi-step verification, proof port, or upstream prover patch so agents never stall on monolithic proofs or discard green work:
+1. **Estimate first (`< 30m` fast-path):** Write down the estimated agent-hours before starting. Anything under ~30 minutes (ELF/PQC audit, single-lemma proof, minimal repro), execute directly in clean-room mode.
+2. **Bisect anything `> 2h` into real, zero-`sorry` lemmas (never stubs):**
+   - **Half 1:** A real, used simplifying lemma, shared invariant, or minimal clean-room reproducer that makes the rest easy — **never a stub, never `sorry`, never a custom axiom**. If there is no natural simplifier, Half 1 is the **riskiest piece** landed as a verified lemma or passing regression test.
+   - **Half 2:** Everything remaining.
+3. **Land Half 1 first:** Commit/checkpoint Half 1 the moment it passes clean-room checks (`0 sorry`, standard axioms, full test suite green) *before* touching Half 2.
+4. **Recurse:** Re-estimate Half 2 after Half 1 lands and bisect again if still `> 2h`. If Half 1 overruns its budget, bisect Half 1 instead of brute-forcing.
+5. **Checkpoints, not cancellation:** At every budget/time boundary, save everything that passes clean-room checks (`0 sorry`) and re-estimate the rest. Nothing verified is discarded.
+6. **Calibration log (`ZTS.md`):** Keep `ZTS.md` in your own repo (or `./bug-loop-out/ZTS.md` — **never commit `ZTS.md` into third-party upstream PRs**) logging: `Task | Initial Est | Split | Actual Time & LOC | Re-Est After Half 1`. Seed priors: **~2× underestimate** on unfamiliar provers/compilers, **~0.5–1×** when threading an existing proved pattern.
