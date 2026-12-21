@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SOURCE_EXTS = new Set(['.rs', '.ts', '.tsx', '.js', '.mjs', '.cjs', '.py', '.lean', '.rattle', '.root']);
-const SKIP_DIRS = new Set(['node_modules', 'target', '.git', '.lake', 'dist', 'build', '.next', 'vendor', 'coverage']);
+const SKIP_DIRS = new Set(['node_modules', 'target', '.git', '.lake', 'dist', 'build', '.next', 'vendor', 'coverage', 'docs']);
 
 function walkSourceFiles(rootDir, out = []) {
   if (!fs.existsSync(rootDir)) return out;
@@ -30,7 +30,12 @@ const CHECK_SPECS = [
     maxPoints: 15,
     fix: 'Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).',
     patterns: [
-      { re: /!\s*(?:PublicKey\.)?isOnCurve\b|TokenOwnerOffCurveError/, reason: 'Explicitly rejects off-curve owners (breaks PDA & ML-DSA-44 PQ keys)' },
+      { re: /TokenOwnerOffCurveError/, reason: 'Explicitly rejects off-curve owners via TokenOwnerOffCurveError' },
+      {
+        re: /!\s*(?:PublicKey\.)?isOnCurve\b/,
+        check: (line) => !/return\s*\[/.test(line),
+        reason: 'Explicitly rejects off-curve owners (breaks PDA & ML-DSA-44 PQ keys)',
+      },
       { re: /\bgetAssociatedTokenAddress(?:Sync)?\s*\([^)]*\)/, check: (line) => !/true/.test(line), reason: 'getAssociatedTokenAddress call without allowOwnerOffCurve = true' },
     ],
   },
@@ -126,7 +131,7 @@ export function auditPqSource(repoDir) {
     const lines = text.split('\n');
     for (let idx = 0; idx < lines.length; idx++) {
       const line = lines[idx];
-      if (/^\s*(\/\/|#|\/\*|\*|--)/.test(line)) continue;
+      if (line.length > 500 || /^\s*(\/\/|#|\/\*|\*|--)/.test(line)) continue;
       for (const spec of CHECK_SPECS) {
         const entry = checks[spec.id];
         if (entry.evidence.length >= 5) continue;

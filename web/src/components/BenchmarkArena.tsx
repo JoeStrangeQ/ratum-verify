@@ -364,7 +364,10 @@ export function BenchmarkArena({
         <div className="v-pane v-stack" style={{ gap: 8 }}>
           <div className="v-between" style={{ gap: 6, flexWrap: 'wrap' }}>
             <strong style={{ fontSize: 11 }}>Interactive PQ &amp; Edgenet TxV2 Wire / CU Simulator</strong>
-            <span className="v-mono muted" style={{ fontSize: 9.5 }}>Legacy MTU: 1,232 B · Edgenet TxV2: 8,192 B</span>
+            <span className="v-mono muted" style={{ fontSize: 9.5 }}>
+              Legacy MTU: 1,232 B · TxV2: 8,192 B · Source Index:{' '}
+              <a href="https://pq.vardek.xyz" target="_blank" rel="noreferrer">pq.vardek.xyz ↗</a>
+            </span>
           </div>
 
           <div className="v-row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>

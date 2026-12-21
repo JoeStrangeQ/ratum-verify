@@ -196,6 +196,33 @@ export interface BugFinding {
 
 export const BUG_FINDINGS: BugFinding[] = [
   {
+    id: 'sanctum-pr2',
+    segment: 'PQC / Crypto',
+    target: 'igneous-labs/sanctum-spl-stake-pool',
+    status: 'Fixed (PR)',
+    ref: 'PR #2',
+    url: 'https://github.com/igneous-labs/sanctum-spl-stake-pool/pull/2',
+    summary: '4× getAssociatedTokenAddressSync calls lacked allowOwnerOffCurve=true (blocked PDA/Squads/ML-DSA-44 owners)',
+  },
+  {
+    id: 'helium-i1412',
+    segment: 'Program Logic',
+    target: 'helium/helium-program-library',
+    status: 'Reported',
+    ref: 'Issue #1412',
+    url: 'https://github.com/helium/helium-program-library/issues/1412',
+    summary: 'Unconditional TokenOwnerOffCurveError crash on carrier/maker PDAs in swap-carrier-stake & swap-maker-stake (+patch)',
+  },
+  {
+    id: 'jito-i284',
+    segment: 'PQC / Crypto',
+    target: 'jito-foundation/restaking',
+    status: 'Reported',
+    ref: 'Issue #284',
+    url: 'https://github.com/jito-foundation/restaking/issues/284',
+    summary: 'Hardcoded 1232 B cap in vault_handler.rs blocked TxV2 8,192 B packets (+tested configurable max_tx_size patch)',
+  },
+  {
     id: 'rb-pr2',
     segment: 'Compiler / Verifier',
     target: 'SrMessiSOL/rootbit',
@@ -261,11 +288,11 @@ export const BUG_FINDINGS: BugFinding[] = [
   {
     id: 'pqc-mut',
     segment: 'PQC / Crypto',
-    target: '18 / 28 Top Mainnet Programs',
+    target: '91 / 100 Top Mainnet Programs',
     status: 'Mainnet Scan',
     ref: '2/5 P2',
     url: 'https://ratum.xyz',
-    summary: 'Clean isSigner bytecode, but active Ed25519 upgrade authority is a quantum program-takeover vector',
+    summary: '91% of top 100 live Mainnet ELFs retain active classical upgrade authorities (only 9% immutable, 9% OtterSec)',
   },
   {
     id: 'elf-trjitt',
