@@ -36,24 +36,47 @@ const QUEUE_DIR = path.join(BUG_LOOP_DIR, 'queue');
 const MODEL_GENERATION = process.env.RATUM_MODEL_GEN || 'frontier-2026-q4';
 
 export const WATCHED_REPOS = [
-  // Upstream Provers & Compilers (changes here trigger Stage 2 prover_delta)
-  { repo: 'aeyakovenko/lean-svm', track: 'Prover · Lean 4', isProver: true },
-  { repo: 'aeyakovenko/percolator-lean', track: 'Prover · Lean DSL', isProver: true },
-  { repo: 'SrMessiSOL/rootbit', track: 'Prover · Rootbit Z3', isProver: true },
-  { repo: 'Solizardking/Crust', track: 'Prover · CRUST', isProver: true },
-  { repo: 'emberian/trjitt', track: 'Prover · sBPF JIT', isProver: true },
-  // PQC & Core Solana Protocols
-  { repo: 'blueshift-gg/vector', track: 'PQC Signing', isProver: false },
-  { repo: 'blueshift-gg/solana-winternitz-vault', track: 'PQC Vault', isProver: false },
-  { repo: 'blueshift-gg/sbpf', track: 'sBPF ASM', isProver: false },
-  { repo: '0xNyk/solana-pq-recovery-vault', track: 'PQC Vault', isProver: false },
-  { repo: '0xNyk/solana-pq-oracle-quorum', track: 'PQC Oracle', isProver: false },
-  { repo: 'igneous-labs/sanctum-spl-stake-pool', track: 'LST Protocol', isProver: false },
-  { repo: 'jito-foundation/restaking', track: 'Restaking', isProver: false },
-  { repo: 'helium/helium-program-library', track: 'DePIN', isProver: false },
-  { repo: 'Ellipsis-Labs/phoenix-sdk', track: 'DEX SDK', isProver: false },
-  { repo: 'marinade-finance/marinade-ts-sdk', track: 'LST SDK', isProver: false },
+  // Upstream Provers, Compilers & VMs (changes here trigger Stage 2 prover_delta)
+  { repo: 'aeyakovenko/lean-svm', track: 'Prover · Lean 4', isProver: true, mode: 'clone' },
+  { repo: 'aeyakovenko/percolator-lean', track: 'Prover · Lean DSL', isProver: true, mode: 'clone' },
+  { repo: 'aeyakovenko/percolator-antt', track: 'Prover · AnTT/Rattle', isProver: true, mode: 'clone' },
+  { repo: 'SrMessiSOL/rootbit', track: 'Prover · Rootbit Z3', isProver: true, mode: 'clone' },
+  { repo: 'Solizardking/Crust', track: 'Prover · CRUST', isProver: true, mode: 'clone' },
+  { repo: 'emberian/trjitt', track: 'Prover · sBPF JIT', isProver: true, mode: 'clone' },
+  { repo: 'emberian/dregg', track: 'Prover · Dregg', isProver: true, mode: 'api-watch' },
+  { repo: 'anza-xyz/sbpf', track: 'Core · sBPF VM', isProver: true, mode: 'clone' },
+  { repo: 'blueshift-gg/sbpf', track: 'Core · sBPF ASM', isProver: true, mode: 'clone' },
+
+  // Solana Core L1, SIMDs & Official SDKs (PQ / TxV2 / Syscall Radar)
+  { repo: 'solana-foundation/solana-improvement-documents', track: 'Core · SIMDs', isProver: false, mode: 'api-watch' },
+  { repo: 'anza-xyz/agave', track: 'Core · Validator', isProver: false, mode: 'api-watch' },
+  { repo: 'firedancer-io/firedancer', track: 'Core · Validator C', isProver: false, mode: 'api-watch' },
+  { repo: 'anza-xyz/kit', track: 'Core · Kit v2 SDK', isProver: false, mode: 'api-watch' },
+  { repo: 'anza-xyz/pinocchio', track: 'Core · Pinocchio', isProver: false, mode: 'clone' },
+  { repo: 'anza-xyz/solana-sdk', track: 'Core · Rust SDK', isProver: false, mode: 'clone' },
+  { repo: 'solana-program/token-2022', track: 'Core · SPL Token-2022', isProver: false, mode: 'clone' },
+
+  // Post-Quantum Reference & Research Repos
+  { repo: '0xNyk/solana-pq-readiness', track: 'PQC Index', isProver: false, mode: 'clone' },
+  { repo: '0xNyk/solana-pq-recovery-vault', track: 'PQC Vault', isProver: false, mode: 'clone' },
+  { repo: '0xNyk/solana-pq-oracle-quorum', track: 'PQC Oracle', isProver: false, mode: 'clone' },
+  { repo: 'blueshift-gg/vector', track: 'PQC Signing', isProver: false, mode: 'clone' },
+  { repo: 'blueshift-gg/solana-winternitz-vault', track: 'PQC Vault', isProver: false, mode: 'clone' },
+
+  // Major Open-Source Solana DeFi & Infrastructure Protocols
+  { repo: 'Squads-Protocol/v4', track: 'Multisig', isProver: false, mode: 'clone' },
+  { repo: 'Kamino-Finance/klend', track: 'Lending', isProver: false, mode: 'clone' },
+  { repo: 'orca-so/whirlpools', track: 'DEX CLMM', isProver: false, mode: 'clone' },
+  { repo: 'Lightprotocol/light-protocol', track: 'ZK Compression', isProver: false, mode: 'api-watch' },
+  { repo: 'wormhole-foundation/wormhole', track: 'Bridge', isProver: false, mode: 'api-watch' },
+  { repo: 'igneous-labs/sanctum-spl-stake-pool', track: 'LST Protocol', isProver: false, mode: 'clone' },
+  { repo: 'jito-foundation/restaking', track: 'Restaking', isProver: false, mode: 'clone' },
+  { repo: 'helium/helium-program-library', track: 'DePIN', isProver: false, mode: 'clone' },
+  { repo: 'Ellipsis-Labs/phoenix-sdk', track: 'DEX SDK', isProver: false, mode: 'clone' },
+  { repo: 'marinade-finance/marinade-ts-sdk', track: 'LST SDK', isProver: false, mode: 'clone' },
 ];
+
+const PQ_SIMD_RE = /\b(pq|pqc|post[- ]quantum|quantum|q-day|txv2|txv1|ml-dsa|mldsa|slh-dsa|falcon|wots|winternitz|shake256|sbpf|prover|lean|rattle|rootbit|witness|12288|8192|syscall|edgenet)\b/i;
 
 const headers = { 'User-Agent': 'ratum-delta-bug-loop' };
 if (process.env.GITHUB_TOKEN) {
@@ -65,7 +88,65 @@ async function fetchHeadSha(repo) {
   if (!res.ok) throw new Error(`GitHub API ${res.status} for ${repo}`);
   const arr = await res.json();
   if (!Array.isArray(arr) || !arr[0]?.sha) throw new Error(`No commits returned for ${repo}`);
-  return arr[0].sha;
+  return { sha: arr[0].sha, message: String(arr[0].commit?.message || '').split('\n')[0] };
+}
+
+/**
+ * Zero-clone API scanner for massive L1 / monorepo targets (Agave, Firedancer, SIMDs, Kit, Light, Wormhole).
+ * Flags PQ / SIMD / TxV2 / sBPF / Prover commits and open PRs with 0 disk clones.
+ */
+async function scanApiWatch(repo, headMessage) {
+  const findings = [];
+  if (PQ_SIMD_RE.test(headMessage)) {
+    findings.push({
+      checker: 'api-watch:commit',
+      file: 'HEAD',
+      line: null,
+      snippet: headMessage.slice(0, 120),
+      reason: `PQ / SIMD / sBPF / Prover commit detected on ${repo}`,
+    });
+  }
+  const res = await fetch(`https://api.github.com/repos/${repo}/pulls?state=open&per_page=20`, { headers });
+  if (res.ok) {
+    const prs = await res.json();
+    if (Array.isArray(prs)) {
+      for (const pr of prs) {
+        const title = String(pr.title || '');
+        if (PQ_SIMD_RE.test(title)) {
+          findings.push({
+            checker: 'api-watch:pr',
+            file: `PR#${pr.number}`,
+            line: null,
+            snippet: title.slice(0, 120),
+            reason: `Open PQ / SIMD / Prover PR: ${pr.html_url}`,
+          });
+        }
+      }
+    }
+  }
+  return findings;
+}
+
+async function fetchSimdRadar() {
+  try {
+    const res = await fetch(
+      'https://api.github.com/repos/solana-foundation/solana-improvement-documents/pulls?state=open&per_page=25',
+      { headers },
+    );
+    if (!res.ok) return [];
+    const prs = await res.json();
+    if (!Array.isArray(prs)) return [];
+    return prs
+      .filter((pr) => PQ_SIMD_RE.test(String(pr.title || '')))
+      .map((pr) => ({
+        number: pr.number,
+        title: String(pr.title || '').trim(),
+        url: pr.html_url,
+        updatedAt: pr.updated_at,
+      }));
+  } catch {
+    return [];
+  }
 }
 
 function scanCleanClone(repo) {
@@ -125,41 +206,45 @@ const headMap = new Map();
 let anyProverChanged = false;
 for (const entry of WATCHED_REPOS) {
   try {
-    const sha = await fetchHeadSha(entry.repo);
-    headMap.set(entry.repo, sha);
+    const head = await fetchHeadSha(entry.repo);
+    headMap.set(entry.repo, head);
     const prev = state.repos[entry.repo];
-    if (entry.isProver && prev && prev.headSha !== sha) {
+    if (entry.isProver && prev && prev.headSha !== head.sha) {
       anyProverChanged = true;
-      stage2Triggers.push(`prover_delta:${entry.repo}@${sha.slice(0, 7)}`);
+      stage2Triggers.push(`prover_delta:${entry.repo}@${head.sha.slice(0, 7)}`);
     }
   } catch (err) {
     console.warn(`WARN: skipped head check for ${entry.repo} (${err.message})`);
   }
 }
 
-// Phase 2: Scan ONLY repos whose (head_sha, scanner_version) changed (or model_delta)
+// Phase 2: Scan ONLY repos whose (head_sha, scanner_version) changed (or prover/model delta)
 for (const entry of WATCHED_REPOS) {
-  const headSha = headMap.get(entry.repo);
-  if (!headSha) continue;
+  const head = headMap.get(entry.repo);
+  if (!head) continue;
+  const headSha = head.sha;
 
   const decision = evaluateRepoDelta({
     repo: entry.repo,
     headSha,
     prevEntry: state.repos[entry.repo],
     scannerVersion: SCANNER_VERSION,
-    proverDelta: !entry.isProver && anyProverChanged,
+    proverDelta: !entry.isProver && entry.mode === 'clone' && anyProverChanged,
     modelDelta,
   });
 
   if (!decision.shouldScan) {
     skippedCount++;
-    console.log(`SKIP | ${entry.repo.padEnd(38)} | ${headSha.slice(0, 7)} | unchanged SHA (0 clones, 0 tokens)`);
+    console.log(`SKIP | ${entry.repo.padEnd(46)} | ${headSha.slice(0, 7)} | unchanged SHA (0 clones, 0 tokens)`);
     continue;
   }
 
   scannedCount++;
   try {
-    const rawFindings = scanCleanClone(entry.repo);
+    const rawFindings =
+      entry.mode === 'api-watch'
+        ? await scanApiWatch(entry.repo, head.message)
+        : scanCleanClone(entry.repo);
     const novel = filterNovelFindings(entry.repo, rawFindings, seenSet);
     novelCount += novel.length;
 
@@ -171,6 +256,7 @@ for (const entry of WATCHED_REPOS) {
 
     state.repos[entry.repo] = {
       track: entry.track,
+      mode: entry.mode,
       headSha,
       scannerVersion: SCANNER_VERSION,
       lastScannedAt: new Date().toISOString(),
@@ -178,11 +264,18 @@ for (const entry of WATCHED_REPOS) {
       lastFindingCount: rawFindings.length,
     };
     console.log(
-      `SCAN | ${entry.repo.padEnd(38)} | ${headSha.slice(0, 7)} | ${decision.reason} | findings:${rawFindings.length} novel:${novel.length}`,
+      `SCAN | ${entry.repo.padEnd(46)} | ${headSha.slice(0, 7)} | ${decision.reason} | findings:${rawFindings.length} novel:${novel.length}`,
     );
   } catch (err) {
     console.warn(`ERR  | ${entry.repo}: ${err.message}`);
   }
+}
+
+// Refresh live PQ/SIMD radar only when a delta occurred (keeps unchanged runs 0-noise)
+const stateExists = fs.existsSync(STATE_PATH);
+const hasRealDelta = !stateExists || scannedCount > 0 || novelCount > 0 || stage2Triggers.length > 0;
+if (hasRealDelta) {
+  state.simdRadar = await fetchSimdRadar();
 }
 
 const runReport = {
@@ -195,9 +288,6 @@ const runReport = {
   stage2Triggers,
   novelSummary,
 };
-
-const stateExists = fs.existsSync(STATE_PATH);
-const hasRealDelta = !stateExists || scannedCount > 0 || novelCount > 0 || stage2Triggers.length > 0;
 
 if (hasRealDelta) {
   state.scannerVersion = SCANNER_VERSION;

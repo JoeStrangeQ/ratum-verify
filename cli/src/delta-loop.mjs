@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const DELTA_STATE_SCHEMA = 'ratum-delta-loop/v1';
-export const SCANNER_VERSION = '2026-12-21.1';
+export const SCANNER_VERSION = '2026-12-21.2';
 
 export function makeDefaultDeltaState(modelGeneration = 'frontier-2026-q4') {
   return {
@@ -120,13 +120,28 @@ export function formatQueueSummaryMarkdown(state, runReport) {
     `- **Last Run:** Checked **${runReport.totalChecked}** repos · **${runReport.scannedCount} scanned** · **${runReport.skippedCount} skipped (unchanged SHA)** · **${runReport.novelCount} novel findings**`,
     `- **Stage 2 Escalation Triggers:** ${runReport.stage2Triggers.length > 0 ? runReport.stage2Triggers.map((t) => `\`${t}\``).join(', ') : 'None (0 LLM tokens burned)'}`,
     ``,
-    `## Tracked Repositories (${Object.keys(state.repos).length})`,
-    `| Repo | Track | Pinned SHA | Last Action | Findings |`,
-    `| :--- | :--- | :--- | :--- | ---: |`,
   ];
+
+  if (Array.isArray(state.simdRadar) && state.simdRadar.length > 0) {
+    lines.push(
+      `## Live PQ / TxV2 / Crypto SIMD Radar (${state.simdRadar.length} open PRs)`,
+      `| SIMD PR | Title | Updated |`,
+      `| :--- | :--- | :--- |`,
+    );
+    for (const pr of state.simdRadar) {
+      lines.push(`| [#${pr.number}](${pr.url}) | ${pr.title} | \`${(pr.updatedAt || '').slice(0, 10)}\` |`);
+    }
+    lines.push('');
+  }
+
+  lines.push(
+    `## Tracked Repositories (${Object.keys(state.repos).length})`,
+    `| Repo | Track | Mode | Pinned SHA | Last Action | Findings |`,
+    `| :--- | :--- | :--- | :--- | :--- | ---: |`,
+  );
   for (const [repo, info] of Object.entries(state.repos).sort(([a], [b]) => a.localeCompare(b))) {
     lines.push(
-      `| [\`${repo}\`](https://github.com/${repo}) | ${info.track || 'Solana'} | \`${(info.headSha || '').slice(0, 7)}\` | \`${info.lastAction || 'checked'}\` | ${info.lastFindingCount ?? 0} |`,
+      `| [\`${repo}\`](https://github.com/${repo}) | ${info.track || 'Solana'} | \`${info.mode || 'clone'}\` | \`${(info.headSha || '').slice(0, 7)}\` | \`${info.lastAction || 'checked'}\` | ${info.lastFindingCount ?? 0} |`,
     );
   }
   lines.push('');

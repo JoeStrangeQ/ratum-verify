@@ -1,128 +1,287 @@
 {
   "schema": "ratum-delta-loop/v1",
-  "scannerVersion": "2026-12-21.1",
+  "scannerVersion": "2026-12-21.2",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-21T20:51:03.391Z",
+  "updatedAt": "2026-12-21T21:23:29.519Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
+      "mode": "clone",
       "headSha": "20339d64d7e4995344fe7c1218c0553184d59bb4",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:42.482Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:22:51.578Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 14
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
-      "headSha": "97abf935ba4ee4a51e3544d0edc545c63c944004",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:44.611Z",
-      "lastAction": "scanned (initial_seed)",
-      "lastFindingCount": 11
+      "mode": "clone",
+      "headSha": "952e58cad7c55a8114d970e360bacf24a9e892a7",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:22:53.813Z",
+      "lastAction": "scanned (code_delta:97abf93->952e58c)",
+      "lastFindingCount": 12
     },
     "SrMessiSOL/rootbit": {
       "track": "Prover · Rootbit Z3",
+      "mode": "clone",
       "headSha": "ec5fd4d5fce63b28d5b73841d6b2885266edd277",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:48.249Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:22:58.613Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 1
     },
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
-      "headSha": "3c946bc6ed9038df208bb9941e6b0a32d5e0f59e",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:49.869Z",
-      "lastAction": "scanned (initial_seed)",
+      "mode": "clone",
+      "headSha": "431693b5936d42758b7b063cbe11b1baf875606d",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:00.235Z",
+      "lastAction": "scanned (code_delta:3c946bc->431693b)",
       "lastFindingCount": 0
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
+      "mode": "clone",
       "headSha": "07b430f6ffdf41b4d631d20aa6b7232373addcc5",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:51.543Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:02.136Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 15
     },
     "blueshift-gg/vector": {
       "track": "PQC Signing",
+      "mode": "clone",
       "headSha": "a4b38f550c9d491dad9927ad96decc146879ed53",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:52.471Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:14.312Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 5
     },
     "blueshift-gg/solana-winternitz-vault": {
       "track": "PQC Vault",
+      "mode": "clone",
       "headSha": "beb312c7a62914079d68e7eee2c1a3e44bda7a3d",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:53.154Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:15.018Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 4
     },
     "blueshift-gg/sbpf": {
-      "track": "sBPF ASM",
+      "track": "Core · sBPF ASM",
+      "mode": "clone",
       "headSha": "66c9cffd1a1a20f770913c331982ce85904067f6",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:54.060Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:04.825Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 1
     },
     "0xNyk/solana-pq-recovery-vault": {
       "track": "PQC Vault",
+      "mode": "clone",
       "headSha": "1279aa6bae211954b680e8433799b326df3a56a1",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:54.729Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:12.631Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 0
     },
     "0xNyk/solana-pq-oracle-quorum": {
       "track": "PQC Oracle",
+      "mode": "clone",
       "headSha": "cfd75419aa8bf41ced0d051279090cb90985ef81",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:55.475Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:13.374Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 0
     },
     "igneous-labs/sanctum-spl-stake-pool": {
       "track": "LST Protocol",
+      "mode": "clone",
       "headSha": "81f7e922a4cad340da8347a2ef244445d0cc3e26",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:57.369Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:22.221Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 4
     },
     "jito-foundation/restaking": {
       "track": "Restaking",
+      "mode": "clone",
       "headSha": "3ca67182bc6294edf996dc13508555a80bc1fbe1",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:50:58.411Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:23.467Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 1
     },
     "helium/helium-program-library": {
       "track": "DePIN",
+      "mode": "clone",
       "headSha": "abf491d032c769bc94779b41d17cd9923527c479",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:51:01.638Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:27.157Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 15
     },
     "Ellipsis-Labs/phoenix-sdk": {
       "track": "DEX SDK",
+      "mode": "clone",
       "headSha": "d722fc16c33feadec99f7d7b01c3ac4e12e44e75",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:51:02.444Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:27.996Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
       "lastFindingCount": 0
     },
     "marinade-finance/marinade-ts-sdk": {
       "track": "LST SDK",
+      "mode": "clone",
       "headSha": "2efdde6bc558789d73844eedd43ed8755cb786c9",
-      "scannerVersion": "2026-12-21.1",
-      "lastScannedAt": "2026-12-21T20:51:03.391Z",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:28.980Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.1->2026-12-21.2)",
+      "lastFindingCount": 1
+    },
+    "aeyakovenko/percolator-antt": {
+      "track": "Prover · AnTT/Rattle",
+      "mode": "clone",
+      "headSha": "1c1f9414541822e4005f729cf5f044ca0394d94e",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:22:55.117Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "emberian/dregg": {
+      "track": "Prover · Dregg",
+      "mode": "api-watch",
+      "headSha": "83908efd5970337cf33cb9bbc33970d1c408fad0",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:02.790Z",
       "lastAction": "scanned (initial_seed)",
       "lastFindingCount": 1
+    },
+    "anza-xyz/sbpf": {
+      "track": "Core · sBPF VM",
+      "mode": "clone",
+      "headSha": "8db5308bab4b1f36465d10656c39483e9d44e831",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:03.834Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "solana-foundation/solana-improvement-documents": {
+      "track": "Core · SIMDs",
+      "mode": "api-watch",
+      "headSha": "a435124815635364ed9ee91cafc79663afa9c9d1",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:05.489Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 5
+    },
+    "anza-xyz/agave": {
+      "track": "Core · Validator",
+      "mode": "api-watch",
+      "headSha": "b2b6b066631de12672c92f401446356d3fab465f",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:06.404Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "firedancer-io/firedancer": {
+      "track": "Core · Validator C",
+      "mode": "api-watch",
+      "headSha": "4e2417a9778257122f980526c7c376ffe63de9ec",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:07.098Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "anza-xyz/kit": {
+      "track": "Core · Kit v2 SDK",
+      "mode": "api-watch",
+      "headSha": "f905808ae3f546c877caf2b45e64d915356cba04",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:07.632Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 2
+    },
+    "anza-xyz/pinocchio": {
+      "track": "Core · Pinocchio",
+      "mode": "clone",
+      "headSha": "545b17efcbc2552e4e64127c38ef65b73de7f249",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:08.604Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "anza-xyz/solana-sdk": {
+      "track": "Core · Rust SDK",
+      "mode": "clone",
+      "headSha": "05d5c16dd241989e4b4b273e4658a971da23b680",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:09.789Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 10
+    },
+    "solana-program/token-2022": {
+      "track": "Core · SPL Token-2022",
+      "mode": "clone",
+      "headSha": "23050008d15d60009e59f751df398b20ee801fa8",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:10.843Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 12
+    },
+    "0xNyk/solana-pq-readiness": {
+      "track": "PQC Index",
+      "mode": "clone",
+      "headSha": "4f657f77d9974d34bea9ef84f41df0a19fea1114",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:11.830Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 15
+    },
+    "Squads-Protocol/v4": {
+      "track": "Multisig",
+      "mode": "clone",
+      "headSha": "8c41b259aea113d2160f2581498262e32c440dba",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:16.509Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 3
+    },
+    "Kamino-Finance/klend": {
+      "track": "Lending",
+      "mode": "clone",
+      "headSha": "412225a7feb01dde9eca7bb282279b21228ae595",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:17.419Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "orca-so/whirlpools": {
+      "track": "DEX CLMM",
+      "mode": "clone",
+      "headSha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:19.017Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 7
+    },
+    "Lightprotocol/light-protocol": {
+      "track": "ZK Compression",
+      "mode": "api-watch",
+      "headSha": "bec7b830250126e1f6a2993872599f45af6e0aa0",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:19.930Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 1
+    },
+    "wormhole-foundation/wormhole": {
+      "track": "Bridge",
+      "mode": "api-watch",
+      "headSha": "6c77a63b2cbc16b645f5a4398df3299392755b1f",
+      "scannerVersion": "2026-12-21.2",
+      "lastScannedAt": "2026-12-21T21:23:21.032Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 2
     }
   },
   "seenFingerprints": [
@@ -182,7 +341,64 @@
     "helium/helium-program-library|pq:crypto_64b|packages/sus/tests/sus.test.ts|Ed25519Program,",
     "helium/helium-program-library|pq:crypto_64b|packages/sus/tests/sus.test.ts|programId: Ed25519Program.programId,",
     "helium/helium-program-library|pq:crypto_64b|packages/tuktuk-dca-service/src/crank.ts|Ed25519Program,",
-    "marinade-finance/marinade-ts-sdk|pq:sdk_compat|package.json|\"@solana/web3.js\": \"^1.98.4\","
+    "marinade-finance/marinade-ts-sdk|pq:sdk_compat|package.json|\"@solana/web3.js\": \"^1.98.4\",",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/ExitStepInstances.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "emberian/dregg|api-watch:pr|PR#77|ci: hydrate Lean descriptors from private S3",
+    "solana-foundation/solana-improvement-documents|api-watch:pr|PR#788|SIMD-0788: SHAKE256 Syscall",
+    "solana-foundation/solana-improvement-documents|api-watch:pr|PR#784|SIMD-0784: Increase TxV1/TxV2 Size Limit to 12288 Bytes",
+    "solana-foundation/solana-improvement-documents|api-watch:pr|PR#782|SIMD-0782: Q-Day Cutover and Two-Stage Recovery Verify",
+    "solana-foundation/solana-improvement-documents|api-watch:pr|PR#781|SIMD-0781: PQ Witness Separation and Byte-Weighted Fees",
+    "solana-foundation/solana-improvement-documents|api-watch:pr|PR#772|SIMD 0772: Post Quantum Consensus Safety",
+    "anza-xyz/kit|api-watch:pr|PR#2303|fix(transactions): treat zeroed ML-DSA-44 typed signatures as unsigned",
+    "anza-xyz/kit|api-watch:pr|PR#2298|feat(rpc-types,rpc-api): add TxV2 transactionId, block ids mode, and structured signatures",
+    "anza-xyz/solana-sdk|pq:wire_1232|packet/src/lib.rs|static_assertions::const_assert_eq!(PACKET_DATA_SIZE, 1232);",
+    "anza-xyz/solana-sdk|pq:wire_1232|packet/src/lib.rs|pub const PACKET_DATA_SIZE: usize = 1280 - 40 - 8;",
+    "anza-xyz/solana-sdk|pq:wire_1232|sdk-wasm-js/tests/transaction.mjs|const MAX_TRANSACTION_SIZE = 1232;",
+    "anza-xyz/solana-sdk|pq:txv2_config|compute-budget-interface/src/lib.rs|let ix = ComputeBudgetInstruction::set_compute_unit_limit(257);",
+    "anza-xyz/solana-sdk|pq:txv2_config|compute-budget-interface/src/lib.rs|let ix = ComputeBudgetInstruction::set_compute_unit_price(u64::MAX);",
+    "anza-xyz/solana-sdk|pq:crypto_64b|ed25519-program/src/lib.rs|program_id: solana_sdk_ids::ed25519_program::id(),",
+    "anza-xyz/solana-sdk|pq:crypto_64b|message/src/sanitized.rs|solana_sdk_ids::{ed25519_program, secp256k1_program, secp256r1_program},",
+    "anza-xyz/solana-sdk|pq:crypto_64b|message/src/sanitized.rs|} else if ed25519_program::check_id(program_id) {",
+    "anza-xyz/solana-sdk|pq:crypto_64b|message/src/sanitized.rs|ed25519_program::id(),",
+    "solana-program/token-2022|pq:off_curve|clients/js-legacy/src/errors.ts|export class TokenOwnerOffCurveError extends TokenError {",
+    "solana-program/token-2022|pq:off_curve|clients/js-legacy/src/errors.ts|name = 'TokenOwnerOffCurveError';",
+    "solana-program/token-2022|pq:off_curve|clients/js-legacy/src/state/mint.ts|TokenOwnerOffCurveError,",
+    "solana-program/token-2022|pq:off_curve|clients/js-legacy/src/state/mint.ts|if (!allowOwnerOffCurve && !PublicKey.isOnCurve(owner.toBuffer())) throw new TokenOwnerOffCurve…",
+    "solana-program/token-2022|pq:wire_1232|clients/cli/tests/command/offline_confidential.rs|transaction_size <= 1232,",
+    "solana-program/token-2022|pq:wire_1232|clients/cli/tests/command/offline_confidential.rs|\"transaction exceeds Solana's 1232-byte packet limit: {transaction_size}\"",
+    "solana-program/token-2022|pq:txv2_config|clients/rust-legacy/src/token.rs|instructions.push(ComputeBudgetInstruction::set_compute_unit_price(",
+    "solana-program/token-2022|pq:txv2_config|clients/rust-legacy/src/token.rs|instructions.push(ComputeBudgetInstruction::set_compute_unit_limit(1_400_000));",
+    "solana-program/token-2022|pq:txv2_config|clients/rust-legacy/src/token.rs|instructions.push(ComputeBudgetInstruction::set_compute_unit_limit(",
+    "solana-program/token-2022|pq:txv2_config|clients/rust-legacy/src/token.rs|.data = ComputeBudgetInstruction::set_compute_unit_limit(compute_unit_limit).data;",
+    "solana-program/token-2022|pq:txv2_config|clients/rust-legacy/tests/proof_record.rs|let price_instruction = ComputeBudgetInstruction::set_compute_unit_price(1);",
+    "0xNyk/solana-pq-readiness|pq:off_curve|app/reports/Benchmarks.tsx|<code>TokenOwnerOffCurveError</code> unless{\" \"}",
+    "0xNyk/solana-pq-readiness|pq:off_curve|audit.py|and idx_call and idx_call.group().startswith(\"getAssociatedTokenAddress(\")",
+    "0xNyk/solana-pq-readiness|pq:off_curve|lib/sdk/ata.ts|export class TokenOwnerOffCurveError extends Error {",
+    "0xNyk/solana-pq-readiness|pq:off_curve|lib/sdk/ata.ts|`TokenOwnerOffCurveError: owner ${ownerAddress} is off the Ed25519 curve (set allowOwnerOffCurv…",
+    "0xNyk/solana-pq-readiness|pq:off_curve|lib/sdk/ata.ts|this.name = \"TokenOwnerOffCurveError\";",
+    "0xNyk/solana-pq-readiness|pq:wire_1232|audit.py|_RUST_LEGACY_LIMIT = re.compile(r\"\\bconst\\s+MAX_TRANSACTION_SIZE\\s*:\\s*usize\\s*=\\s*1232\\s*;\")",
+    "0xNyk/solana-pq-readiness|pq:wire_1232|audit.py|r\"\\b(?:PACKET_DATA_SIZE|MAX_TRANSACTION_SIZE|MAX_TX_SIZE|maxTxSize|maxTransactionSize|TX_SIZE_L…",
+    "0xNyk/solana-pq-readiness|pq:wire_1232|audit.py|\"MAX_TRANSACTION_SIZE\" in text or \"1232\" in text or \"1280\" in text or re_wire_txv2.search(text)",
+    "0xNyk/solana-pq-readiness|pq:wire_1232|tests/test_audit.py|\"client/src/constant.rs\": \"pub const MAX_TRANSACTION_SIZE: usize = 1232;\\n\",",
+    "0xNyk/solana-pq-readiness|pq:wire_1232|tests/test_audit.py|for limit in (\"MAX_TRANSACTION_SIZE\", \"1232\"):",
+    "0xNyk/solana-pq-readiness|pq:crypto_64b|audit.py|\"Validator runtime must retain ed25519_program::id() for legacy/v0 backwards compatibility; \"",
+    "0xNyk/solana-pq-readiness|pq:crypto_64b|audit.py|\"while keeping ed25519_program::id() scoped to legacy/v0 execution.\"",
+    "0xNyk/solana-pq-readiness|pq:crypto_64b|audit.py|\"summary\": \"Uses signer interfaces in parts of the codebase but still couples to Ed25519Program…",
+    "0xNyk/solana-pq-readiness|pq:crypto_64b|audit.py|\"summary\": \"Couples directly to 64-byte Ed25519 signatures, Ed25519Program, or tweetnacl/ed2551…",
+    "0xNyk/solana-pq-readiness|pq:crypto_64b|tests/test_audit.py|source = \"const signer: Signer = getSigner();\\n\" + \"Ed25519Program.verify(data64, 64);\\n\" * 6",
+    "Squads-Protocol/v4|pq:wire_1232|sdk/multisig/src/utils.ts|const MAX_TX_SIZE_BYTES = 1232;",
+    "Squads-Protocol/v4|pq:wire_1232|tests/suites/multisig-sdk.ts|assert.strictEqual(createMultisigTxWithMemo.serialize().length, 1232);",
+    "Squads-Protocol/v4|pq:sdk_compat|package.json|\"@solana/web3.js\": \"1.70.3\",",
+    "orca-so/whirlpools|pq:off_curve|legacy-sdk/common/src/web3/token-util.ts|const tempAccount = getAssociatedTokenAddressSync(NATIVE_MINT, owner);",
+    "orca-so/whirlpools|pq:off_curve|legacy-sdk/common/tests/web3/ata-util.test.ts|expect(e.name).toMatch(\"TokenOwnerOffCurveError\");",
+    "orca-so/whirlpools|pq:off_curve|legacy-sdk/whirlpool/tests/sdk/whirlpools/client-impl/whirlpool-impl-collectFeesAndRewardsForPositions.test.ts|const ataA = getAssociatedTokenAddressSync(mintA, ctx.wallet.publicKey);",
+    "orca-so/whirlpools|pq:off_curve|legacy-sdk/whirlpool/tests/sdk/whirlpools/client-impl/whirlpool-impl-collectFeesAndRewardsForPositions.test.ts|const ataB = getAssociatedTokenAddressSync(mintB, ctx.wallet.publicKey);",
+    "orca-so/whirlpools|pq:off_curve|legacy-sdk/whirlpool/tests/sdk/whirlpools/utils/ata-creation-method.test.ts|assert.ok(ata.equals(getAssociatedTokenAddressSync(mint, owner)));",
+    "orca-so/whirlpools|pq:wire_1232|legacy-sdk/common/src/web3/transactions/constants.ts|export const TX_SIZE_LIMIT = PACKET_DATA_SIZE; // 1232",
+    "orca-so/whirlpools|pq:wire_1232|legacy-sdk/common/tests/web3/transactions/constants.test.ts|expect(TX_SIZE_LIMIT).toEqual(1232);",
+    "Lightprotocol/light-protocol|api-watch:pr|PR#2384|fix: import sys_hash for SBPF v3 static syscalls in light-hasher",
+    "wormhole-foundation/wormhole|api-watch:pr|PR#5139|svm: port the Solana core to SBPF v3",
+    "wormhole-foundation/wormhole|api-watch:pr|PR#5136|feat(whitepapers): post quantum cryptography"
   ],
   "history": [
     {
@@ -203,6 +419,59 @@
         "novel_findings:helium/helium-program-library(15)",
         "novel_findings:marinade-finance/marinade-ts-sdk(1)"
       ]
+    },
+    {
+      "timestamp": "2026-12-21T21:23:29.519Z",
+      "scanned": 31,
+      "skipped": 0,
+      "novel": 57,
+      "triggers": [
+        "prover_delta:aeyakovenko/percolator-lean@952e58c",
+        "prover_delta:Solizardking/Crust@431693b",
+        "novel_findings:aeyakovenko/percolator-lean(1)",
+        "novel_findings:emberian/dregg(1)",
+        "novel_findings:solana-foundation/solana-improvement-documents(5)",
+        "novel_findings:anza-xyz/kit(2)",
+        "novel_findings:anza-xyz/solana-sdk(9)",
+        "novel_findings:solana-program/token-2022(11)",
+        "novel_findings:0xNyk/solana-pq-readiness(15)",
+        "novel_findings:Squads-Protocol/v4(3)",
+        "novel_findings:orca-so/whirlpools(7)",
+        "novel_findings:Lightprotocol/light-protocol(1)",
+        "novel_findings:wormhole-foundation/wormhole(2)"
+      ]
+    }
+  ],
+  "simdRadar": [
+    {
+      "number": 788,
+      "title": "SIMD-0788: SHAKE256 Syscall",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/788",
+      "updatedAt": "2026-12-21T20:43:23Z"
+    },
+    {
+      "number": 784,
+      "title": "SIMD-0784: Increase TxV1/TxV2 Size Limit to 12288 Bytes",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/784",
+      "updatedAt": "2026-12-20T23:52:43Z"
+    },
+    {
+      "number": 782,
+      "title": "SIMD-0782: Q-Day Cutover and Two-Stage Recovery Verify",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/782",
+      "updatedAt": "2026-12-21T08:54:37Z"
+    },
+    {
+      "number": 781,
+      "title": "SIMD-0781: PQ Witness Separation and Byte-Weighted Fees",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/781",
+      "updatedAt": "2026-12-20T23:52:46Z"
+    },
+    {
+      "number": 772,
+      "title": "SIMD 0772: Post Quantum Consensus Safety",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/772",
+      "updatedAt": "2026-12-21T08:35:36Z"
     }
   ]
 }
