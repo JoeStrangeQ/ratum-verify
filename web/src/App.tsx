@@ -21,7 +21,12 @@ import {
 import bundledIndex from './data/mainnet-index.json';
 import bundledFeed from './data/pqc-feed.json';
 import { PROVER_STACKS } from './data/provers';
-import { computeOnChainScorecard, type MeterStatus } from './lib/scorecard';
+import {
+  computeOnChainScorecard,
+  extractGithubSlug,
+  type MeterStatus,
+  type VardekRepoAudit,
+} from './lib/scorecard';
 import { playSound } from './lib/sound';
 import {
   analyzeElf,
@@ -140,9 +145,21 @@ export function App() {
   const [feedLoading, setFeedLoading] = useState(false);
   const [feedTrack, setFeedTrack] = useState('All');
   const [feedView, setFeedView] = useState<'repos' | 'prs'>('repos');
+  const [vardekMap, setVardekMap] = useState<Map<string, VardekRepoAudit>>(() => new Map());
 
   useEffect(() => {
     let active = true;
+    fetch('https://pq.vardek.xyz/data.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!active || !Array.isArray(d?.repos)) return;
+        const m = new Map<string, VardekRepoAudit>();
+        for (const r of d.repos as VardekRepoAudit[]) {
+          if (r?.repo) m.set(r.repo.toLowerCase(), r);
+        }
+        setVardekMap(m);
+      })
+      .catch(() => {});
     fetch('/index.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -495,9 +512,13 @@ export function App() {
     () => programs.find((p) => p.programId === result.programId) ?? null,
     [programs, result.programId],
   );
+  const matchedVardek = useMemo(() => {
+    const slug = extractGithubSlug(knownMeta?.repo);
+    return slug ? vardekMap.get(slug) ?? null : null;
+  }, [knownMeta, vardekMap]);
   const scorecard = useMemo(
-    () => computeOnChainScorecard(result, Boolean(localParity?.match)),
-    [result, localParity],
+    () => computeOnChainScorecard(result, Boolean(localParity?.match), matchedVardek),
+    [result, localParity, matchedVardek],
   );
 
   const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --bug-loop ./bug-loop-out`;
@@ -652,8 +673,8 @@ export function App() {
                 </div>
                 <div className="v-stat">
                   <span>Metered Score</span>
-                  <strong style={{ color: pqcColor(result.elf.pqc.score), fontSize: 11 }} title="60 live on-chain pts · +30 source TxV2 via CLI · +10 reserved for live PQC">
-                    {scorecard.onChainEarned}/60 · {result.elf.pqc.score}/5
+                  <strong style={{ color: pqcColor(result.elf.pqc.score), fontSize: 11 }} title={scorecard.sourceEarned !== null ? `Live dual-layer: ${scorecard.onChainEarned}/60 on-chain + ${scorecard.sourceEarned}/30 source via pq.vardek.xyz (+10 reserved for live PQC)` : '60 live on-chain pts · +30 source TxV2 via CLI or pq.vardek.xyz · +10 reserved for live PQC'}>
+                    {scorecard.earned}/{scorecard.measurableMax} · {result.elf.pqc.score}/5
                   </strong>
                 </div>
                 <div className="v-stat">
@@ -742,9 +763,22 @@ export function App() {
                   <div className="v-stack" style={{ gap: 5, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: 10.5 }}>
                     {/* Full 6-Dimension Dual-Layer Metered Breakdown */}
                     <div className="v-stack" style={{ gap: 4, paddingBottom: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                      <div className="v-between">
-                        <strong style={{ fontSize: 10.5 }}>Dual-Layer Metered Scorecard ({scorecard.onChainEarned}/60 live · max 90/100 classical)</strong>
-                        <span className="v-mono muted" style={{ fontSize: 9.5 }}>10 pts reserved for live PQC</span>
+                      <div className="v-between" style={{ flexWrap: 'wrap', gap: 4 }}>
+                        <strong style={{ fontSize: 10.5 }}>
+                          Dual-Layer Metered Scorecard ({scorecard.earned}/{scorecard.measurableMax} · max 90/100 classical)
+                        </strong>
+                        <span className="v-mono muted" style={{ fontSize: 9.5 }}>
+                          {scorecard.sourceRepo ? (
+                            <>
+                              Source:{' '}
+                              <a href="https://pq.vardek.xyz" target="_blank" rel="noreferrer">
+                                pq.vardek.xyz ({scorecard.sourceRepo}@{scorecard.sourceSha}) ↗
+                              </a>
+                            </>
+                          ) : (
+                            '10 pts reserved for live PQC'
+                          )}
+                        </span>
                       </div>
                       {scorecard.meters.map((m) => (
                         <div key={m.id} className="v-stack" style={{ gap: 2 }}>
@@ -752,6 +786,14 @@ export function App() {
                             <span>
                               <strong>{m.label}</strong>{' '}
                               <span className="muted">({m.summary})</span>
+                              {m.evidenceUrl && m.evidenceLabel ? (
+                                <>
+                                  {' '}
+                                  <a href={m.evidenceUrl} target="_blank" rel="noreferrer" className="v-mono" style={{ fontSize: 9.5 }}>
+                                    {m.evidenceLabel} ↗
+                                  </a>
+                                </>
+                              ) : null}
                             </span>
                             <span className="v-mono" style={{ whiteSpace: 'nowrap', color: meterColor(m.status), marginLeft: 8 }}>
                               {m.status === 'UNSCANNED' ? `CLI /${m.maxPoints}` : `${m.points}/${m.maxPoints}`} · {m.status}

@@ -255,3 +255,19 @@ test('auditLeanSurface enforces Impl/Audit isolation and catches Proofs import l
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('public index.json v3 schema contract remains backwards-compatible for external consumers (e.g. pq.vardek.xyz)', () => {
+  const idxPath = path.resolve(import.meta.dirname, '../../web/public/index.json');
+  const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
+  assert.equal(idx.schema, 'ratum-verify/index/v3');
+  assert.ok(typeof idx.generatedAt === 'string' && idx.generatedAt.length > 10);
+  assert.ok(idx.summary && typeof idx.summary.totalPrograms === 'number' && idx.summary.totalPrograms >= 100);
+  for (const k of ['immutableCount', 'immutablePct', 'mutableCount', 'mutablePct', 'otterSecVerified', 'otterSecPct', 'sbpfV3Count', 'sbpfV3Pct', 'pqcCounts', 'totalElfMiB', 'totalRentSol']) {
+    assert.ok(k in idx.summary, `Missing summary.${k}`);
+  }
+  assert.ok(Array.isArray(idx.programs) && idx.programs.length >= 100);
+  const sample = idx.programs[0];
+  for (const k of ['name', 'category', 'programId', 'loader', 'immutable', 'upgradeAuthority', 'elfBytes', 'sbpfVersion', 'toolchain', 'instructionSlots', 'sha256', 'syscallCount', 'syscalls', 'pqc']) {
+    assert.ok(k in sample, `Missing programs[0].${k}`);
+  }
+});

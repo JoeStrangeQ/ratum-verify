@@ -2,6 +2,37 @@ import type { ProgramInspection } from './verifier';
 
 export type MeterStatus = 'PASS' | 'PARTIAL' | 'WARN' | 'FAIL' | 'UNSCANNED' | 'RESERVED';
 
+export interface VardekEvidence {
+  file: string;
+  line: number;
+  url?: string;
+  snippet: string;
+}
+
+export interface VardekCheck {
+  status: string;
+  points: number;
+  summary: string;
+  fix: string;
+  evidence?: VardekEvidence[];
+}
+
+export interface VardekRepoAudit {
+  name: string;
+  repo: string;
+  url: string;
+  short_sha: string;
+  score: number;
+  grade: string;
+  checks: {
+    off_curve?: VardekCheck;
+    wire_limit?: VardekCheck;
+    crypto_assumptions?: VardekCheck;
+    txv2_config?: VardekCheck;
+    sdk_readiness?: VardekCheck;
+  };
+}
+
 export interface ScoreMeter {
   id: string;
   layer: 'on-chain' | 'source' | 'pqc';
@@ -11,25 +42,49 @@ export interface ScoreMeter {
   status: MeterStatus;
   summary: string;
   fix: string;
+  evidenceUrl?: string;
+  evidenceLabel?: string;
 }
 
 export interface MeteredScorecard {
   earned: number;
+  measurableMax: number;
   onChainEarned: number;
   onChainMax: number;
+  sourceEarned: number | null;
+  sourceRepo: string | null;
+  sourceSha: string | null;
   totalMax: number;
   meters: ScoreMeter[];
 }
 
+export function extractGithubSlug(repoUrl?: string | null): string | null {
+  if (!repoUrl) return null;
+  const m = repoUrl.match(/github\.com\/([^/\s#?]+)\/([^/\s#?]+)/i);
+  if (!m) return null;
+  return `${m[1]}/${m[2].replace(/\.git$/i, '')}`.toLowerCase();
+}
+
+function mapVardekStatus(raw?: string): MeterStatus {
+  const s = (raw || '').toUpperCase();
+  if (s === 'PASS') return 'PASS';
+  if (s === 'PARTIAL') return 'PARTIAL';
+  if (s === 'WARN') return 'WARN';
+  if (s === 'FAIL') return 'FAIL';
+  return 'UNSCANNED';
+}
+
 /**
  * Browser-side Dual-Layer Metered Scorecard (mirrors cli/src/scorecard.mjs).
- * On-chain scans evaluate 60 live points (Bytecode Crypto 25 + Governance 20 + Binary Integrity 15).
- * Source TxV2/Off-Curve (30 pts) stay transparently UNSCANNED until audited via CLI, and Active PQC (10 pts)
- * stays RESERVED until live on-chain PQC is active — preventing dishonest 100/100 grades.
+ * - On-chain layer (60 pts): live Ratum ELF64 + RPC governance + build integrity.
+ * - Source layer (30 pts): populated live from pq.vardek.xyz/data.json when matched 1-to-1 by GitHub repo,
+ *   or transparently marked UNSCANNED (run CLI on repo) otherwise.
+ * - Active PQC layer (10 pts): strictly RESERVED until live on-chain PQC is active (classical max = 90/100).
  */
 export function computeOnChainScorecard(
   result: ProgramInspection,
   parityMatch = false,
+  vardekRepo: VardekRepoAudit | null = null,
 ): MeteredScorecard {
   const elf = result.elf;
   const meters: ScoreMeter[] = [];
@@ -117,27 +172,74 @@ export function computeOnChainScorecard(
         : 'Compile to sBPF v3, zero writable .data/.bss & panic syscalls, and verify build on OtterSec.',
   });
 
-  // 4 & 5. Source-Level Edgenet / TxV2 Checks (30 pts total — audited via CLI on repo)
-  meters.push({
-    id: 'off_curve',
-    layer: 'source',
-    label: 'Off-Curve / PQ Key Safety',
-    points: 0,
-    maxPoints: 15,
-    status: 'UNSCANNED',
-    summary: 'Run CLI on repo (ratum-verify check .) for !isOnCurve & ATA file:line audit.',
-    fix: '',
-  });
-  meters.push({
-    id: 'txv2_wire_fee',
-    layer: 'source',
-    label: 'TxV2 Wire & Priority-Fee Config',
-    points: 0,
-    maxPoints: 15,
-    status: 'UNSCANNED',
-    summary: 'Run CLI on repo for 1,232 B wire caps & ComputeBudget 0-fee TxV2 trap.',
-    fix: '',
-  });
+  // 4 & 5. Source-Level Edgenet / TxV2 Checks (30 pts total — live via pq.vardek.xyz/data.json or CLI)
+  let sourceEarned: number | null = null;
+  if (vardekRepo?.checks?.off_curve && vardekRepo?.checks?.wire_limit && vardekRepo?.checks?.txv2_config) {
+    const oc = vardekRepo.checks.off_curve;
+    const wl = vardekRepo.checks.wire_limit;
+    const tx = vardekRepo.checks.txv2_config;
+
+    const ocPts = Math.min(15, Math.max(0, Math.round((oc.points / 20) * 15)));
+    const wlPts = Math.min(8, Math.max(0, Math.round((wl.points / 20) * 8)));
+    const txPts = Math.min(7, Math.max(0, Math.round((tx.points / 20) * 7)));
+    const txTotal = wlPts + txPts;
+    sourceEarned = ocPts + txTotal;
+
+    const ocEv = oc.status !== 'PASS' ? oc.evidence?.[0] : undefined;
+    const txEv = (wl.status !== 'PASS' ? wl.evidence?.[0] : undefined) ?? (tx.status !== 'PASS' ? tx.evidence?.[0] : undefined);
+
+    meters.push({
+      id: 'off_curve',
+      layer: 'source',
+      label: 'Off-Curve / PQ Key Safety',
+      points: ocPts,
+      maxPoints: 15,
+      status: mapVardekStatus(oc.status),
+      summary: `${oc.summary} (via pq.vardek.xyz)`,
+      fix: oc.fix || '',
+      evidenceUrl: ocEv?.url,
+      evidenceLabel: ocEv ? `${ocEv.file}:${ocEv.line}` : undefined,
+    });
+
+    const txStatus: MeterStatus = txTotal === 15 ? 'PASS' : txTotal > 0 ? 'PARTIAL' : 'FAIL';
+    const txSummaries = [
+      wl.status !== 'PASS' ? wl.summary : null,
+      tx.status !== 'PASS' ? tx.summary : null,
+    ].filter(Boolean);
+    meters.push({
+      id: 'txv2_wire_fee',
+      layer: 'source',
+      label: 'TxV2 Wire & Priority-Fee Config',
+      points: txTotal,
+      maxPoints: 15,
+      status: txStatus,
+      summary: `${txSummaries.length > 0 ? txSummaries.join(' · ') : 'Supports TxV2 8 KiB wire & header fee config.'} (via pq.vardek.xyz)`,
+      fix: [wl.fix, tx.fix].filter(Boolean).join(' '),
+      evidenceUrl: txEv?.url,
+      evidenceLabel: txEv ? `${txEv.file}:${txEv.line}` : undefined,
+    });
+  } else {
+    meters.push({
+      id: 'off_curve',
+      layer: 'source',
+      label: 'Off-Curve / PQ Key Safety',
+      points: 0,
+      maxPoints: 15,
+      status: 'UNSCANNED',
+      summary: 'Run CLI on repo (ratum-verify check .) for !isOnCurve & ATA file:line audit.',
+      fix: '',
+    });
+    meters.push({
+      id: 'txv2_wire_fee',
+      layer: 'source',
+      label: 'TxV2 Wire & Priority-Fee Config',
+      points: 0,
+      maxPoints: 15,
+      status: 'UNSCANNED',
+      summary: 'Run CLI on repo for 1,232 B wire caps & ComputeBudget 0-fee TxV2 trap.',
+      fix: '',
+    });
+  }
 
   // 6. Active On-Chain PQC (0–10 · Reserved)
   meters.push({
@@ -152,10 +254,16 @@ export function computeOnChainScorecard(
   });
 
   const onChainEarned = cryptoPts + govPts + binPts;
+  const earned = onChainEarned + (sourceEarned ?? 0);
+  const measurableMax = sourceEarned !== null ? 90 : 60;
   return {
-    earned: onChainEarned,
+    earned,
+    measurableMax,
     onChainEarned,
     onChainMax: 60,
+    sourceEarned,
+    sourceRepo: vardekRepo?.repo ?? null,
+    sourceSha: vardekRepo?.short_sha ?? null,
     totalMax: 100,
     meters,
   };
