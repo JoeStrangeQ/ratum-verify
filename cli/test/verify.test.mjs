@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, auditLeanSurface, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditLeanSurface, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -269,5 +269,61 @@ test('public index.json v3 schema contract remains backwards-compatible for exte
   const sample = idx.programs[0];
   for (const k of ['name', 'category', 'programId', 'loader', 'immutable', 'upgradeAuthority', 'elfBytes', 'sbpfVersion', 'toolchain', 'instructionSlots', 'sha256', 'syscallCount', 'syscalls', 'pqc']) {
     assert.ok(k in sample, `Missing programs[0].${k}`);
+  }
+});
+
+test('Stage 1 + Stage 2 delta bug-loop skips unchanged SHAs and escalates only on real deltas', () => {
+  const shaA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const shaB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+  // Initial seed always scans
+  const seed = evaluateRepoDelta({ repo: 'org/repo', headSha: shaA, prevEntry: null });
+  assert.equal(seed.shouldScan, true);
+  assert.equal(seed.reason, 'initial_seed');
+
+  const prev = { headSha: shaA, scannerVersion: SCANNER_VERSION };
+
+  // Unchanged SHA + unchanged scanner + no Stage 2 trigger => 0 clones, 0 tokens
+  const skip = evaluateRepoDelta({ repo: 'org/repo', headSha: shaA, prevEntry: prev });
+  assert.equal(skip.shouldScan, false);
+  assert.equal(skip.reason, 'unchanged_sha_skip');
+
+  // Code delta triggers Stage 1 scan
+  const codeDelta = evaluateRepoDelta({ repo: 'org/repo', headSha: shaB, prevEntry: prev });
+  assert.equal(codeDelta.shouldScan, true);
+  assert.ok(codeDelta.reason.startsWith('code_delta:'));
+
+  // Scanner rule upgrade triggers Stage 1 scan
+  const scannerDelta = evaluateRepoDelta({ repo: 'org/repo', headSha: shaA, prevEntry: prev, scannerVersion: '2026-12-22.1' });
+  assert.equal(scannerDelta.shouldScan, true);
+  assert.ok(scannerDelta.reason.startsWith('scanner_delta:'));
+
+  // Stage 2: upstream prover HEAD change triggers escalation
+  const proverDelta = evaluateRepoDelta({ repo: 'org/repo', headSha: shaA, prevEntry: prev, proverDelta: true });
+  assert.equal(proverDelta.shouldScan, true);
+  assert.equal(proverDelta.reason, 'prover_delta');
+
+  // Stage 2: frontier model generation bump triggers escalation
+  const modelDelta = evaluateRepoDelta({ repo: 'org/repo', headSha: shaA, prevEntry: prev, modelDelta: true });
+  assert.equal(modelDelta.shouldScan, true);
+  assert.equal(modelDelta.reason, 'model_delta');
+
+  // Fingerprint deduplication prevents duplicate triage packets across passes
+  const seen = new Set();
+  const raw = [{ checker: 'pq:wire_1232', file: 'tx.ts', line: 12, snippet: 'MAX_TX = 1232', reason: 'Hardcoded 1232B' }];
+  const pass1 = filterNovelFindings('org/repo', raw, seen);
+  const pass2 = filterNovelFindings('org/repo', raw, seen);
+  assert.equal(pass1.length, 1);
+  assert.equal(pass2.length, 0);
+
+  // Triage packet writer creates clean-room TRIAGE.md
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-delta-triage-'));
+  try {
+    const outPath = writeTriageQueue(tmp, 'org/repo', shaB, codeDelta.reason, pass1);
+    assert.ok(outPath && fs.existsSync(outPath));
+    const md = fs.readFileSync(outPath, 'utf8');
+    assert.ok(md.includes('org/repo') && md.includes('pq:wire_1232') && md.includes('Stage 2 Clean-Room Escalation Checklist'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

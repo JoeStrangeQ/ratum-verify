@@ -1,0 +1,208 @@
+{
+  "schema": "ratum-delta-loop/v1",
+  "scannerVersion": "2026-12-21.1",
+  "modelGeneration": "frontier-2026-q4",
+  "updatedAt": "2026-12-21T20:51:03.391Z",
+  "repos": {
+    "aeyakovenko/lean-svm": {
+      "track": "Prover · Lean 4",
+      "headSha": "20339d64d7e4995344fe7c1218c0553184d59bb4",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:42.482Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 14
+    },
+    "aeyakovenko/percolator-lean": {
+      "track": "Prover · Lean DSL",
+      "headSha": "97abf935ba4ee4a51e3544d0edc545c63c944004",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:44.611Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 11
+    },
+    "SrMessiSOL/rootbit": {
+      "track": "Prover · Rootbit Z3",
+      "headSha": "ec5fd4d5fce63b28d5b73841d6b2885266edd277",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:48.249Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 1
+    },
+    "Solizardking/Crust": {
+      "track": "Prover · CRUST",
+      "headSha": "3c946bc6ed9038df208bb9941e6b0a32d5e0f59e",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:49.869Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "emberian/trjitt": {
+      "track": "Prover · sBPF JIT",
+      "headSha": "07b430f6ffdf41b4d631d20aa6b7232373addcc5",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:51.543Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 15
+    },
+    "blueshift-gg/vector": {
+      "track": "PQC Signing",
+      "headSha": "a4b38f550c9d491dad9927ad96decc146879ed53",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:52.471Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 5
+    },
+    "blueshift-gg/solana-winternitz-vault": {
+      "track": "PQC Vault",
+      "headSha": "beb312c7a62914079d68e7eee2c1a3e44bda7a3d",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:53.154Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 4
+    },
+    "blueshift-gg/sbpf": {
+      "track": "sBPF ASM",
+      "headSha": "66c9cffd1a1a20f770913c331982ce85904067f6",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:54.060Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 1
+    },
+    "0xNyk/solana-pq-recovery-vault": {
+      "track": "PQC Vault",
+      "headSha": "1279aa6bae211954b680e8433799b326df3a56a1",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:54.729Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "0xNyk/solana-pq-oracle-quorum": {
+      "track": "PQC Oracle",
+      "headSha": "cfd75419aa8bf41ced0d051279090cb90985ef81",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:55.475Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "igneous-labs/sanctum-spl-stake-pool": {
+      "track": "LST Protocol",
+      "headSha": "81f7e922a4cad340da8347a2ef244445d0cc3e26",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:57.369Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 4
+    },
+    "jito-foundation/restaking": {
+      "track": "Restaking",
+      "headSha": "3ca67182bc6294edf996dc13508555a80bc1fbe1",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:50:58.411Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 1
+    },
+    "helium/helium-program-library": {
+      "track": "DePIN",
+      "headSha": "abf491d032c769bc94779b41d17cd9923527c479",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:51:01.638Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 15
+    },
+    "Ellipsis-Labs/phoenix-sdk": {
+      "track": "DEX SDK",
+      "headSha": "d722fc16c33feadec99f7d7b01c3ac4e12e44e75",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:51:02.444Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
+    },
+    "marinade-finance/marinade-ts-sdk": {
+      "track": "LST SDK",
+      "headSha": "2efdde6bc558789d73844eedd43ed8755cb786c9",
+      "scannerVersion": "2026-12-21.1",
+      "lastScannedAt": "2026-12-21T20:51:03.391Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 1
+    }
+  },
+  "seenFingerprints": [
+    "aeyakovenko/lean-svm|pq:wire_1232|LeanSVM/Svm/CheckerTest.lean|show (⟨(LeanSVM.Svm.Decl.u64ToLeBytes 250).toArray⟩ : ByteArray).size ≤ 1232",
+    "aeyakovenko/lean-svm|pq:wire_1232|LeanSVM/Verify/ChainLiveness.lean|/-- Derive `AgaveTxBounds` directly from `ChainDataBounded`, `metas.length ≤ 255`, and `ix.size…",
+    "aeyakovenko/lean-svm|pq:wire_1232|LeanSVM/Verify/ChainLiveness.lean|have hLo : ACC_MEM_LO.toNat = 0x400000000 := rfl; have hP : PACKET_DATA_SIZE = 1232 := rfl; hav…",
+    "aeyakovenko/lean-svm|pq:wire_1232|LeanSVM/Verify/DslCheckedResultCpiTest.lean|show (u64Ix amt).size ≤ 1232",
+    "aeyakovenko/lean-svm|pq:wire_1232|LeanSVM/Verify/DslCheckedResultTest.lean|show (u64Ix amt).size ≤ 1232",
+    "aeyakovenko/lean-svm|lean-hygiene|Examples/Issue60Regression.lean|Lean hygiene violation: implemented_by",
+    "aeyakovenko/lean-svm|lean-hygiene|Examples/Issue60Regression.lean|Lean hygiene violation: unsafe",
+    "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Compiler/Lower.lean|Lean hygiene violation: implemented_by",
+    "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Verify/Hygiene.lean|Lean hygiene violation: implemented_by",
+    "aeyakovenko/lean-svm|lean-surface|LeanSVM/Svm/CheckerNegFixtures/Audit.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|pq:wire_1232|svm-runner/src/main.rs|assert!(cu_crank_8orc < 200_000 && wire_8orc <= 1232, \"8x UpdateOracle batch exceeded limits: {…",
+    "aeyakovenko/percolator-lean|pq:wire_1232|svm-runner/src/main.rs|assert!(cu_user_8wdr < 200_000 && wire_user_8wdr <= 1232, \"8-leg atomic Withdraw exceeded limit…",
+    "aeyakovenko/percolator-lean|pq:wire_1232|svm-runner/src/main.rs|assert!(cu_user_16trd < 200_000 && wire_user_16trd <= 1232, \"Double-8-leg atomic Trade exceeded…",
+    "aeyakovenko/percolator-lean|pq:wire_1232|svm-runner/src/main.rs|assert!(cu_liq16_takeover < 200_000 && wire_liq16_takeover <= 1232, \"Double-8-leg Takeover exce…",
+    "aeyakovenko/percolator-lean|pq:wire_1232|svm-runner/src/main.rs|assert!(cu_liq8_fallback < 200_000 && wire_liq8_fallback <= 1232, \"8-leg fallback Liquidate exc…",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/CrossProgramCustody.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/AuditCheckerNeg/Audit/Bad.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/AuditCheckerNeg/Audit/Bad.lean|Audit promise has vacuous True or False -> conclusion",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Governance/Impl/Layout.lean|Human audit surface (Impl/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Matchers/Audit/Common.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "SrMessiSOL/rootbit|pq:wire_1232|rb/dev.py|check(0<len(raw)<=1232,'invalid transaction size')",
+    "emberian/trjitt|pq:txv2_config|scripts/validator-bench/src/main.rs|let cu_ix = ComputeBudgetInstruction::set_compute_unit_limit(1_400_000);",
+    "emberian/trjitt|pq:txv2_config|scripts/validator-bench/src/main.rs|ComputeBudgetInstruction::set_compute_unit_limit(400_000),",
+    "emberian/trjitt|pq:txv2_config|scripts/validator-bench/src/main.rs|ComputeBudgetInstruction::set_compute_unit_limit(200_000),",
+    "emberian/trjitt|lean-hygiene|Trjitt/EnvAudit.lean|Lean hygiene violation: unsafe",
+    "emberian/trjitt|lean-hygiene|waterfall/Committed.lean|Lean hygiene violation: admit",
+    "emberian/trjitt|lean-hygiene|waterfall/Continuations.lean|Lean hygiene violation: admit",
+    "emberian/trjitt|lean-hygiene|waterfall/Core.lean|Lean hygiene violation: admit",
+    "blueshift-gg/vector|pq:off_curve|sdk/ts/src/execute.ts|if (!PublicKey.isOnCurve(pubkey.toBytes())) {",
+    "blueshift-gg/vector|pq:off_curve|sdk/ts/test/helpers.ts|if (!isOnCurve(hash)) {",
+    "blueshift-gg/vector|pq:off_curve|sdk/ts/test/helpers.ts|const destination = getAssociatedTokenAddressSync(mint.publicKey, feePayer.publicKey);",
+    "blueshift-gg/vector|pq:crypto_64b|tests/execute.rs|compute_budget, config, ed25519_program, feature, loader_v4, native_loader, secp256k1_program,",
+    "blueshift-gg/vector|pq:crypto_64b|tests/execute.rs|ed25519_program::ID,",
+    "blueshift-gg/solana-winternitz-vault|pq:txv2_config|src/tests.rs|compute_budget::ComputeBudgetInstruction::set_compute_unit_limit(900000);",
+    "blueshift-gg/solana-winternitz-vault|pq:txv2_config|src/tests.rs|compute_budget::ComputeBudgetInstruction::set_compute_unit_price(200000);",
+    "blueshift-gg/sbpf|pq:sdk_compat|src/commands/common.rs|\"@solana/web3.js\": \"^1.91.8\"",
+    "igneous-labs/sanctum-spl-stake-pool|pq:off_curve|stake-pool/js/src/index.ts|const associatedAddress = getAssociatedTokenAddressSync(poolMint, authorizedPubkey);",
+    "igneous-labs/sanctum-spl-stake-pool|pq:off_curve|stake-pool/js/src/index.ts|const associatedAddress = getAssociatedTokenAddressSync(stakePool.poolMint, from);",
+    "igneous-labs/sanctum-spl-stake-pool|pq:off_curve|stake-pool/js/src/index.ts|poolTokenAccount = getAssociatedTokenAddressSync(stakePool.account.data.poolMint, tokenOwner);",
+    "igneous-labs/sanctum-spl-stake-pool|pq:txv2_config|stake-pool/program/tests/helpers/mod.rs|ComputeBudgetInstruction::set_compute_unit_limit(compute_unit_limit),",
+    "jito-foundation/restaking|pq:wire_1232|crankers/src/vault_handler.rs|.split_instructions_by_size(&instructions, payer, 1232)",
+    "helium/helium-program-library|pq:off_curve|packages/blockchain-api/src/server/api/routers/migration/procedures/migrate.ts|if (!PublicKey.isOnCurve(destPubkey.toBytes())) {",
+    "helium/helium-program-library|pq:off_curve|packages/helium-admin-cli/src/mint-dc.ts|const destAta = await getAssociatedTokenAddress(dcKey, destination);",
+    "helium/helium-program-library|pq:off_curve|packages/helium-admin-cli/src/swap-carrier-stake.ts|newStakeSource: getAssociatedTokenAddressSync(HNT_MINT, authority),",
+    "helium/helium-program-library|pq:off_curve|packages/helium-admin-cli/src/swap-carrier-stake.ts|originalStake: getAssociatedTokenAddressSync(MOBILE_MINT, carrier),",
+    "helium/helium-program-library|pq:off_curve|packages/helium-admin-cli/src/swap-carrier-stake.ts|newEscrow: getAssociatedTokenAddressSync(HNT_MINT, carrier),",
+    "helium/helium-program-library|pq:wire_1232|packages/blockchain-api/tests/unit/batcher-input-mutation.test.ts|\"failed to simulate transaction: base64 encoded solana_transaction::versioned::VersionedTransac…",
+    "helium/helium-program-library|pq:wire_1232|packages/blockchain-api/tests/unit/claim-transaction.test.ts|expect(tx.serialize().length).to.eq(1232);",
+    "helium/helium-program-library|pq:wire_1232|packages/blockchain-api/tests/unit/claim-transaction.test.ts|/1233 bytes.*1232/,",
+    "helium/helium-program-library|pq:wire_1232|packages/blockchain-api/tests/unit/claim-transaction.test.ts|/1491 bytes.*1232/,",
+    "helium/helium-program-library|pq:wire_1232|packages/spl-utils/tests/batchers.test.ts|it(\"packs a v0 tx of exactly 1232 bytes into one tx\", async () => {",
+    "helium/helium-program-library|pq:crypto_64b|packages/sus/src/index.ts|Ed25519Program,",
+    "helium/helium-program-library|pq:crypto_64b|packages/sus/src/index.ts|programId.equals(Ed25519Program.programId) ||",
+    "helium/helium-program-library|pq:crypto_64b|packages/sus/tests/sus.test.ts|Ed25519Program,",
+    "helium/helium-program-library|pq:crypto_64b|packages/sus/tests/sus.test.ts|programId: Ed25519Program.programId,",
+    "helium/helium-program-library|pq:crypto_64b|packages/tuktuk-dca-service/src/crank.ts|Ed25519Program,",
+    "marinade-finance/marinade-ts-sdk|pq:sdk_compat|package.json|\"@solana/web3.js\": \"^1.98.4\","
+  ],
+  "history": [
+    {
+      "timestamp": "2026-12-21T20:51:03.391Z",
+      "scanned": 15,
+      "skipped": 0,
+      "novel": 57,
+      "triggers": [
+        "novel_findings:aeyakovenko/lean-svm(10)",
+        "novel_findings:aeyakovenko/percolator-lean(10)",
+        "novel_findings:SrMessiSOL/rootbit(1)",
+        "novel_findings:emberian/trjitt(7)",
+        "novel_findings:blueshift-gg/vector(5)",
+        "novel_findings:blueshift-gg/solana-winternitz-vault(2)",
+        "novel_findings:blueshift-gg/sbpf(1)",
+        "novel_findings:igneous-labs/sanctum-spl-stake-pool(4)",
+        "novel_findings:jito-foundation/restaking(1)",
+        "novel_findings:helium/helium-program-library(15)",
+        "novel_findings:marinade-finance/marinade-ts-sdk(1)"
+      ]
+    }
+  ]
+}

@@ -13,6 +13,17 @@ export { ALLOWED_PROVENANCE, validateBenchSubmission } from './validate-bench.mj
 export { auditPqSource } from './pq-source.mjs';
 export { computeMeteredScorecard } from './scorecard.mjs';
 export { formatMiningLogMarkdown, MINING_ANGLES, runBugMiningLoop } from './mine.mjs';
+export {
+  DELTA_STATE_SCHEMA,
+  evaluateRepoDelta,
+  filterNovelFindings,
+  fingerprintDeltaFinding,
+  formatQueueSummaryMarkdown,
+  loadDeltaState,
+  makeDefaultDeltaState,
+  SCANNER_VERSION,
+  writeTriageQueue,
+} from './delta-loop.mjs';
 export { DEFAULT_DEVNET_RPC, DEFAULT_MAINNET_RPC, inspectOnChainProgram } from './rpc.mjs';
 export { auditLeanHygiene, auditLeanSurface, runLocalProvers, UPSTREAM_PROVERS, writeUpstreamBugPackets } from './provers.mjs';
 export { decodeBase58, encodeBase58, isValidPubkey } from './base58.mjs';

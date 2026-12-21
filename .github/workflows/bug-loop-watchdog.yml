@@ -1,0 +1,55 @@
+name: Autonomous Delta Bug-Loop Watchdog
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+    inputs:
+      model_generation:
+        description: 'Optional frontier model generation tag to trigger a Stage 2 re-mine'
+        required: false
+        default: 'frontier-2026-q4'
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  delta-bug-loop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean-room checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Stage 1 SHA-gated Delta Bug Loop (0 clones on unchanged repos)
+        id: loop
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RATUM_MODEL_GEN: ${{ inputs.model_generation || 'frontier-2026-q4' }}
+        run: node cli/scripts/delta-bug-loop.mjs
+
+      - name: Commit delta state only when real changes occurred
+        run: |
+          if [ -n "$(git status --porcelain bug-loop/)" ]; then
+            git config user.name "ratum-verify-bot"
+            git config user.email "bot@ratum.xyz"
+            git add bug-loop/
+            git commit -m "chore(bug-loop): delta sync (scanned=${{ steps.loop.outputs.scanned }}, skipped=${{ steps.loop.outputs.skipped }}, novel=${{ steps.loop.outputs.novel }})"
+            git push
+          else
+            echo "No delta state changes; nothing to commit."
+          fi
+
+      - name: Open internal triage issue ONLY on novel findings (never auto-spam upstream)
+        if: steps.loop.outputs.novel != '0' && steps.loop.outputs.novel != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "Bug-Loop Triage: ${{ steps.loop.outputs.novel }} novel finding(s) across ${{ steps.loop.outputs.scanned }} changed repo(s)" \
+            --body-file bug-loop/QUEUE.md
