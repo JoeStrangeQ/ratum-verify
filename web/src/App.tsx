@@ -466,6 +466,33 @@ export function App() {
     playSound('click');
   };
 
+  const exposureStats = useMemo(() => {
+    const total = programs.length || 1;
+    const immut = programs.filter((p) => p.immutable).length;
+    const otter = programs.filter((p) => p.otterSec?.verified).length;
+    const v3 = programs.filter((p) => p.sbpfVersion === 'sBPF v3').length;
+    const p0 = programs.filter((p) => p.pqc.score === 0).length;
+    const p1 = programs.filter((p) => p.pqc.score === 1).length;
+    const p2 = programs.filter((p) => p.pqc.score === 2).length;
+    const p3 = programs.filter((p) => p.pqc.score === 3).length;
+    const totalRentSol = programs.reduce((acc, p) => acc + estimateRentSol(p.elfBytes), 0);
+    return {
+      total: programs.length,
+      immut,
+      immutPct: Math.round((immut / total) * 100),
+      mutPct: Math.round(((programs.length - immut) / total) * 100),
+      otter,
+      otterPct: Math.round((otter / total) * 100),
+      v3,
+      v3Pct: Math.round((v3 / total) * 100),
+      p0,
+      p1,
+      p2,
+      p3,
+      totalRentSol: totalRentSol.toFixed(1),
+    };
+  }, [programs]);
+
   const knownMeta = useMemo(
     () => programs.find((p) => p.programId === result.programId) ?? null,
     [programs, result.programId],
@@ -897,9 +924,35 @@ export function App() {
             }
           >
             <div className="v-stack" style={{ gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
+                <div className="v-stat">
+                  <span>Immutable</span>
+                  <strong style={{ color: 'var(--brand-hi)', fontSize: 11 }}>
+                    {exposureStats.immut}/{exposureStats.total} ({exposureStats.immutPct}%)
+                  </strong>
+                </div>
+                <div className="v-stat">
+                  <span>Upgrade-Key Risk</span>
+                  <strong style={{ color: '#fbbf24', fontSize: 11 }}>
+                    {exposureStats.p2} ({exposureStats.mutPct}% mut)
+                  </strong>
+                </div>
+                <div className="v-stat">
+                  <span>Classical / Curve</span>
+                  <strong style={{ color: '#f87171', fontSize: 11 }}>
+                    {exposureStats.p0} P0 · {exposureStats.p1} P1
+                  </strong>
+                </div>
+                <div className="v-stat">
+                  <span>OtterSec · sBPF v3</span>
+                  <strong style={{ fontSize: 11 }}>
+                    {exposureStats.otterPct}% · {exposureStats.v3Pct}% v3
+                  </strong>
+                </div>
+              </div>
               <div className="v-pane" style={{ fontSize: 10 }}>
                 <span className="muted">
-                  Auto-synced every 6h via Solana RPC ({shortDate(indexSyncedAt)}). <strong>PQC:</strong> <code>3/5</code> Zero-Migration · <code>2/5</code> Upgrade-Key Risk · <code>1/5</code> Curve-Exposed · <code>0/5</code> Classical-Locked · <code>5/5</code> PQC-Native (on-chain PQ verifier).
+                  Auto-synced every 6h via live Solana Mainnet RPC ({shortDate(indexSyncedAt)} · {exposureStats.totalRentSol} SOL rent). <strong>PQC:</strong> <code>3/5</code> ({exposureStats.p3}) · <code>2/5</code> ({exposureStats.p2}) · <code>1/5</code> ({exposureStats.p1}) · <code>0/5</code> ({exposureStats.p0}) · <code>5/5</code> PQC-Native (2 on Edgenet).
                 </span>
               </div>
               <div className="v-table-wrap" style={{ maxHeight: 370, overflowY: 'auto' }}>

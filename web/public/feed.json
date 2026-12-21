@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-21T15:58:51.824Z",
+  "updatedAt": "2026-12-21T16:47:25.084Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -45,10 +45,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 90,
-      "pushedAt": "2026-12-21T15:44:25Z",
-      "latestSha": "81e160f",
-      "latestMsg": "test(verify): add zero-hypothesis concrete matcher CPI exec witness and wire Examples.Ds",
-      "latestDate": "2026-12-21T15:44:20Z"
+      "pushedAt": "2026-12-21T16:27:20Z",
+      "latestSha": "2c5d6e8",
+      "latestMsg": "docs(DataLenBoundsSound): align DataLenCheckedArtifact docstring verbatim with StmtAcces",
+      "latestDate": "2026-12-21T16:26:58Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -57,10 +57,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 25,
-      "pushedAt": "2026-12-21T15:29:05Z",
-      "latestSha": "a3360a7",
-      "latestMsg": "docs(incentives): document PoolScoreLedger Op 1 init premises verbatim in AUDIT.md",
-      "latestDate": "2026-12-21T15:29:03Z"
+      "pushedAt": "2026-12-21T16:43:46Z",
+      "latestSha": "161e0dd",
+      "latestMsg": "docs(oracles): qualify EwmaLive/AgaveTxBounds and escape bitwise OR in AUDIT.md (#267 P1",
+      "latestDate": "2026-12-21T16:43:42Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -92,7 +92,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 28533,
+      "stars": 28651,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -117,10 +117,10 @@
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
       "stars": 1,
-      "pushedAt": "2026-12-21T06:45:01Z",
-      "latestSha": "50cf13d",
-      "latestMsg": "Merge pull request #112 from Solizardking/clawd/draft-amm-109cu",
-      "latestDate": "2026-12-21T06:45:01Z"
+      "pushedAt": "2026-12-21T16:44:22Z",
+      "latestSha": "f628866",
+      "latestMsg": "Merge pull request #116 from Solizardking/cursor/verify-artifact-35ec",
+      "latestDate": "2026-12-21T16:44:21Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -137,13 +137,40 @@
   ],
   "openPrs": [
     {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 115,
+      "title": "Add crust cu-report for static sBPF ELF CU profiling",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/115",
+      "updatedAt": "2026-12-21T16:46:48Z"
+    },
+    {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
       "number": 1580,
       "title": "大家好啊，我是说的达奥里",
       "author": "CreeperMPG",
       "url": "https://github.com/anthropics/rattle/pull/1580",
-      "updatedAt": "2026-12-21T15:56:47Z"
+      "updatedAt": "2026-12-21T16:45:30Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 113,
+      "title": "Polish Solana/SVM developer docs and add unified crust build",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/113",
+      "updatedAt": "2026-12-21T16:37:45Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1588,
+      "title": "antt: keep multi.py and libtwins.py from leaving __pycache__",
+      "author": "melnykai",
+      "url": "https://github.com/anthropics/rattle/pull/1588",
+      "updatedAt": "2026-12-21T16:28:20Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -152,7 +179,7 @@
       "title": "SO, I REFUSE THAT FUTURE",
       "author": "kirkchinese",
       "url": "https://github.com/anthropics/rattle/pull/1579",
-      "updatedAt": "2026-12-21T15:26:13Z"
+      "updatedAt": "2026-12-21T16:01:42Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -171,15 +198,6 @@
       "author": "XiaofanDelta",
       "url": "https://github.com/anthropics/rattle/pull/1571",
       "updatedAt": "2026-12-21T14:50:23Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1570,
-      "title": "Enhance AGENTS.md with LaTeX examples",
-      "author": "BCFeather",
-      "url": "https://github.com/anthropics/rattle/pull/1570",
-      "updatedAt": "2026-12-21T14:16:10Z"
     },
     {
       "repo": "blueshift-gg/sbpf",

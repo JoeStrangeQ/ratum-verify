@@ -12,7 +12,7 @@
 [![Auto-Sync 6h](https://img.shields.io/badge/Mainnet_Sync-Every_6h-10b981.svg)](.github/workflows/auto-sync.yml)
 [![Provers](https://img.shields.io/badge/Provers_%26_Tools-18-10b981.svg)](web/src/data/provers.ts)
 
-[Quickstart](#quickstart) · [0–5 PQC Scorecard](#honest-05-pqc-migration-scorecard) · [Live Mainnet Findings](#live-mainnet-snapshot-27-programs) · [Recursive Bug Loop](#the-recursive-bug-loop) · [18 Provers & Tools](#supported-provers-compilers--auditors-18) · [Agent Skill](SKILL.md)
+[Quickstart](#quickstart) · [0–5 PQC Scorecard](#honest-05-pqc-migration-scorecard) · [Live Mainnet Exposure (100 Programs)](index/MAINNET_EXPOSURE.md) · [Recursive Bug Loop](#the-recursive-bug-loop) · [18 Provers & Tools](#supported-provers-compilers--auditors-18) · [Agent Skill](SKILL.md)
 
 </div>
 
@@ -104,9 +104,11 @@ cd web && npm install && npm run dev
 
 ---
 
-## Live Mainnet Snapshot (27 Programs)
+## Live Mainnet Snapshot (100 Programs · 93.34 MiB · 681.29 SOL Rent)
 
-Auto-synced from live Solana Mainnet JSON-RPC (`cli/scripts/auto-sync.mjs`) — full dataset in [`index/mainnet-index.json`](index/mainnet-index.json):
+Auto-synced every 6h from live Solana Mainnet JSON-RPC (`cli/scripts/auto-sync.mjs`) — full exposure report in [`index/MAINNET_EXPOSURE.md`](index/MAINNET_EXPOSURE.md) and raw dataset in [`index/mainnet-index.json`](index/mainnet-index.json):
+- **91 / 100 (91%)** mutable upgrade authority (`9 / 100` immutable) · **9 / 100 (9%)** OtterSec verifiable build · **14 / 100 (14%)** sBPF v3
+- **9 `0/5 CLASSICAL-LOCKED`** (Jupiter v6, Pyth, Circle CCTP, Chainlink, Switchboard On-Demand/v2, Flash, Adrena, Light Protocol) · **3 `1/5 CURVE-EXPOSED`** (SPL Token-2022, DFlow, ZeroFi) · **79 `2/5 UPGRADE-KEY-RISK`** · **9 `3/5 ZERO-MIGRATION`** · **0 `5/5` on Mainnet** *(2 live Edgenet `5/5 PQC-NATIVE` builds pinned in Arena)*
 
 | Program | ELF Size | ISA | Toolchain | Upgrade Authority | OtterSec | PQC Score | Bytecode Risk Flags |
 |---|---:|---|---|---|---|---|---|
