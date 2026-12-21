@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -206,4 +206,24 @@ test('validateBenchSubmission accepts Edgenet PQC-NATIVE submissions and rejects
   const rejected = await validateBenchSubmission(badRpc, { verifyChain: false });
   assert.equal(rejected.valid, false);
   assert.ok(rejected.errors.some((e) => e.includes('allowlisted Solana RPC')));
+});
+
+test('runBugMiningLoop deduplicates findings across rounds and writes persistent MINING_LOG.md', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-mine-'));
+  try {
+    const repoDir = path.join(tmp, 'repo');
+    const outDir = path.join(tmp, 'out');
+    fs.mkdirSync(repoDir);
+    fs.writeFileSync(path.join(repoDir, 'tx.ts'), 'const MAX_TX_SIZE = 1232;\n');
+
+    const res = await runBugMiningLoop({ target: repoDir, outDir, rounds: 2 });
+    assert.equal(res.totalRoundsCompleted, 2);
+    assert.equal(res.newRoundSummaries[0].novelFindings, 1);
+    assert.equal(res.newRoundSummaries[1].novelFindings, 0);
+    assert.ok(fs.existsSync(res.logMdPath));
+    const md = fs.readFileSync(res.logMdPath, 'utf8');
+    assert.ok(md.includes('Ratum Continuous Bug-Mining Log') && md.includes('elf-pqc-governance-and-txv2'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

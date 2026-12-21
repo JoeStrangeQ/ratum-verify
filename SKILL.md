@@ -52,3 +52,24 @@ Apply ZTS to every multi-step verification, proof port, or upstream prover patch
 4. **Recurse:** Re-estimate Half 2 after Half 1 lands and bisect again if still `> 2h`. If Half 1 overruns its budget, bisect Half 1 instead of brute-forcing.
 5. **Checkpoints, not cancellation:** At every budget/time boundary, save everything that passes clean-room checks (`0 sorry`) and re-estimate the rest. Nothing verified is discarded.
 6. **Calibration log (`ZTS.md`):** Keep `ZTS.md` in your own repo (or `./bug-loop-out/ZTS.md` — **never commit `ZTS.md` into third-party upstream PRs**) logging: `Task | Initial Est | Split | Actual Time & LOC | Re-Est After Half 1`. Seed priors: **~2× underestimate** on unfamiliar provers/compilers, **~0.5–1×** when threading an existing proved pattern.
+
+## Optional Mode: Continuous Bug-Mining (`--mine` / Persistent Adversarial Loop)
+Agent-driven bug discovery is **probabilistic** — an agent can miss an invariant on Pass 1 and catch it on Pass 12, on a newer model, or after an upstream prover update. By default, `ratum` runs a **single clean-room pass**. Developers may explicitly opt into **Continuous Bug-Mining Mode** to converge toward higher coverage over time:
+
+> **⚠️ TOKEN & COMPUTE CONSUMPTION WARNING:** Continuous Bug-Mining runs multiple adversarial rounds and **consumes significant LLM tokens and local CPU on YOUR account** (zero compute runs on Ratum). **NEVER activate this mode without explicit user opt-in and a hard cap** (`max_rounds`, `max_hours`, or a fixed USD/token budget). Stop immediately when the cap is hit and checkpoint all green findings via ZTS.
+
+### Self-Improving Mining Loop Protocol (Opt-In Only)
+1. **Confirm hard budget upfront:** Ask the user for `max_rounds` (recommended starter: `3–5`) and/or a token/USD ceiling before starting Round 1.
+2. **Maintain persistent memory (`MINING_LOG.md` + `MINING_LOG.json`):** Record `{round, model, targetSha, proverShas, angle, hypothesis, outcome}` in your local workspace (never commit into third-party upstream PRs). Before each new round, read `MINING_LOG.md` so the agent **never wastes tokens repeating already-exhausted hypotheses**.
+3. **Rotate adversarial angles across rounds:**
+   - **Angle 1:** Live ELF / PQC / upgrade-governance & Edgenet TxV2 / off-curve source audit.
+   - **Angle 2:** Account confusion, PDA seed collisions, signer/owner/delegate/close-authority Trojan paths.
+   - **Angle 3:** Arithmetic overflow, rounding bias, dust/zero-amount edge cases, CPI re-entrancy & privilege escalation.
+   - **Angle 4:** Cross-prover differential checks (`lean-svm` vs `AnTT` vs `Rootbit Z3` vs `trjitt` vs `Kani` vs `Radar`) — any disagreement surfaces either a program bug or an upstream prover bug.
+   - **Angle 5:** Re-sync canonical upstream prover `main` checkouts (`git pull --ff-only`) and re-mine when a new prover commit or newer LLM model drops.
+4. **Zero-hallucination gate:** Only promote a surfaced hypothesis into `MINING_LOG.md` or `--bug-loop` PR packets after reproducing it cleanly from scratch (`0 sorry`, failing test, or minimal standalone repro).
+
+```bash
+# Optional bounded CLI bug-mining loop (tracks novel findings across rounds in MINING_LOG.md)
+node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" mine "$CLEAN_DIR/target" --rounds 5 --out "$CLEAN_DIR/mining-out"
+```

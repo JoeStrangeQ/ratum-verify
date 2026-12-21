@@ -65,6 +65,16 @@ Compare **any** Solana `.so` binaries or live Program IDs (ELF bytes, `.text` sB
 node cli/bin/ratum-verify.mjs bench build/program.so TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA --cu 735 --out bench.json
 ```
 
+### 2c. Optional Continuous Bug-Mining Mode (`mine`)
+
+> **⚠️ Token & Compute Warning:** Continuous bug-mining runs bounded multi-round adversarial passes on **your own machine & LLM account** (zero compute on Ratum). Always start with a hard cap (`--rounds 3` to `5`) — default `check` remains single-pass.
+
+```bash
+node cli/bin/ratum-verify.mjs mine . --rounds 5 --out ./bug-mining-out
+```
+
+Writes a persistent `MINING_LOG.md` + `MINING_LOG.json` deduplicating previously surfaced findings and rotating across 5 adversarial angles so agents compound coverage across rounds, model upgrades, and upstream prover commits.
+
 ### 3. Install as an AI Agent Skill (`SKILL.md`)
 
 Works natively in **Claude Code, Cursor, Codex, Antigravity, and OpenClaw**:

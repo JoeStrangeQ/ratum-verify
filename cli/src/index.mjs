@@ -12,6 +12,7 @@ export { BENCH_SCHEMA, estimateProgramDataRentSol, formatBenchmarkTable, runBenc
 export { ALLOWED_PROVENANCE, validateBenchSubmission } from './validate-bench.mjs';
 export { auditPqSource } from './pq-source.mjs';
 export { computeMeteredScorecard } from './scorecard.mjs';
+export { formatMiningLogMarkdown, MINING_ANGLES, runBugMiningLoop } from './mine.mjs';
 export { DEFAULT_DEVNET_RPC, DEFAULT_MAINNET_RPC, inspectOnChainProgram } from './rpc.mjs';
 export { auditLeanHygiene, runLocalProvers, UPSTREAM_PROVERS, writeUpstreamBugPackets } from './provers.mjs';
 export { decodeBase58, encodeBase58, isValidPubkey } from './base58.mjs';

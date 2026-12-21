@@ -7,6 +7,7 @@ import {
   formatBenchmarkTable,
   formatBugReportMarkdown,
   runBenchmarkSuite,
+  runBugMiningLoop,
   validateBenchSubmission,
   writeUpstreamBugPackets,
 } from '../src/index.mjs';
@@ -19,13 +20,16 @@ Usage:
   ratum-verify pqc   <PROGRAM_ID | file.so> [options]
   ratum-verify bench <PROGRAM_ID | file.so> [more targets...] [options]
   ratum-verify validate-bench <file.json> [--verify-chain]
+  ratum-verify mine  <PROGRAM_ID | repo_dir> --rounds <N> --out <dir> [options]
 
 Options:
   --rpc <URL>         Solana JSON-RPC URL (default: Mainnet)
   --devnet            Use Solana Devnet RPC
   --local <file.so>   Compare live on-chain ELF SHA-256 against a local build
   --passport <file>   Write machine-readable JSON passport to file
-  --out <file.json>   Write ratum-bench/v1 JSON artifact (importable on https://ratum.xyz)
+  --out <file|dir>    Output file (bench) or persistent mining directory (mine)
+  --rounds <N>        Bounded rounds for opt-in continuous bug-mining (default: 3, max: 100)
+  --interval <sec>    Seconds between mining rounds (default: 0)
   --label <name>      Optional display label for bench target (repeatable)
   --cu <number>       Attach measured Agave/Mollusk CU for first bench target
   --ix <name>         Optional instruction label for --cu (e.g. withdraw)
@@ -47,6 +51,8 @@ function parseArgs(argv) {
     local: null,
     passport: null,
     out: null,
+    rounds: 3,
+    interval: 0,
     cu: null,
     ix: null,
     verifyChain: false,
@@ -73,6 +79,10 @@ function parseArgs(argv) {
       args.passport = argv[++i];
     } else if (a === '--out' && argv[i + 1]) {
       args.out = argv[++i];
+    } else if (a === '--rounds' && argv[i + 1]) {
+      args.rounds = Number(argv[++i]);
+    } else if (a === '--interval' && argv[i + 1]) {
+      args.interval = Number(argv[++i]);
     } else if (a === '--label' && argv[i + 1]) {
       args.labels.push(argv[++i]);
     } else if (a === '--cu' && argv[i + 1]) {
@@ -150,6 +160,28 @@ if (args.help || !args.cmd || !args.target) {
 }
 
 try {
+  if (args.cmd === 'mine') {
+    if (!args.json) {
+      console.log('⚠️  OPT-IN CONTINUOUS BUG-MINING MODE: All local CPU & agent LLM token costs run on YOUR account.');
+      console.log(`    Bounded to ${args.rounds} round(s) · persistent log: ${args.out || './bug-mining-out'}\n`);
+    }
+    const res = await runBugMiningLoop({
+      target: args.target,
+      outDir: args.out || './bug-mining-out',
+      rounds: args.rounds,
+      intervalMs: Math.max(0, Number(args.interval || 0)) * 1000,
+      rpcUrl: args.rpc,
+      localElfPath: args.local,
+    });
+    if (args.json) {
+      console.log(JSON.stringify(res, null, 2));
+    } else {
+      console.log(`Completed ${res.newRoundSummaries.length} round(s) (total: ${res.totalRoundsCompleted}) · unique findings: ${res.uniqueFindingsTracked}`);
+      console.log(`Persistent log -> ${res.logMdPath}`);
+    }
+    process.exit(0);
+  }
+
   if (args.cmd === 'validate-bench') {
     const raw = JSON.parse(fs.readFileSync(args.target, 'utf8'));
     const res = await validateBenchSubmission(raw, {
