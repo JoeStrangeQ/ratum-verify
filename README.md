@@ -61,7 +61,7 @@ node cli/bin/ratum-verify.mjs check . --report findings.md --bug-loop ./bug-loop
 Works natively in **Claude Code, Cursor, Codex, Antigravity, and OpenClaw**:
 
 ```bash
-curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md
+curl -fsSL https://ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md
 ```
 
 ### 4. Drop-In GitHub Actions Verification Gate

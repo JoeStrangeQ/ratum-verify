@@ -381,8 +381,8 @@ export function App() {
       : 'PRIVATE RPC';
 
   const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --bug-loop ./bug-loop-out`;
-  const skillCmd = `curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
-  const shareText = `Audited ${knownMeta ? knownMeta.name : shortKey(result.programId)} on Ratum Verify:\n• PQC: ${result.elf.pqc.score}/5 (${result.elf.pqc.status})\n• ${result.immutable ? 'IMMUTABLE' : 'MUTABLE'} · ${fmtBytes(result.elf.elfBytes)} (${result.elf.sbpfVersion}) · ${result.elf.syscallCount} syscalls\n\nAudits don't scale. Prove it: https://verify.ratum.xyz @ratum_xyz`;
+  const skillCmd = `curl -fsSL https://ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
+  const shareText = `Audited ${knownMeta ? knownMeta.name : shortKey(result.programId)} on Ratum Verify:\n• PQC: ${result.elf.pqc.score}/5 (${result.elf.pqc.status})\n• ${result.immutable ? 'IMMUTABLE' : 'MUTABLE'} · ${fmtBytes(result.elf.elfBytes)} (${result.elf.sbpfVersion}) · ${result.elf.syscallCount} syscalls\n\nAudits don't scale. Prove it: https://ratum.xyz @ratum_xyz`;
   const shareXUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
 
   return (
@@ -413,7 +413,7 @@ export function App() {
                 <a role="menuitem" className="ratum-dropdown-item" href="/SKILL.md" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
                   <span>Raw SKILL.md</span><span className="v-mono v-muted">↗</span>
                 </a>
-                <a role="menuitem" className="ratum-dropdown-item" href="https://ratum.xyz" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
+                <a role="menuitem" className="ratum-dropdown-item" href="https://vault.ratum.xyz" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
                   <span>Ratum Vault</span><span className="v-mono v-muted">↗</span>
                 </a>
               </div>
@@ -422,6 +422,15 @@ export function App() {
 
           <div className="menubar-extras">
             <SoundToggle />
+            <a
+              className="button menubar-cta"
+              href="https://vault.ratum.xyz"
+              target="_blank"
+              rel="noreferrer"
+              style={{ textDecoration: 'none' }}
+            >
+              Vault ↗
+            </a>
             <a
               className="button menubar-cta"
               href="https://x.com/ratum_xyz"

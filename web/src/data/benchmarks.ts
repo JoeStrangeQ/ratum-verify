@@ -97,7 +97,7 @@ export const BUG_FINDINGS: BugFinding[] = [
     target: '18 / 28 Top Mainnet Programs',
     status: 'Mainnet Scan',
     ref: '2/5 P2',
-    url: 'https://verify.ratum.xyz',
+    url: 'https://ratum.xyz',
     summary: 'Clean isSigner bytecode, but active Ed25519 upgrade authority is a quantum program-takeover vector',
   },
   {
