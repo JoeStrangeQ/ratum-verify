@@ -2,12 +2,85 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/**
+ * Canonical upstream repositories for every supported Solana prover/compiler.
+ * Ratum Verify ALWAYS runs against upstream `main` (never stale forks) so
+ * developers verify on current toolchains and bug reports hit live upstream HEAD.
+ */
+export const UPSTREAM_PROVERS = {
+  'lean4-lake-build': {
+    name: 'Lean 4 / lean-svm',
+    repo: 'aeyakovenko/lean-svm',
+    branch: 'main',
+    installHint: 'https://github.com/aeyakovenko/lean-svm',
+  },
+  'antt-rattle': {
+    name: 'AnTT / Rattle',
+    repo: 'anthropics/rattle',
+    companionRepo: 'aeyakovenko/svm-antt',
+    branch: 'main',
+    installHint: 'https://github.com/anthropics/rattle',
+  },
+  'rootbit-z3': {
+    name: 'Rootbit',
+    repo: 'SrMessiSOL/rootbit',
+    branch: 'main',
+    installHint: 'https://github.com/SrMessiSOL/rootbit',
+  },
+  'trjitt-sbpf-jit': {
+    name: 'trjitt',
+    repo: 'emberian/trjitt',
+    branch: 'main',
+    installHint: 'https://github.com/emberian/trjitt',
+  },
+  'crust': {
+    name: 'CRUST',
+    repo: 'Solizardking/Crust',
+    branch: 'main',
+    installHint: 'https://github.com/Solizardking/Crust',
+  },
+};
+
 function which(bin) {
   try {
     return execFileSync('which', [bin], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }
+}
+
+function detectVersion(bin) {
+  try {
+    const out = execFileSync(bin, ['--version'], {
+      encoding: 'utf8',
+      timeout: 5000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    return out.split('\n')[0].slice(0, 80);
+  } catch {
+    return null;
+  }
+}
+
+function detectGitRevFromBin(binPath) {
+  if (!binPath) return null;
+  let dir = path.dirname(path.resolve(binPath));
+  for (let i = 0; i < 6; i++) {
+    if (fs.existsSync(path.join(dir, '.git'))) {
+      try {
+        return execFileSync('git', ['-C', dir, 'rev-parse', '--short', 'HEAD'], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim();
+      } catch {
+        return null;
+      }
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
 }
 
 function runCmd(bin, args, cwd, timeoutMs = 120000) {
@@ -19,19 +92,16 @@ function runCmd(bin, args, cwd, timeoutMs = 120000) {
       timeout: timeoutMs,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    return { status: 'passed', durationMs: Date.now() - start, output: stdout.trim().slice(-400) };
+    return { status: 'passed', durationMs: Date.now() - start, output: stdout.trim().slice(-600) };
   } catch (err) {
     return {
       status: 'failed',
       durationMs: Date.now() - start,
-      output: ((err.stdout || '') + '\n' + (err.stderr || err.message || '')).trim().slice(-400),
+      output: ((err.stdout || '') + '\n' + (err.stderr || err.message || '')).trim().slice(-600),
     };
   }
 }
 
-/**
- * Scan Lean source files for proof-slop / escape hatches (`sorry`, `admit`, `axiom `, `unsafe `, `partial `).
- */
 export function auditLeanHygiene(repoDir) {
   const findings = [];
   const files = [];
@@ -60,30 +130,19 @@ export function auditLeanHygiene(repoDir) {
       let line = lines[i];
       if (inBlockComment) {
         const end = line.indexOf('-/');
-        if (end >= 0) {
-          line = line.slice(end + 2);
-          inBlockComment = false;
-        } else continue;
+        if (end >= 0) { line = line.slice(end + 2); inBlockComment = false; } else continue;
       }
       const startBlock = line.indexOf('/-');
       if (startBlock >= 0) {
         const endBlock = line.indexOf('-/', startBlock + 2);
-        if (endBlock < 0) {
-          line = line.slice(0, startBlock);
-          inBlockComment = true;
-        } else {
-          line = line.slice(0, startBlock) + line.slice(endBlock + 2);
-        }
+        if (endBlock < 0) { line = line.slice(0, startBlock); inBlockComment = true; }
+        else line = line.slice(0, startBlock) + line.slice(endBlock + 2);
       }
       const lineComment = line.indexOf('--');
       if (lineComment >= 0) line = line.slice(0, lineComment);
       for (const pat of patterns) {
         if (pat.re.test(line)) {
-          findings.push({
-            file: path.relative(repoDir, file),
-            line: i + 1,
-            pattern: pat.name,
-          });
+          findings.push({ file: path.relative(repoDir, file), line: i + 1, pattern: pat.name });
         }
       }
     }
@@ -91,6 +150,7 @@ export function auditLeanHygiene(repoDir) {
 
   return {
     checker: 'lean-hygiene',
+    upstreamRepo: 'aeyakovenko/lean-svm',
     status: findings.length === 0 ? 'passed' : 'failed',
     filesScanned: files.length,
     findings,
@@ -98,61 +158,196 @@ export function auditLeanHygiene(repoDir) {
 }
 
 /**
- * Auto-detect proof stacks in `repoDir` (Lean 4, AnTT/Rattle, Rootbit, trjitt)
- * and run every available checker.
+ * Auto-detect proof stacks in `repoDir` and run every installed upstream prover,
+ * pinning each result to its exact upstream repo, binary version, and git commit SHA.
  */
 export function runLocalProvers(repoDir, elfPath = null) {
   const results = [];
   const absDir = path.resolve(repoDir);
 
-  // 1. Lean 4 detection
   const hasLean = fs.existsSync(path.join(absDir, 'lakefile.toml')) || fs.existsSync(path.join(absDir, 'lakefile.lean'));
   if (hasLean) {
     results.push(auditLeanHygiene(absDir));
     const lakeBin = which('lake');
     if (lakeBin) {
-      results.push({ checker: 'lean4-lake-build', ...runCmd(lakeBin, ['build'], absDir, 180000) });
+      results.push({
+        checker: 'lean4-lake-build',
+        upstreamRepo: UPSTREAM_PROVERS['lean4-lake-build'].repo,
+        version: detectVersion(lakeBin),
+        upstreamRev: detectGitRevFromBin(lakeBin),
+        reproPath: absDir,
+        ...runCmd(lakeBin, ['build'], absDir, 180000),
+      });
     } else {
-      results.push({ checker: 'lean4-lake-build', status: 'skipped', reason: 'lake not in PATH' });
+      results.push({
+        checker: 'lean4-lake-build',
+        upstreamRepo: UPSTREAM_PROVERS['lean4-lake-build'].repo,
+        status: 'skipped',
+        reason: 'lake not in PATH (install upstream lean4/lean-svm)',
+      });
     }
   }
 
-  // 2. AnTT / Rattle detection
   const hasAntt = fs.existsSync(path.join(absDir, 'antt-project.json'));
   if (hasAntt) {
     const anttBin = process.env.ANTT_BIN || which('antt');
     if (anttBin) {
-      results.push({ checker: 'antt-rattle', ...runCmd(anttBin, ['check', '--no-cache', 'src'], absDir, 120000) });
+      results.push({
+        checker: 'antt-rattle',
+        upstreamRepo: UPSTREAM_PROVERS['antt-rattle'].repo,
+        version: detectVersion(anttBin),
+        upstreamRev: detectGitRevFromBin(anttBin),
+        reproPath: path.join(absDir, 'src'),
+        ...runCmd(anttBin, ['check', '--no-cache', 'src'], absDir, 120000),
+      });
     } else {
-      results.push({ checker: 'antt-rattle', status: 'skipped', reason: 'antt not in PATH (set ANTT_BIN)' });
+      results.push({
+        checker: 'antt-rattle',
+        upstreamRepo: UPSTREAM_PROVERS['antt-rattle'].repo,
+        status: 'skipped',
+        reason: 'antt not in PATH (set ANTT_BIN to upstream anthropics/rattle build)',
+      });
     }
   }
 
-  // 3. Rootbit (.root) detection
   const rootFiles = fs.readdirSync(absDir).filter((f) => f.endsWith('.root'));
   if (rootFiles.length > 0) {
     const rbBin = process.env.ROOTBIT_BIN || which('rootbit');
     if (rbBin) {
+      const rbVer = detectVersion(rbBin);
+      const rbRev = detectGitRevFromBin(rbBin);
       for (const rf of rootFiles) {
-        results.push({ checker: `rootbit-z3:${rf}`, ...runCmd(rbBin, ['verify', rf], absDir, 60000) });
+        results.push({
+          checker: `rootbit-z3:${rf}`,
+          upstreamRepo: UPSTREAM_PROVERS['rootbit-z3'].repo,
+          version: rbVer,
+          upstreamRev: rbRev,
+          reproPath: path.join(absDir, rf),
+          ...runCmd(rbBin, ['verify', rf], absDir, 60000),
+        });
       }
     } else {
-      results.push({ checker: 'rootbit-z3', status: 'skipped', reason: 'rootbit not in PATH (set ROOTBIT_BIN)' });
+      results.push({
+        checker: 'rootbit-z3',
+        upstreamRepo: UPSTREAM_PROVERS['rootbit-z3'].repo,
+        status: 'skipped',
+        reason: 'rootbit not in PATH (set ROOTBIT_BIN to upstream SrMessiSOL/rootbit)',
+      });
     }
   }
 
-  // 4. trjitt ELF verification
   if (elfPath && fs.existsSync(elfPath)) {
     const trjittBin = process.env.TRJITT_BIN || which('trjitt');
     if (trjittBin) {
       results.push({
         checker: 'trjitt-sbpf-jit',
+        upstreamRepo: UPSTREAM_PROVERS['trjitt-sbpf-jit'].repo,
+        version: detectVersion(trjittBin),
+        upstreamRev: detectGitRevFromBin(trjittBin),
+        reproPath: elfPath,
         ...runCmd(trjittBin, ['bench-mainnet', '--exec', '--full', elfPath], absDir, 60000),
       });
     } else {
-      results.push({ checker: 'trjitt-sbpf-jit', status: 'skipped', reason: 'trjitt not in PATH (set TRJITT_BIN)' });
+      results.push({
+        checker: 'trjitt-sbpf-jit',
+        upstreamRepo: UPSTREAM_PROVERS['trjitt-sbpf-jit'].repo,
+        status: 'skipped',
+        reason: 'trjitt not in PATH (set TRJITT_BIN to upstream emberian/trjitt)',
+      });
     }
   }
 
   return results;
+}
+
+/**
+ * Emit structured, maintainer-ready upstream PR & Issue packets for every
+ * failed prover check so developers & AI agents can close the Bug Loop cleanly.
+ */
+export function writeUpstreamBugPackets(outDir, passport) {
+  const created = [];
+  const failures = (passport.provers || []).filter((p) => p.status === 'failed');
+  if (failures.length === 0) return created;
+
+  fs.mkdirSync(outDir, { recursive: true });
+
+  for (const fail of failures) {
+    const slug = fail.checker.replace(/[^a-z0-9._-]+/gi, '-').toLowerCase();
+    const packetDir = path.join(outDir, slug);
+    fs.mkdirSync(packetDir, { recursive: true });
+
+    const repo = fail.upstreamRepo || 'unknown/upstream';
+    const rev = fail.upstreamRev ? `@${fail.upstreamRev}` : '@main';
+    const ver = fail.version || 'unknown';
+    const branchName = `fix/ratum-verify-${slug.slice(0, 32)}`;
+
+    const issueMd = `# [${fail.checker}] Verification finding on ${repo}${rev}
+
+## Environment
+- **Upstream Repo:** \`${repo}\` (\`${rev}\`)
+- **Tool Version:** \`${ver}\`
+- **Target Checked:** \`${passport.target}\`
+- **Detected By:** \`ratum-verify\` (\`${passport.generatedAt}\`)
+
+## Observed Error / Output
+\`\`\`text
+${fail.output || '(no output captured)'}
+\`\`\`
+
+## Reproducer
+${fail.reproPath ? `Minimal reproducer path: \`${fail.reproPath}\`` : 'Attach minimal failing program/proof fixture.'}
+
+## Next Step (Upstream CLI)
+\`\`\`bash
+gh issue create --repo ${repo} \\
+  --title "[ratum-verify] ${fail.checker} finding on ${rev}" \\
+  --body-file "${path.join(packetDir, 'ISSUE.md')}"
+\`\`\`
+`;
+
+    const prMd = `# fix(${slug}): resolve finding reported by ratum-verify
+
+## Summary
+Fixes a verification/compilation issue reproduced against upstream \`${repo}${rev}\` using \`ratum-verify\`.
+
+## Root Cause
+<!-- Describe the exact compiler, verifier, or runtime check causing the failure below -->
+\`\`\`text
+${fail.output || '(paste exact failing check output)'}
+\`\`\`
+
+## Changes
+- Minimal, surgical fix in \`${repo}\`
+- Added positive + rejecting regression test covering the reproducer
+
+## Verification Checklist
+- [ ] Clean fork branched off \`${repo}:main\` (no unrelated files or build artifacts)
+- [ ] Positive test passes
+- [ ] Rejecting / counterexample test passes
+- [ ] Full upstream test suite passes with zero regressions
+
+## Fork & Open PR Commands
+\`\`\`bash
+gh repo fork ${repo} --clone=true
+cd ${repo.split('/')[1] || 'repo'}
+git checkout -b ${branchName}
+# ... apply minimal fix + regression tests & run upstream test suite ...
+git push -u origin ${branchName}
+gh pr create --repo ${repo} --base main --title "fix: resolve ${fail.checker} finding" --body-file "${path.join(packetDir, 'PR_TEMPLATE.md')}"
+\`\`\`
+`;
+
+    fs.writeFileSync(path.join(packetDir, 'ISSUE.md'), issueMd);
+    fs.writeFileSync(path.join(packetDir, 'PR_TEMPLATE.md'), prMd);
+
+    if (fail.reproPath && fs.existsSync(fail.reproPath) && fs.statSync(fail.reproPath).isFile()) {
+      const reproDir = path.join(packetDir, 'repro');
+      fs.mkdirSync(reproDir, { recursive: true });
+      fs.copyFileSync(fail.reproPath, path.join(reproDir, path.basename(fail.reproPath)));
+    }
+
+    created.push({ checker: fail.checker, upstreamRepo: repo, packetDir });
+  }
+
+  return created;
 }

@@ -5,6 +5,7 @@ import {
   DEFAULT_DEVNET_RPC,
   DEFAULT_MAINNET_RPC,
   formatBugReportMarkdown,
+  writeUpstreamBugPackets,
 } from '../src/index.mjs';
 
 function printHelp() {
@@ -20,13 +21,14 @@ Options:
   --local <file.so>   Compare live on-chain ELF SHA-256 against a local build
   --passport <file>   Write machine-readable JSON passport to file
   --report <file.md>  Write upstream compiler/program findings Markdown report
+  --bug-loop <dir>    Emit structured upstream ISSUE.md + PR_TEMPLATE.md + repro/ packets per failed prover
   --json              Output raw JSON to stdout
   -h, --help          Show this help
 `);
 }
 
 function parseArgs(argv) {
-  const args = { cmd: null, target: null, rpc: DEFAULT_MAINNET_RPC, local: null, passport: null, report: null, json: false };
+  const args = { cmd: null, target: null, rpc: DEFAULT_MAINNET_RPC, local: null, passport: null, report: null, bugLoop: null, json: false };
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -44,6 +46,8 @@ function parseArgs(argv) {
       args.passport = argv[++i];
     } else if (a === '--report' && argv[i + 1]) {
       args.report = argv[++i];
+    } else if (a === '--bug-loop' && argv[i + 1]) {
+      args.bugLoop = argv[++i];
     } else {
       pos.push(a);
     }
@@ -110,6 +114,15 @@ try {
   }
   if (args.report) {
     fs.writeFileSync(args.report, formatBugReportMarkdown(passport));
+  }
+  if (args.bugLoop) {
+    const packets = writeUpstreamBugPackets(args.bugLoop, passport);
+    if (!args.json && packets.length > 0) {
+      console.log(`Generated ${packets.length} upstream PR/Issue packet(s) in ${args.bugLoop}:`);
+      for (const pk of packets) {
+        console.log(`  - ${pk.checker} → ${pk.upstreamRepo} (${pk.packetDir})`);
+      }
+    }
   }
   if (args.json) {
     console.log(JSON.stringify(passport, null, 2));

@@ -375,7 +375,7 @@ export function App() {
       ? 'MAINNET-BETA'
       : 'PRIVATE RPC';
 
-  const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --report findings.md`;
+  const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --bug-loop ./bug-loop-out`;
   const skillCmd = `curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
 
   return (

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, decodeBase58, encodeBase58, isValidPubkey } from '../src/index.mjs';
+import { analyzeElf, decodeBase58, encodeBase58, isValidPubkey, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene } from '../src/provers.mjs';
+import os from 'node:os';
 
 test('base58 roundtrip for canonical Solana program IDs', () => {
   const ids = [
@@ -55,4 +56,32 @@ test('auditLeanHygiene passes with 0 findings on Ratum Lean source', () => {
   assert.equal(res.status, 'passed');
   assert.equal(res.findings.length, 0);
   assert.ok(res.filesScanned >= 5);
+});
+
+test('writeUpstreamBugPackets emits structured upstream ISSUE.md and PR_TEMPLATE.md', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-bug-loop-'));
+  try {
+    const packets = writeUpstreamBugPackets(tmp, {
+      target: './demo-vault',
+      generatedAt: '2026-12-21T00:00:00.000Z',
+      provers: [
+        {
+          checker: 'rootbit-z3:vault.root',
+          upstreamRepo: 'SrMessiSOL/rootbit',
+          upstreamRev: '3cd0c03',
+          version: 'rootbit 2.5.0',
+          status: 'failed',
+          output: '{"status":"inconclusive","reason":"unsupported signer seeds"}',
+        },
+      ],
+    });
+    assert.equal(packets.length, 1);
+    assert.equal(packets[0].upstreamRepo, 'SrMessiSOL/rootbit');
+    const issue = fs.readFileSync(path.join(packets[0].packetDir, 'ISSUE.md'), 'utf8');
+    const pr = fs.readFileSync(path.join(packets[0].packetDir, 'PR_TEMPLATE.md'), 'utf8');
+    assert.ok(issue.includes('SrMessiSOL/rootbit') && issue.includes('@3cd0c03'));
+    assert.ok(pr.includes('gh repo fork SrMessiSOL/rootbit') && pr.includes('gh pr create --repo SrMessiSOL/rootbit'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
