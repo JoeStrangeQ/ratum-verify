@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { analyzeElf, decodeBase58, encodeBase58, isValidPubkey, writeUpstreamBugPackets } from '../src/index.mjs';
-import { auditLeanHygiene } from '../src/provers.mjs';
+import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
 test('base58 roundtrip for canonical Solana program IDs', () => {
@@ -56,6 +56,18 @@ test('auditLeanHygiene passes with 0 findings on Ratum Lean source', () => {
   assert.equal(res.status, 'passed');
   assert.equal(res.findings.length, 0);
   assert.ok(res.filesScanned >= 5);
+});
+
+test('auditSupplyChain flags unpinned git deps in Cargo.toml', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-supply-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'Cargo.toml'), '[dependencies]\nfoo = { git = "https://github.com/example/foo" }\n');
+    const res = auditSupplyChain(tmp);
+    assert.equal(res.status, 'failed');
+    assert.ok(res.findings.some((f) => f.code === 'UNPINNED_GIT_DEP'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('writeUpstreamBugPackets emits structured upstream ISSUE.md and PR_TEMPLATE.md', () => {

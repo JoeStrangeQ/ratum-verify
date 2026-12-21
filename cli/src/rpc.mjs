@@ -8,6 +8,55 @@ const LOADER_V3 = 'BPFLoaderUpgradeab1e11111111111111111111111';
 const LOADER_V2 = 'BPFLoader2111111111111111111111111111111111';
 const LOADER_V1 = 'BPFLoader1111111111111111111111111111111111';
 const LOADER_V4 = 'LoaderV411111111111111111111111111111111111';
+const SYSTEM_PROGRAM = '11111111111111111111111111111111';
+const SQUADS_V4 = 'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf';
+const SQUADS_V3 = 'SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu';
+const SPL_GOV = 'GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw';
+
+async function classifyUpgradeAuthority(rpcUrl, authority) {
+  if (!authority) {
+    return { kind: 'BURNED', owner: null, risk: 'none', detail: 'Upgrade authority permanently burned (null)' };
+  }
+  try {
+    const res = await rpcCall(rpcUrl, 'getAccountInfo', [authority, { encoding: 'base64', commitment: 'confirmed' }]);
+    const val = res?.value;
+    if (!val) {
+      return { kind: 'UNFUNDED-EOA-OR-PDA', owner: SYSTEM_PROGRAM, risk: 'high', detail: 'Authority account has 0 lamports on-chain (unfunded EOA or off-curve PDA)' };
+    }
+    const dataLen = val.data?.[0] ? decodeBase64(val.data[0]).length : 0;
+    if (val.owner === SYSTEM_PROGRAM && dataLen === 0) {
+      return { kind: 'SYS-AUTH (EOA/PDA)', owner: val.owner, risk: 'high', detail: 'Upgrade authority is System-owned (raw EOA keypair or Squads vault PDA — verify multisig/timelock custody)' };
+    }
+    if (val.owner === SQUADS_V4 || val.owner === SQUADS_V3) {
+      return { kind: 'SQUADS-MULTISIG', owner: val.owner, risk: 'medium', detail: 'Upgrade authority owned by Squads multisig program' };
+    }
+    if (val.owner === SPL_GOV) {
+      return { kind: 'SPL-GOVERNANCE', owner: val.owner, risk: 'medium', detail: 'Upgrade authority owned by SPL Governance DAO' };
+    }
+    return { kind: 'PROGRAM-PDA', owner: val.owner, risk: 'medium', detail: `Upgrade authority owned by program ${val.owner}` };
+  } catch {
+    return { kind: 'UNKNOWN', owner: null, risk: 'medium', detail: 'Could not resolve upgrade authority account owner' };
+  }
+}
+
+async function fetchOtterSecStatus(programId) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch(`https://verify.osec.io/status/${programId}`, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return { checked: false, verified: false, repoUrl: null, commit: null };
+    const j = await res.json();
+    return {
+      checked: true,
+      verified: Boolean(j.is_verified),
+      repoUrl: j.repo_url || null,
+      commit: j.commit || null,
+    };
+  } catch {
+    return { checked: false, verified: false, repoUrl: null, commit: null };
+  }
+}
 
 function decodeBase64(b64) {
   if (typeof Buffer !== 'undefined') {
@@ -118,12 +167,27 @@ export async function inspectOnChainProgram(programId, rpcUrl = DEFAULT_MAINNET_
   const elf = await analyzeElf(elfRaw);
   elf.pqc = evaluatePqc(elf.pqc, immutable);
 
+  const [authorityInfo, otterSec] = await Promise.all([
+    classifyUpgradeAuthority(rpcUrl, upgradeAuthority),
+    fetchOtterSecStatus(programId),
+  ]);
+
+  if (authorityInfo.kind === 'SYS-AUTH (EOA/PDA)') {
+    elf.risks.unshift({
+      code: 'SYSTEM_OWNED_UPGRADE_AUTH',
+      severity: 'high',
+      reason: 'Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody',
+    });
+  }
+
   return {
     programId,
     rpcUrl,
     loader,
     immutable,
     upgradeAuthority,
+    authorityInfo,
+    otterSec,
     programDataAddress,
     lastDeployedSlot,
     slotFetched: accRes?.context?.slot ?? null,

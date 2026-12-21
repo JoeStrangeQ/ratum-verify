@@ -43,6 +43,26 @@ export interface ForensicSurfaces {
   zeroPanicSyscalls: boolean;
 }
 
+export interface BytecodeRisk {
+  code: string;
+  severity: 'high' | 'medium' | 'low' | 'info';
+  reason: string;
+}
+
+export interface AuthorityInfo {
+  kind: string;
+  owner: string | null;
+  risk: string;
+  detail: string;
+}
+
+export interface OtterSecInfo {
+  checked: boolean;
+  verified: boolean;
+  repoUrl: string | null;
+  commit: string | null;
+}
+
 export interface ElfAnalysis {
   elfBytes: number;
   rawAccountBytes: number;
@@ -61,6 +81,7 @@ export interface ElfAnalysis {
   syscalls: string[];
   syscallCount: number;
   surfaces: ForensicSurfaces;
+  risks: BytecodeRisk[];
   pqc: PqcReport;
 }
 
@@ -70,6 +91,8 @@ export interface ProgramInspection {
   loader: string;
   immutable: boolean;
   upgradeAuthority: string | null;
+  authorityInfo?: AuthorityInfo;
+  otterSec?: OtterSecInfo;
   programDataAddress: string | null;
   lastDeployedSlot: number | null;
   slotFetched: number | null;
@@ -85,6 +108,8 @@ export interface IndexedProgram {
   loader: string;
   immutable: boolean;
   upgradeAuthority: string | null;
+  authorityInfo?: AuthorityInfo;
+  otterSec?: OtterSecInfo;
   lastDeployedSlot: number | null;
   elfBytes: number;
   sbpfVersion: string;
@@ -98,6 +123,7 @@ export interface IndexedProgram {
   syscallCount: number;
   syscalls: string[];
   surfaces: ForensicSurfaces;
+  risks?: BytecodeRisk[];
   pqc: PqcReport;
 }
 
@@ -501,6 +527,26 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
 
   const pqc = evaluatePqc(findings, null);
 
+  const risks: BytecodeRisk[] = [];
+  if (cpiSyscalls.some((s) => s.startsWith('sol_invoke_signed')) && pdaSyscalls.length === 0) {
+    risks.push({ code: 'ARBITRARY_CPI_SURFACE', severity: 'medium', reason: 'Invokes sol_invoke_signed_* without PDA derivation syscalls' });
+  }
+  if (syscalls.includes('sol_get_processed_sibling_instruction')) {
+    risks.push({ code: 'INTROSPECTION_SURFACE', severity: 'medium', reason: 'Uses sol_get_processed_sibling_instruction (flash-loan / CPI bypass surface)' });
+  }
+  if (syscalls.includes('sol_try_find_program_address') && !syscalls.includes('sol_create_program_address')) {
+    risks.push({ code: 'PDA_LOOP_CU_RISK', severity: 'low', reason: 'Uses find_pda loop without O(1) create_program_address' });
+  }
+  if (writableBytes > 0) {
+    risks.push({ code: 'WRITABLE_GLOBALS', severity: 'medium', reason: `${writableBytes} B of writable .data/.bss globals` });
+  }
+  if (panicSyscalls.length > 0) {
+    risks.push({ code: 'PANIC_SURFACE', severity: 'low', reason: `Imports ${panicSyscalls.join(', ')}` });
+  }
+  if (syscalls.includes('sol_remaining_compute_units')) {
+    risks.push({ code: 'CU_BRANCHING', severity: 'info', reason: 'Branches on sol_remaining_compute_units' });
+  }
+
   return {
     elfBytes: canonicalBytes.length,
     rawAccountBytes: bytes.length,
@@ -529,6 +575,7 @@ export async function analyzeElf(bytes: Uint8Array): Promise<ElfAnalysis> {
       zeroRelocations: relocationCount === 0,
       zeroPanicSyscalls: panicSyscalls.length === 0,
     },
+    risks,
     pqc,
   };
 }
@@ -613,12 +660,52 @@ export async function inspectOnChainProgram(
 
   const elf = await analyzeElf(elfRaw);
   elf.pqc = evaluatePqc(elf.pqc.findings, immutable);
+
+  let authorityInfo: AuthorityInfo = {
+    kind: 'BURNED',
+    owner: null,
+    risk: 'none',
+    detail: 'Upgrade authority permanently burned (null)',
+  };
+  if (upgradeAuthority) {
+    try {
+      const aRes = await rpcCall(rpcUrl, 'getAccountInfo', [upgradeAuthority, { encoding: 'base64', commitment: 'confirmed' }]);
+      const val = aRes?.value;
+      if (!val) {
+        authorityInfo = { kind: 'UNFUNDED-EOA-OR-PDA', owner: '11111111111111111111111111111111', risk: 'high', detail: 'Authority has 0 lamports (unfunded EOA or off-curve PDA)' };
+      } else {
+        const dLen = val.data?.[0] ? decodeBase64(val.data[0]).length : 0;
+        if (val.owner === '11111111111111111111111111111111' && dLen === 0) {
+          authorityInfo = { kind: 'SYS-AUTH (EOA/PDA)', owner: val.owner, risk: 'high', detail: 'System-owned upgrade authority (EOA hot key or Squads vault PDA)' };
+          elf.risks.unshift({ code: 'SYSTEM_OWNED_UPGRADE_AUTH', severity: 'high', reason: 'Upgrade authority is System-owned (raw EOA keypair or Squads vault PDA)' });
+        } else if (val.owner === 'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf' || val.owner === 'SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu') {
+          authorityInfo = { kind: 'SQUADS-MULTISIG', owner: val.owner, risk: 'medium', detail: 'Owned by Squads multisig program' };
+        } else {
+          authorityInfo = { kind: 'PROGRAM-PDA', owner: val.owner, risk: 'medium', detail: `Owned by program ${val.owner}` };
+        }
+      }
+    } catch {
+      authorityInfo = { kind: 'UNKNOWN', owner: null, risk: 'medium', detail: 'Could not resolve authority owner' };
+    }
+  }
+
+  let otterSec: OtterSecInfo = { checked: false, verified: false, repoUrl: null, commit: null };
+  try {
+    const r = await fetch(`https://verify.osec.io/status/${trimmed}`);
+    if (r.ok) {
+      const j = await r.json();
+      otterSec = { checked: true, verified: Boolean(j.is_verified), repoUrl: j.repo_url || null, commit: j.commit || null };
+    }
+  } catch { /* ignore CORS/network errors */ }
+
   return {
     programId: trimmed,
     rpcUrl,
     loader,
     immutable,
     upgradeAuthority,
+    authorityInfo,
+    otterSec,
     programDataAddress,
     lastDeployedSlot,
     slotFetched: accRes?.context?.slot ?? null,
@@ -633,6 +720,8 @@ export function indexedToInspection(p: IndexedProgram): ProgramInspection {
     loader: p.loader,
     immutable: p.immutable,
     upgradeAuthority: p.upgradeAuthority,
+    authorityInfo: p.authorityInfo,
+    otterSec: p.otterSec,
     programDataAddress: null,
     lastDeployedSlot: p.lastDeployedSlot,
     slotFetched: null,
@@ -654,6 +743,7 @@ export function indexedToInspection(p: IndexedProgram): ProgramInspection {
       syscalls: p.syscalls,
       syscallCount: p.syscallCount,
       surfaces: p.surfaces,
+      risks: p.risks ?? [],
       pqc: p.pqc,
     },
   };

@@ -572,10 +572,34 @@ export function App() {
                   <div className="v-stack" style={{ gap: 5, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: 10.5 }}>
                     <div className="v-between"><span className="muted">Toolchain</span><span className="v-mono">{result.elf.toolchain}</span></div>
                     <div className="v-between"><span className="muted">Canonical SHA-256</span><code className="v-mono">{result.elf.sha256.slice(0, 20)}…{result.elf.sha256.slice(-12)}</code></div>
-                    <div className="v-between"><span className="muted">Slots / Relocs / Upgrade Auth</span><span className="v-mono">{result.elf.instructionSlots.toLocaleString()} slots · {result.elf.relocationCount} relocs · {result.upgradeAuthority ? shortKey(result.upgradeAuthority, 4, 4) : 'burned'}</span></div>
+                    <div className="v-between">
+                      <span className="muted">Upgrade Governance</span>
+                      <span className="v-mono" style={{ color: result.authorityInfo?.kind === 'BURNED' ? 'var(--brand-hi)' : result.authorityInfo?.kind === 'SYS-AUTH (EOA/PDA)' ? '#f87171' : '#fbbf24' }}>
+                        {result.authorityInfo?.kind || (result.immutable ? 'BURNED' : 'MUTABLE')} {result.upgradeAuthority ? `(${shortKey(result.upgradeAuthority, 4, 4)})` : ''}
+                      </span>
+                    </div>
+                    <div className="v-between">
+                      <span className="muted">OtterSec Verifiable Build</span>
+                      <span className="v-mono" style={{ color: result.otterSec?.verified ? 'var(--brand-hi)' : '#94a3b8' }}>
+                        {result.otterSec?.checked ? (result.otterSec.verified ? 'VERIFIED ✓' : 'UNVERIFIED') : 'n/a'}
+                      </span>
+                    </div>
+                    <div className="v-between"><span className="muted">Slots / Relocs</span><span className="v-mono">{result.elf.instructionSlots.toLocaleString()} slots · {result.elf.relocationCount} relocs</span></div>
+                    {result.elf.risks.length > 0 ? (
+                      <div className="v-stack" style={{ gap: 2 }}>
+                        <span className="muted">Bytecode &amp; Governance Risk Flags ({result.elf.risks.length}):</span>
+                        {result.elf.risks.map((rk, i) => (
+                          <div key={i} className="v-mono" style={{ fontSize: 10, color: rk.severity === 'high' ? '#f87171' : rk.severity === 'medium' ? '#fbbf24' : '#94a3b8' }}>
+                            [{rk.severity.toUpperCase()}] {rk.code} — {rk.reason}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="v-mono" style={{ fontSize: 10, color: 'var(--brand-hi)' }}>Bytecode Risk Flags: 0 (clean) ✓</div>
+                    )}
                     {result.elf.pqc.findings.map((f, i) => (
                       <div key={i} className="v-mono" style={{ fontSize: 10, color: f.severity === 'blocking' ? '#f87171' : '#fbbf24' }}>
-                        [{f.severity.toUpperCase()}] {f.name} — {f.reason}
+                        [PQC:{f.severity.toUpperCase()}] {f.name} — {f.reason}
                       </div>
                     ))}
                     <div className="v-row" style={{ flexWrap: 'wrap', gap: 4, marginTop: 2 }}>

@@ -39,6 +39,42 @@ export const UPSTREAM_PROVERS = {
     branch: 'main',
     installHint: 'https://github.com/Solizardking/Crust',
   },
+  'kani': {
+    name: 'Kani (Rust BMC)',
+    repo: 'model-checking/kani',
+    branch: 'main',
+    installHint: 'https://github.com/model-checking/kani',
+  },
+  'verus': {
+    name: 'Verus (Rust SMT)',
+    repo: 'verus-lang/verus',
+    branch: 'main',
+    installHint: 'https://github.com/verus-lang/verus',
+  },
+  'aeneas': {
+    name: 'Aeneas (Rust → Lean 4)',
+    repo: 'AeneasVerif/aeneas',
+    branch: 'main',
+    installHint: 'https://github.com/AeneasVerif/aeneas',
+  },
+  'coq-of-rust': {
+    name: 'Formal Land coq-of-rust',
+    repo: 'formal-land/coq-of-rust',
+    branch: 'main',
+    installHint: 'https://github.com/formal-land/coq-of-rust',
+  },
+  'radar': {
+    name: 'Auditware Radar',
+    repo: 'Auditware/radar',
+    branch: 'main',
+    installHint: 'https://github.com/Auditware/radar',
+  },
+  'trident': {
+    name: 'Ackee Trident Fuzzer',
+    repo: 'Ackee-Blockchain/trident',
+    branch: 'master',
+    installHint: 'https://github.com/Ackee-Blockchain/trident',
+  },
 };
 
 function which(bin) {
@@ -161,9 +197,92 @@ export function auditLeanHygiene(repoDir) {
  * Auto-detect proof stacks in `repoDir` and run every installed upstream prover,
  * pinning each result to its exact upstream repo, binary version, and git commit SHA.
  */
+/**
+ * Zero-dependency supply-chain audit for Solana repos (Cargo.toml / lakefile.toml):
+ * flags unpinned git dependencies (missing rev/tag) and custom build.rs scripts.
+ */
+export function auditSupplyChain(repoDir) {
+  const findings = [];
+  const absDir = path.resolve(repoDir);
+
+  for (const manifest of ['Cargo.toml', 'lakefile.toml']) {
+    const p = path.join(absDir, manifest);
+    if (!fs.existsSync(p)) continue;
+    const lines = fs.readFileSync(p, 'utf8').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/git\s*=\s*"https?:\/\//.test(line)) {
+        const windowText = lines.slice(i, i + 4).join(' ');
+        if (!/\brev\s*=/.test(windowText) && !/\btag\s*=/.test(windowText)) {
+          findings.push({
+            file: manifest,
+            line: i + 1,
+            code: 'UNPINNED_GIT_DEP',
+            reason: 'Git dependency lacks pinned rev= or tag= (floating branch supply-chain risk)',
+          });
+        }
+      }
+    }
+  }
+
+  if (fs.existsSync(path.join(absDir, 'build.rs'))) {
+    findings.push({
+      file: 'build.rs',
+      line: 1,
+      code: 'CUSTOM_BUILD_SCRIPT',
+      reason: 'Custom build.rs executes arbitrary host code at compile time — review carefully',
+    });
+  }
+
+  return {
+    checker: 'supply-chain-audit',
+    upstreamRepo: 'JoeStrangeQ/ratum-verify',
+    status: findings.some((f) => f.code === 'UNPINNED_GIT_DEP') ? 'failed' : 'passed',
+    findings,
+  };
+}
+
 export function runLocalProvers(repoDir, elfPath = null) {
   const results = [];
   const absDir = path.resolve(repoDir);
+
+  // Always run zero-dep supply-chain manifest audit
+  results.push(auditSupplyChain(absDir));
+
+  const hasCargo = fs.existsSync(path.join(absDir, 'Cargo.toml'));
+  if (hasCargo) {
+    const radarBin = process.env.RADAR_BIN || which('radar');
+    if (radarBin) {
+      results.push({
+        checker: 'radar-static-audit',
+        upstreamRepo: UPSTREAM_PROVERS.radar.repo,
+        version: detectVersion(radarBin),
+        upstreamRev: detectGitRevFromBin(radarBin),
+        reproPath: absDir,
+        ...runCmd(radarBin, ['-p', absDir], absDir, 120000),
+      });
+    }
+    const kaniBin = which('cargo-kani');
+    if (kaniBin) {
+      results.push({
+        checker: 'kani-rust-bmc',
+        upstreamRepo: UPSTREAM_PROVERS.kani.repo,
+        version: detectVersion(kaniBin),
+        reproPath: absDir,
+        ...runCmd('cargo', ['kani'], absDir, 180000),
+      });
+    }
+    const auditBin = which('cargo-audit');
+    if (auditBin) {
+      results.push({
+        checker: 'cargo-audit',
+        upstreamRepo: 'rustsec/rustsec',
+        version: detectVersion(auditBin),
+        reproPath: path.join(absDir, 'Cargo.lock'),
+        ...runCmd('cargo', ['audit'], absDir, 60000),
+      });
+    }
+  }
 
   const hasLean = fs.existsSync(path.join(absDir, 'lakefile.toml')) || fs.existsSync(path.join(absDir, 'lakefile.lean'));
   if (hasLean) {

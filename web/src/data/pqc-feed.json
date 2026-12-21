@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-20T22:44:31.754Z",
+  "updatedAt": "2026-12-21T00:24:36.577Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -45,10 +45,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler (--certify)",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 90,
-      "pushedAt": "2026-12-20T21:59:03Z",
-      "latestSha": "e3659f4",
-      "latestMsg": "fix(verify): address Astra P1/P2 findings on #18/#17 (defaultCpiHandler, universal liven",
-      "latestDate": "2026-12-20T21:58:21Z"
+      "pushedAt": "2026-12-20T23:59:43Z",
+      "latestSha": "92ef52f",
+      "latestMsg": "fix(svm,dsl): Checker Rule 2 Svm.Decl (#133), kernel replay (#130), certified dsl_entry ",
+      "latestDate": "2026-12-20T23:59:42Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -80,7 +80,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 25486,
+      "stars": 25678,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -92,11 +92,11 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 6,
-      "pushedAt": "2026-12-20T22:43:09Z",
-      "latestSha": "3cd0c03",
-      "latestMsg": "Give the Rootbit illustration and interactive fee example separate sections",
-      "latestDate": "2026-12-20T22:43:05Z"
+      "stars": 8,
+      "pushedAt": "2026-12-21T00:22:53Z",
+      "latestSha": "cfd3d83",
+      "latestMsg": "Publish Receipt Claim draft, independent vectors and interactive explorer",
+      "latestDate": "2026-12-21T00:22:49Z"
     },
     {
       "repo": "Solizardking/Crust",
@@ -105,10 +105,10 @@
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
       "stars": 0,
-      "pushedAt": "2026-12-20T22:31:29Z",
-      "latestSha": "6fccaf5",
-      "latestMsg": "Merge pull request #98 from Solizardking/clawd/bounty-payout-review",
-      "latestDate": "2026-12-20T22:31:28Z"
+      "pushedAt": "2026-12-21T00:03:00Z",
+      "latestSha": "3ab131e",
+      "latestMsg": "Merge pull request #100 from Solizardking/claude/audit-readiness-1797811294",
+      "latestDate": "2026-12-21T00:03:00Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -117,10 +117,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 2,
-      "pushedAt": "2026-12-20T15:27:40Z",
-      "latestSha": "b9d002e",
-      "latestMsg": "Revise README with updated AI usage warning",
-      "latestDate": "2026-12-20T15:27:39Z"
+      "pushedAt": "2026-12-20T23:00:20Z",
+      "latestSha": "8246782",
+      "latestMsg": "Support growable direct-mapping stores in x64 translation and refresh README",
+      "latestDate": "2026-12-20T23:00:19Z"
     }
   ]
 }

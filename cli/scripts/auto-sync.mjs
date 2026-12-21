@@ -37,6 +37,8 @@ for (const prev of prevIndex.programs) {
       loader: res.loader,
       immutable: res.immutable,
       upgradeAuthority: res.upgradeAuthority,
+      authorityInfo: res.authorityInfo,
+      otterSec: res.otterSec,
       lastDeployedSlot: res.lastDeployedSlot,
       elfBytes: res.elf.elfBytes,
       sbpfVersion: res.elf.sbpfVersion,
@@ -50,6 +52,7 @@ for (const prev of prevIndex.programs) {
       syscallCount: res.elf.syscallCount,
       syscalls: res.elf.syscalls,
       surfaces: res.elf.surfaces,
+      risks: res.elf.risks,
       pqc: res.elf.pqc,
     });
   } catch (err) {

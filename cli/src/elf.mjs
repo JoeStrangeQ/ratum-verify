@@ -430,6 +430,51 @@ export async function analyzeElf(rawBytes) {
 
   const pqc = evaluatePqc({ findings: pqcFindings }, null);
 
+  // Bytecode-level risk heuristics (works on any closed- or open-source sBPF ELF)
+  const risks = [];
+  if (cpiSyscalls.some((s) => s.startsWith('sol_invoke_signed')) && pdaSyscalls.length === 0) {
+    risks.push({
+      code: 'ARBITRARY_CPI_SURFACE',
+      severity: 'medium',
+      reason: 'Invokes sol_invoke_signed_* without PDA derivation syscalls — verify CPI target program IDs are pinned',
+    });
+  }
+  if (syscalls.includes('sol_get_processed_sibling_instruction')) {
+    risks.push({
+      code: 'INTROSPECTION_SURFACE',
+      severity: 'medium',
+      reason: 'Uses instruction introspection (sol_get_processed_sibling_instruction) — common flash-loan / CPI bypass surface',
+    });
+  }
+  if (syscalls.includes('sol_try_find_program_address') && !syscalls.includes('sol_create_program_address')) {
+    risks.push({
+      code: 'PDA_LOOP_CU_RISK',
+      severity: 'low',
+      reason: 'Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps',
+    });
+  }
+  if (writableBytes > 0) {
+    risks.push({
+      code: 'WRITABLE_GLOBALS',
+      severity: 'medium',
+      reason: `Contains ${writableBytes} B of writable .data/.bss globals — check for cross-invocation state leakage`,
+    });
+  }
+  if (panicSyscalls.length > 0) {
+    risks.push({
+      code: 'PANIC_SURFACE',
+      severity: 'low',
+      reason: `Imports ${panicSyscalls.join(', ')} — unstripped panic/abort paths remain in bytecode`,
+    });
+  }
+  if (syscalls.includes('sol_remaining_compute_units')) {
+    risks.push({
+      code: 'CU_BRANCHING',
+      severity: 'info',
+      reason: 'Branches on sol_remaining_compute_units — audit for CU-griefing edge cases',
+    });
+  }
+
   return {
     elfBytes: canonicalBytes.length,
     rawAccountBytes: bytes.length,
@@ -459,6 +504,7 @@ export async function analyzeElf(rawBytes) {
       zeroRelocations: relocationCount === 0,
       zeroPanicSyscalls: panicSyscalls.length === 0,
     },
+    risks,
     pqc,
   };
 }

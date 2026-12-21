@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-20T22:08:50.802Z",
+  "generatedAt": "2026-12-21T00:24:33.326Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -68,7 +68,20 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": []
     },
     {
       "name": "Squads v4",
@@ -134,7 +147,31 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/Squads-Protocol/v4/tree/3742e5521a3e833f24a4c6bc024dd1aa5385d010",
+        "commit": "3742e5521a3e833f24a4c6bc024dd1aa5385d010"
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 11120 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Squads v3",
@@ -198,7 +235,31 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": true,
+        "repoUrl": "https://github.com/squads-protocol/squads-mpl/tree/c95b7673d616c377a349ca424261872dfcf8b19d",
+        "commit": "c95b7673d616c377a349ca424261872dfcf8b19d"
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 5256 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "SPL Token",
@@ -253,7 +314,31 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": true,
+        "repoUrl": "https://github.com/solana-program/token/tree/a94dd19750dc3b2409f73e15bb74754935b2a489",
+        "commit": "a94dd19750dc3b2409f73e15bb74754935b2a489"
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 520 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "SPL Token-2022",
@@ -329,7 +414,46 @@
             "reason": "Uses elliptic-curve / ElGamal syscall (sol_curve_group_op) — verify whether used for auth or confidential transfers/ZK"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": true,
+        "repoUrl": "https://github.com/solana-program/token-2022/tree/8867f751c0f69367ba03af4f85510b5611989491",
+        "commit": "8867f751c0f69367ba03af4f85510b5611989491"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "INTROSPECTION_SURFACE",
+          "severity": "medium",
+          "reason": "Uses instruction introspection (sol_get_processed_sibling_instruction) — common flash-loan / CPI bypass surface"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 9184 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Associated Token",
@@ -389,7 +513,36 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 1488 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "SPL Memo v2",
@@ -435,7 +588,31 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 3688 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "SPL Stake Pool",
@@ -507,7 +684,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 7728 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Metaplex Metadata",
@@ -568,7 +774,31 @@
         "status": "ZERO-MIGRATION",
         "summary": "Max readiness achievable on Mainnet today: immutable + zero classical crypto in ELF. Still Ed25519-gated at Solana L1 today, but inherits L1 or Blueshift Vector PQC with zero redeployment.",
         "findings": []
-      }
+      },
+      "authorityInfo": {
+        "kind": "BURNED",
+        "owner": null,
+        "risk": "none",
+        "detail": "Upgrade authority permanently burned (null)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/Ellipsis-Labs/phoenix-v1",
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 12928 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Metaplex Bubblegum",
@@ -643,7 +873,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/metaplex-foundation/mpl-bubblegum/tree/1911b954d14e8ad5aedb591bbe21fd1e859d1005",
+        "commit": "1911b954d14e8ad5aedb591bbe21fd1e859d1005"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 9272 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Jupiter v6",
@@ -719,7 +983,41 @@
             "reason": "Invokes quantum-vulnerable classical cryptography syscall (sol_secp256k1_recover)"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 53352 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Jupiter Limit v2",
@@ -789,7 +1087,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 6480 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Jupiter Perps",
@@ -865,7 +1197,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 12880 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Meteora DLMM",
@@ -937,7 +1298,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 19064 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Meteora Pools",
@@ -1008,7 +1403,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 9504 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Orca Whirlpool",
@@ -1084,7 +1513,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/orca-so/whirlpools",
+        "commit": "None"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 10760 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Raydium AMM v4",
@@ -1155,7 +1618,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/raydium-io/raydium-amm",
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 7320 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Raydium CLMM",
@@ -1231,7 +1723,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/raydium-io/raydium-clmm/tree/119ed36bf9f33",
+        "commit": "119ed36bf9f33"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 11928 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Raydium CPMM",
@@ -1303,7 +1824,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/raydium-io/raydium-cp-swap/tree/cfdb70a8ca9ea62bb5c304d4492ac0fc371ae8ce",
+        "commit": "cfdb70a8ca9ea62bb5c304d4492ac0fc371ae8ce"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 9312 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Phoenix DEX",
@@ -1376,7 +1931,41 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": true,
+        "repoUrl": "https://github.com/Ellipsis-Labs/phoenix-v1",
+        "commit": "None"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 17512 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "OpenBook v2",
@@ -1452,7 +2041,31 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SPL-GOVERNANCE",
+        "owner": "GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw",
+        "risk": "medium",
+        "detail": "Upgrade authority owned by SPL Governance DAO"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 16168 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Kamino Lending",
@@ -1531,7 +2144,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": true,
+        "repoUrl": "https://github.com/Kamino-Finance/klend/tree/c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
+        "commit": "c3258aaab68c1820fb0e34cab33d0d5e09ebf118"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 30864 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Marginfi v2",
@@ -1610,7 +2252,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/mrgnlabs/marginfi-v2/tree/main",
+        "commit": "main"
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 165864 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Marinade Finance",
@@ -1683,7 +2354,31 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "UNFUNDED-EOA-OR-PDA",
+        "owner": "11111111111111111111111111111111",
+        "risk": "high",
+        "detail": "Authority account has 0 lamports on-chain (unfunded EOA or off-curve PDA)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": "https://github.com/marinade-finance/liquid-staking-program",
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 14512 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Pyth Receiver",
@@ -1757,7 +2452,41 @@
             "reason": "Invokes quantum-vulnerable classical cryptography syscall (sol_secp256k1_recover)"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 8464 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Wormhole Core",
@@ -1822,7 +2551,36 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "UNFUNDED-EOA-OR-PDA",
+        "owner": "11111111111111111111111111111111",
+        "risk": "high",
+        "detail": "Authority account has 0 lamports on-chain (unfunded EOA or off-curve PDA)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 4160 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     },
     {
       "name": "Pump.fun",
@@ -1900,8 +2658,38 @@
             "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
-      }
+      },
+      "authorityInfo": {
+        "kind": "SYS-AUTH (EOA/PDA)",
+        "owner": "11111111111111111111111111111111",
+        "risk": "critical",
+        "detail": "Upgrade authority is a System-owned account (single EOA hot key or Squads vault PDA — verify multisig)"
+      },
+      "otterSec": {
+        "checked": true,
+        "verified": false,
+        "repoUrl": null,
+        "commit": null
+      },
+      "risks": [
+        {
+          "code": "SYSTEM_OWNED_UPGRADE_AUTH",
+          "severity": "high",
+          "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
+        },
+        {
+          "code": "WRITABLE_GLOBALS",
+          "severity": "medium",
+          "reason": "Contains 10664 B of writable .data/.bss globals — check for cross-invocation state leakage"
+        },
+        {
+          "code": "PANIC_SURFACE",
+          "severity": "low",
+          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+        }
+      ]
     }
   ],
-  "pqcRubric": "0-5 Migration Readiness (5/5 PQC-NATIVE reserved for active on-chain PQC verifiers; max today without on-chain PQC is 3/5 ZERO-MIGRATION)"
+  "pqcRubric": "0-5 Migration Readiness (5/5 PQC-NATIVE reserved for active on-chain PQC verifiers; max today without on-chain PQC is 3/5 ZERO-MIGRATION)",
+  "autoSyncInterval": "6h"
 }
