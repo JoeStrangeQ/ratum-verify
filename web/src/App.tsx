@@ -80,19 +80,19 @@ interface WinLayout {
 }
 
 function makeInitialLayout(): Record<VerifyWindowId, WinLayout> {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1360;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
-  const usable = Math.max(360, vw - 128);
-  const heroW = Math.min(700, usable - 32);
+  const usable = Math.max(360, vw - 116);
+  const heroW = Math.min(880, usable - 24);
   const heroX = Math.max(16, Math.round((usable - heroW) / 2));
-  const arenaY = Math.min(378, Math.max(310, Math.round(vh * 0.43)));
+  const arenaY = Math.min(368, Math.max(305, Math.round(vh * 0.41)));
   return {
     // Verify hero centered up top; Interactive Benchmark Arena open right below it.
-    verify: { open: true, x: heroX, y: 36, width: heroW, z: 25 },
+    verify: { open: true, x: heroX, y: 34, width: heroW, z: 25 },
     benchmarks: { open: true, x: heroX, y: arenaY, width: heroW, z: 24 },
-    bugs: { open: false, x: Math.max(20, heroX - 24), y: 56, width: Math.min(680, usable - 32), z: 21 },
-    index: { open: false, x: Math.max(20, heroX - 10), y: 52, width: Math.min(650, usable - 32), z: 20 },
-    feed: { open: false, x: Math.max(20, heroX - 20), y: 60, width: Math.min(660, usable - 32), z: 19 },
+    bugs: { open: false, x: Math.max(20, heroX - 16), y: 52, width: Math.min(880, usable - 24), z: 21 },
+    index: { open: false, x: Math.max(20, heroX - 8), y: 48, width: Math.min(880, usable - 24), z: 20 },
+    feed: { open: false, x: Math.max(20, heroX - 12), y: 56, width: Math.min(860, usable - 24), z: 19 },
   };
 }
 
@@ -194,14 +194,12 @@ export function App() {
     'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
   ]);
   const [arenaEntries, setArenaEntries] = useState<ArenaEntry[]>(() => {
-    // Diverse Mainnet baseline first (SPL Token = default 1.00x baseline) across DeFi/core/custody
+    // Clean 6-program contrasting baseline (SPL Token = 1.00x baseline; add any of 100 programs via picker)
     const defaults = [
       'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', // SPL Token (1.00x baseline)
-      '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8', // Raydium AMM v4
-      'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf', // Squads v4
-      '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', // Pump.fun
-      'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4', // Jupiter v6
-      'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe', // Ratum Vault
+      'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf', // Squads v4 (Anchor)
+      'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4', // Jupiter v6 (0/5 P0)
+      'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe', // Ratum Vault (Lean 4)
     ];
     const indexed = defaults
       .map((id) => (bundledIndex.programs as IndexedProgram[]).find((p) => p.programId === id))

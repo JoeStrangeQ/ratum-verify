@@ -540,8 +540,8 @@ export function BenchmarkArena({
           rows={pairedRows}
         />
 
-        <div className="v-table-wrap" style={{ maxHeight: 240, overflowY: 'auto' }}>
-          <table>
+        <div className="v-table-wrap" style={{ overflowX: 'visible' }}>
+          <table style={{ width: '100%' }}>
             <thead>
               <tr>
                 <th>VM / JIT Runtime</th>
@@ -689,19 +689,18 @@ export function BenchmarkArena({
         rows={chartRows}
       />
 
-      {/* Interactive Arena Table */}
-      <div className="v-table-wrap" style={{ maxHeight: 190, overflowY: 'auto' }}>
-        <table>
+      {/* Interactive Arena Table — zero nested scrollbars; outer WindowFrame handles scrolling cleanly */}
+      <div className="v-table-wrap" style={{ overflow: 'visible' }}>
+        <table style={{ width: '100%', tableLayout: 'auto' }}>
           <thead>
             <tr>
               <th>Program</th>
-              <th>Source</th>
               <th>ELF / Slots</th>
-              <th>Syscalls</th>
+              <th>Sys</th>
               <th>Rent</th>
               <th>PQC</th>
               <th>Base</th>
-              <th />
+              <th style={{ width: 24 }} />
             </tr>
           </thead>
           <tbody>
@@ -710,32 +709,36 @@ export function BenchmarkArena({
               const prov = sourceToProvenance(e.source);
               return (
                 <tr key={e.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {e.programId && onInspectProgramId ? (
-                      <button
-                        type="button"
-                        className="v-mono"
-                        style={{ background: 'none', border: 0, padding: 0, color: 'inherit', fontWeight: 700, cursor: 'pointer', fontSize: 11 }}
-                        onClick={() => onInspectProgramId(e.programId!, e.rpcUrl)}
-                        title={`Open full live audit${e.cluster ? ` (${e.cluster})` : ''}`}
-                      >
-                        {e.label}
-                      </button>
-                    ) : (
-                      <strong style={{ fontSize: 11 }}>{e.label}</strong>
-                    )}
-                    <div className="v-mono muted" style={{ fontSize: 9 }}>{e.toolchain} · {e.sbpfVersion}{e.cluster ? ` · ${e.cluster}` : ''}</div>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className={`v-tag ${provenanceTone(prov)}`} style={{ fontSize: 8.5 }}>{prov}</span>
+                  <td style={{ maxWidth: 330 }}>
+                    <div className="v-row" style={{ gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
+                      {e.programId && onInspectProgramId ? (
+                        <button
+                          type="button"
+                          className="v-mono"
+                          style={{ background: 'none', border: 0, padding: 0, color: 'inherit', fontWeight: 700, cursor: 'pointer', fontSize: 10.5, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                          onClick={() => onInspectProgramId(e.programId!, e.rpcUrl)}
+                          title={`Open full live audit${e.cluster ? ` (${e.cluster})` : ''}`}
+                        >
+                          {e.label}
+                        </button>
+                      ) : (
+                        <strong style={{ fontSize: 10.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.label}</strong>
+                      )}
+                      <span className={`v-tag ${provenanceTone(prov)}`} style={{ fontSize: 8, padding: '0 4px', flexShrink: 0 }}>
+                        {e.cluster ? e.cluster.toUpperCase() : prov}
+                      </span>
+                    </div>
+                    <div className="v-mono muted" style={{ fontSize: 9, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {e.toolchain} · {e.sbpfVersion}
+                    </div>
                   </td>
                   <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>
                     {fmtBytes(e.elfBytes)} · {e.instructionSlots.toLocaleString()}
                   </td>
-                  <td className="v-mono" style={{ fontSize: 10 }}>{e.syscallCount}</td>
+                  <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{e.syscallCount}</td>
                   <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{e.rentSol.toFixed(3)} SOL</td>
-                  <td><span className={`v-tag ${pqcTone(e.pqc.score)}`} style={{ fontSize: 9.5 }}>{e.pqc.score}/5</span></td>
-                  <td>
+                  <td style={{ whiteSpace: 'nowrap' }}><span className={`v-tag ${pqcTone(e.pqc.score)}`} style={{ fontSize: 9.5 }}>{e.pqc.score}/5</span></td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
                     <button
                       type="button"
                       className={`button${isBase ? ' primary' : ''}`}
@@ -745,7 +748,7 @@ export function BenchmarkArena({
                       {isBase ? '1.00×' : 'Set'}
                     </button>
                   </td>
-                  <td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
                     {entries.length > 1 ? (
                       <button
                         type="button"
