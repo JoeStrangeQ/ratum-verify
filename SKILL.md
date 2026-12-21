@@ -26,7 +26,7 @@ git clone --depth 1 https://github.com/JoeStrangeQ/ratum-verify.git "$CLEAN_DIR/
 # 1. Audit any live Solana program (immutability + ELF64 + 0-5 PQC scorecard + .so SHA-256 parity)
 node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check <PROGRAM_ID> --local "$CLEAN_DIR/target/build/program.so"
 
-# 2. Run all upstream provers in clean-room mode & emit upstream PR/Issue packets
+# 2. Run all upstream provers + Edgenet TxV2 / off-curve source audit & emit upstream PR/Issue packets
 node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check "$CLEAN_DIR/target" --report "$CLEAN_DIR/findings.md" --bug-loop "$CLEAN_DIR/bug-loop-out"
 
 # 3. Benchmark any .so binaries or live Program IDs into ratum-bench/v1 JSON (importable at https://ratum.xyz)

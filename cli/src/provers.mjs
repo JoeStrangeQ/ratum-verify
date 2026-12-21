@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { auditPqSource } from './pq-source.mjs';
 
 /**
  * Canonical upstream repositories for every supported Solana prover/compiler.
@@ -246,8 +247,9 @@ export function runLocalProvers(repoDir, elfPath = null) {
   const results = [];
   const absDir = path.resolve(repoDir);
 
-  // Always run zero-dep supply-chain manifest audit
+  // Always run zero-dep supply-chain manifest audit + Edgenet TxV2 / Off-Curve source audit
   results.push(auditSupplyChain(absDir));
+  results.push(auditPqSource(absDir));
 
   const hasCargo = fs.existsSync(path.join(absDir, 'Cargo.toml'));
   if (hasCargo) {

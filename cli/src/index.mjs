@@ -2,12 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isValidPubkey } from './base58.mjs';
 import { analyzeElf } from './elf.mjs';
+import { auditPqSource } from './pq-source.mjs';
 import { runLocalProvers } from './provers.mjs';
 import { DEFAULT_MAINNET_RPC, inspectOnChainProgram } from './rpc.mjs';
+import { computeMeteredScorecard } from './scorecard.mjs';
 
 export { analyzeElf, detectSbpfVersion, sha256Hex } from './elf.mjs';
 export { BENCH_SCHEMA, estimateProgramDataRentSol, formatBenchmarkTable, runBenchmarkSuite } from './bench.mjs';
 export { ALLOWED_PROVENANCE, validateBenchSubmission } from './validate-bench.mjs';
+export { auditPqSource } from './pq-source.mjs';
+export { computeMeteredScorecard } from './scorecard.mjs';
 export { DEFAULT_DEVNET_RPC, DEFAULT_MAINNET_RPC, inspectOnChainProgram } from './rpc.mjs';
 export { auditLeanHygiene, runLocalProvers, UPSTREAM_PROVERS, writeUpstreamBugPackets } from './provers.mjs';
 export { decodeBase58, encodeBase58, isValidPubkey } from './base58.mjs';
@@ -67,6 +71,14 @@ export async function buildPassport({
       localSha256: passport.localElf.sha256,
     };
   }
+
+  const pqSource = passport.provers.find((p) => p.checker === 'ratum-pq-source') || null;
+  passport.scorecard = computeMeteredScorecard({
+    onChain: passport.onChain,
+    localElf: passport.localElf,
+    pqSource,
+    parityMatch: Boolean(passport.parity?.sha256Match),
+  });
 
   const anyProverFailed = passport.provers.some((p) => p.status === 'failed');
   const parityFailed = passport.parity && !passport.parity.sha256Match;

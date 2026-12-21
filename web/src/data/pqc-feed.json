@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-21T00:24:36.577Z",
+  "updatedAt": "2026-12-21T12:38:27.862Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -8,11 +8,11 @@
       "track": "PQC Signing",
       "focus": "ML-DSA-44, Falcon-512, Winternitz & XMSS offline signing on Solana",
       "url": "https://github.com/blueshift-gg/vector",
-      "stars": 69,
-      "pushedAt": "2026-12-20T10:43:56Z",
-      "latestSha": "fddfd82",
-      "latestMsg": "Merge pull request #50 from blueshift-gg/feat/valid-until-slots",
-      "latestDate": "2026-12-20T10:43:35Z"
+      "stars": 70,
+      "pushedAt": "2026-12-21T09:44:50Z",
+      "latestSha": "a4b38f5",
+      "latestMsg": "security.json: what explorers show for the program",
+      "latestDate": "2026-12-21T08:29:46Z"
     },
     {
       "repo": "blueshift-gg/solana-winternitz-vault",
@@ -45,10 +45,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler (--certify)",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 90,
-      "pushedAt": "2026-12-20T23:59:43Z",
-      "latestSha": "92ef52f",
-      "latestMsg": "fix(svm,dsl): Checker Rule 2 Svm.Decl (#133), kernel replay (#130), certified dsl_entry ",
-      "latestDate": "2026-12-20T23:59:42Z"
+      "pushedAt": "2026-12-21T12:31:30Z",
+      "latestSha": "f89b412",
+      "latestMsg": "Address Astra P1+P2: shared txDelta across StrictState regions, generic StrictQuery Veri",
+      "latestDate": "2026-12-21T12:29:22Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -68,7 +68,7 @@
       "track": "AnTT Port",
       "focus": "Percolator protocol specs & proofs ported to AnTT/Rattle",
       "url": "https://github.com/aeyakovenko/percolator-antt",
-      "stars": 12,
+      "stars": 13,
       "pushedAt": "2026-12-19T21:36:06Z",
       "latestSha": "1c1f941",
       "latestMsg": "RESULTS.md: final summary; repo frozen",
@@ -80,7 +80,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 25678,
+      "stars": 28001,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -92,11 +92,11 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 8,
-      "pushedAt": "2026-12-21T00:22:53Z",
-      "latestSha": "cfd3d83",
-      "latestMsg": "Publish Receipt Claim draft, independent vectors and interactive explorer",
-      "latestDate": "2026-12-21T00:22:49Z"
+      "stars": 39,
+      "pushedAt": "2026-12-21T11:18:14Z",
+      "latestSha": "ec5fd4d",
+      "latestMsg": "Track aggregate developer actions and add private Rootbit adoption dashboard (#25)",
+      "latestDate": "2026-12-21T11:18:14Z"
     },
     {
       "repo": "Solizardking/Crust",
@@ -105,10 +105,10 @@
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
       "stars": 0,
-      "pushedAt": "2026-12-21T00:03:00Z",
-      "latestSha": "3ab131e",
-      "latestMsg": "Merge pull request #100 from Solizardking/claude/audit-readiness-1797811294",
-      "latestDate": "2026-12-21T00:03:00Z"
+      "pushedAt": "2026-12-21T06:45:01Z",
+      "latestSha": "50cf13d",
+      "latestMsg": "Merge pull request #112 from Solizardking/clawd/draft-amm-109cu",
+      "latestDate": "2026-12-21T06:45:01Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -116,11 +116,148 @@
       "track": "sBPF JIT",
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
-      "stars": 2,
+      "stars": 3,
       "pushedAt": "2026-12-20T23:00:20Z",
       "latestSha": "8246782",
       "latestMsg": "Support growable direct-mapping stores in x64 translation and refresh README",
       "latestDate": "2026-12-20T23:00:19Z"
+    }
+  ],
+  "openPrs": [
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1547,
+      "title": "104.63% faster on capped adjacent-word loads in simplify",
+      "author": "woahwhattheheck",
+      "url": "https://github.com/anthropics/rattle/pull/1547",
+      "updatedAt": "2026-12-21T12:35:58Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1553,
+      "title": "Thanks in O(1)",
+      "author": "gkosach",
+      "url": "https://github.com/anthropics/rattle/pull/1553",
+      "updatedAt": "2026-12-21T12:34:52Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1548,
+      "title": "2,122.25% faster layout for a generated 2,048-tag enum",
+      "author": "woahwhattheheck",
+      "url": "https://github.com/anthropics/rattle/pull/1548",
+      "updatedAt": "2026-12-21T11:46:29Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1545,
+      "title": "Fixed a bug",
+      "author": "javycoder",
+      "url": "https://github.com/anthropics/rattle/pull/1545",
+      "updatedAt": "2026-12-21T11:30:46Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1540,
+      "title": "Don't quote text reached through a symlink that is not AnTT (#1517)",
+      "author": "vijendramane",
+      "url": "https://github.com/anthropics/rattle/pull/1540",
+      "updatedAt": "2026-12-21T10:47:26Z"
+    },
+    {
+      "repo": "blueshift-gg/vector",
+      "track": "PQC Signing",
+      "number": 53,
+      "title": "Tags: every vector account of a wallet, from its address",
+      "author": "L0STE",
+      "url": "https://github.com/blueshift-gg/vector/pull/53",
+      "updatedAt": "2026-12-21T09:45:06Z"
+    },
+    {
+      "repo": "SrMessiSOL/rootbit",
+      "track": "Rootbit Z3",
+      "number": 22,
+      "title": "Refine the compiler diagram and add Vercel Web Analytics and Speed Insights to static builds",
+      "author": "SrMessiSOL",
+      "url": "https://github.com/SrMessiSOL/rootbit/pull/22",
+      "updatedAt": "2026-12-21T06:48:19Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-rattle",
+      "track": "AnTT Port",
+      "number": 9,
+      "title": "Crust: reproduce Vault Op 9 settlement accounting against the shared fixture",
+      "author": "Solizardking",
+      "url": "https://github.com/aeyakovenko/percolator-antt/pull/9",
+      "updatedAt": "2026-12-21T03:57:57Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-rattle",
+      "track": "AnTT Port",
+      "number": 5,
+      "title": "Prove the four conjuncts #3 lists as missing (Ins request / cancel / close, Vault cancel)",
+      "author": "qedrattlers",
+      "url": "https://github.com/aeyakovenko/percolator-antt/pull/5",
+      "updatedAt": "2026-12-19T16:36:08Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-rattle",
+      "track": "AnTT Port",
+      "number": 1,
+      "title": "Replay ABI fixtures against the original Lean entrypoints",
+      "author": "TheTradoor",
+      "url": "https://github.com/aeyakovenko/percolator-antt/pull/1",
+      "updatedAt": "2026-12-19T09:35:20Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-rattle",
+      "track": "AnTT Port",
+      "number": 6,
+      "title": "Keep ABI fixture regeneration in sync with the checked-in proof",
+      "author": "TheTradoor",
+      "url": "https://github.com/aeyakovenko/percolator-antt/pull/6",
+      "updatedAt": "2026-12-19T09:07:49Z"
+    },
+    {
+      "repo": "blueshift-gg/sbpf",
+      "track": "sBPF Assembly",
+      "number": 224,
+      "title": "fix: prevent duplicate deployments and scope ts e2e to the selected program",
+      "author": "rishavmehra",
+      "url": "https://github.com/blueshift-gg/sbpf/pull/224",
+      "updatedAt": "2026-12-18T17:35:42Z"
+    },
+    {
+      "repo": "blueshift-gg/vector",
+      "track": "PQC Signing",
+      "number": 47,
+      "title": "0.2.0",
+      "author": "L0STE",
+      "url": "https://github.com/blueshift-gg/vector/pull/47",
+      "updatedAt": "2026-12-18T14:25:17Z"
+    },
+    {
+      "repo": "blueshift-gg/sbpf",
+      "track": "sBPF Assembly",
+      "number": 175,
+      "title": "test: cover ALU32 rewrites across control flow",
+      "author": "akshitj11",
+      "url": "https://github.com/blueshift-gg/sbpf/pull/175",
+      "updatedAt": "2026-10-05T18:55:58Z"
+    },
+    {
+      "repo": "blueshift-gg/sbpf",
+      "track": "sBPF Assembly",
+      "number": 4,
+      "title": "Feature: Implemented Configuration System With sbpf.toml",
+      "author": "donjne",
+      "url": "https://github.com/blueshift-gg/sbpf/pull/4",
+      "updatedAt": "2025-08-12T11:13:10Z"
     }
   ]
 }

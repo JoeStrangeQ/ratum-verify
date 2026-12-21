@@ -51,7 +51,8 @@ node cli/bin/ratum-verify.mjs check <PROGRAM_ID> --rpc https://your-private-rpc.
 ### 2. Run All Installed Upstream Provers + Emit Upstream Bug-Loop Packets
 
 ```bash
-# Auto-detects Lean 4, AnTT/Rattle, Rootbit Z3, trjitt, Kani, Radar, cargo-audit + supply-chain audit
+# Auto-detects Lean 4, AnTT/Rattle, Rootbit Z3, trjitt, Kani, Radar + supply-chain + Edgenet TxV2 / off-curve source audit
+# Computes Dual-Layer Metered 0-100 Scorecard (60 on-chain + 30 source TxV2/PQ + 10 reserved active PQC)
 # Emits structured ISSUE.md + PR_TEMPLATE.md + repro/ per failed upstream prover
 node cli/bin/ratum-verify.mjs check . --report findings.md --bug-loop ./bug-loop-out
 ```

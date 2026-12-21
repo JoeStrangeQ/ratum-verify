@@ -20,6 +20,7 @@ import {
 import bundledIndex from './data/mainnet-index.json';
 import bundledFeed from './data/pqc-feed.json';
 import { PROVER_STACKS } from './data/provers';
+import { computeOnChainScorecard, type MeterStatus } from './lib/scorecard';
 import { playSound } from './lib/sound';
 import {
   analyzeElf,
@@ -45,6 +46,16 @@ interface FeedItem {
   latestSha: string | null;
   latestMsg: string | null;
   latestDate: string | null;
+}
+
+interface OpenPrItem {
+  repo: string;
+  track: string;
+  number: number;
+  title: string;
+  author: string;
+  url: string;
+  updatedAt: string | null;
 }
 
 const CONTRAST_CHIPS = [
@@ -105,6 +116,13 @@ function pqcColor(score: number): string {
   return '#f87171';
 }
 
+function meterColor(status: MeterStatus): string {
+  if (status === 'PASS') return 'var(--brand-hi)';
+  if (status === 'PARTIAL' || status === 'WARN') return '#fbbf24';
+  if (status === 'FAIL') return '#f87171';
+  return 'rgba(148, 163, 184, 0.35)';
+}
+
 export function App() {
   const [windows, setWindows] = useState<Record<VerifyWindowId, WinLayout>>(makeInitialLayout);
   const [, setTopZ] = useState(30);
@@ -114,9 +132,13 @@ export function App() {
   const [programs, setPrograms] = useState<IndexedProgram[]>(bundledIndex.programs as IndexedProgram[]);
   const [indexSyncedAt, setIndexSyncedAt] = useState<string>(bundledIndex.generatedAt);
   const [feedItems, setFeedItems] = useState<FeedItem[]>(bundledFeed.items as FeedItem[]);
+  const [openPrs, setOpenPrs] = useState<OpenPrItem[]>(
+    ((bundledFeed as { openPrs?: OpenPrItem[] }).openPrs ?? []) as OpenPrItem[],
+  );
   const [feedSyncedAt, setFeedSyncedAt] = useState<string>(bundledFeed.updatedAt);
   const [feedLoading, setFeedLoading] = useState(false);
   const [feedTrack, setFeedTrack] = useState('All');
+  const [feedView, setFeedView] = useState<'repos' | 'prs'>('repos');
 
   useEffect(() => {
     let active = true;
@@ -134,6 +156,7 @@ export function App() {
       .then((d) => {
         if (active && d?.items?.length) {
           setFeedItems(d.items as FeedItem[]);
+          if (Array.isArray(d.openPrs)) setOpenPrs(d.openPrs as OpenPrItem[]);
           if (d.updatedAt) setFeedSyncedAt(d.updatedAt);
         }
       })
@@ -396,9 +419,58 @@ export function App() {
     [compareIds, programs],
   );
 
+  const exportIndexCsv = () => {
+    const header = [
+      'name',
+      'programId',
+      'category',
+      'toolchain',
+      'sbpfVersion',
+      'immutable',
+      'elfBytes',
+      'instructionSlots',
+      'syscallCount',
+      'pqcScore',
+      'pqcStatus',
+      'sha256',
+    ];
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = filteredIndex.map((p) =>
+      [
+        p.name,
+        p.programId,
+        p.category,
+        p.toolchain,
+        p.sbpfVersion,
+        p.immutable,
+        p.elfBytes,
+        p.instructionSlots,
+        p.syscallCount,
+        `${p.pqc.score}/5`,
+        p.pqc.status,
+        p.sha256,
+      ]
+        .map(esc)
+        .join(','),
+    );
+    const csv = [header.join(','), ...rows].join('\n') + '\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ratum-mainnet-index.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    playSound('click');
+  };
+
   const knownMeta = useMemo(
     () => programs.find((p) => p.programId === result.programId) ?? null,
     [programs, result.programId],
+  );
+  const scorecard = useMemo(
+    () => computeOnChainScorecard(result, Boolean(localParity?.match)),
+    [result, localParity],
   );
 
   const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --bug-loop ./bug-loop-out`;
@@ -552,9 +624,9 @@ export function App() {
                   </strong>
                 </div>
                 <div className="v-stat">
-                  <span>PQC Score</span>
-                  <strong style={{ color: pqcColor(result.elf.pqc.score), fontSize: 11 }}>
-                    {result.elf.pqc.score}/5 {result.elf.pqc.tier}
+                  <span>Metered Score</span>
+                  <strong style={{ color: pqcColor(result.elf.pqc.score), fontSize: 11 }} title="60 live on-chain pts · +30 source TxV2 via CLI · +10 reserved for live PQC">
+                    {scorecard.onChainEarned}/60 · {result.elf.pqc.score}/5
                   </strong>
                 </div>
                 <div className="v-stat">
@@ -614,8 +686,56 @@ export function App() {
                   </div>
                 </div>
 
+                {/* Compact 6-segment metered bar (60 live on-chain + 30 CLI source + 10 reserved PQC) */}
+                <div style={{ display: 'flex', gap: 3, height: 6, width: '100%' }} title="6-dimension metered scorecard (expand Deep Forensics for full breakdown)">
+                  {scorecard.meters.map((m) => (
+                    <div
+                      key={m.id}
+                      style={{
+                        flex: m.maxPoints,
+                        background: 'rgba(255,255,255,0.06)',
+                        border: '1px solid rgba(255,255,255,0.12)',
+                        position: 'relative',
+                        overflow: 'hidden',
+                      }}
+                      title={`${m.label}: ${m.status === 'UNSCANNED' ? 'Run CLI' : `${m.points}/${m.maxPoints}`} (${m.status})`}
+                    >
+                      <div
+                        style={{
+                          width: m.status === 'UNSCANNED' || m.status === 'RESERVED' ? '0%' : `${Math.round((m.points / m.maxPoints) * 100)}%`,
+                          height: '100%',
+                          background: meterColor(m.status),
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+
                 {showDetails ? (
                   <div className="v-stack" style={{ gap: 5, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: 10.5 }}>
+                    {/* Full 6-Dimension Dual-Layer Metered Breakdown */}
+                    <div className="v-stack" style={{ gap: 4, paddingBottom: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                      <div className="v-between">
+                        <strong style={{ fontSize: 10.5 }}>Dual-Layer Metered Scorecard ({scorecard.onChainEarned}/60 live · max 90/100 classical)</strong>
+                        <span className="v-mono muted" style={{ fontSize: 9.5 }}>10 pts reserved for live PQC</span>
+                      </div>
+                      {scorecard.meters.map((m) => (
+                        <div key={m.id} className="v-stack" style={{ gap: 2 }}>
+                          <div className="v-between" style={{ fontSize: 10 }}>
+                            <span>
+                              <strong>{m.label}</strong>{' '}
+                              <span className="muted">({m.summary})</span>
+                            </span>
+                            <span className="v-mono" style={{ whiteSpace: 'nowrap', color: meterColor(m.status), marginLeft: 8 }}>
+                              {m.status === 'UNSCANNED' ? `CLI /${m.maxPoints}` : `${m.points}/${m.maxPoints}`} · {m.status}
+                            </span>
+                          </div>
+                          {m.fix ? (
+                            <div className="v-mono muted" style={{ fontSize: 9.5 }}>Fix: {m.fix}</div>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
                     <div className="v-between"><span className="muted">Toolchain</span><span className="v-mono">{result.elf.toolchain}</span></div>
                     <div className="v-between"><span className="muted">Canonical SHA-256</span><code className="v-mono">{result.elf.sha256.slice(0, 20)}…{result.elf.sha256.slice(-12)}</code></div>
                     <div className="v-between">
@@ -819,17 +939,22 @@ export function App() {
               </div>
               <div className="v-between" style={{ fontSize: 10.5 }}>
                 <span className="muted">Click row to audit · check up to 3 to compare</span>
-                <button
-                  type="button"
-                  className="button primary"
-                  onClick={() => {
-                    for (const p of comparePrograms) addArenaEntry(indexedToArenaEntry(p));
-                    setBenchTab('programs');
-                    openOrFocus('benchmarks');
-                  }}
-                >
-                  Open in Arena ({comparePrograms.length}) →
-                </button>
+                <div className="v-row" style={{ gap: 5 }}>
+                  <button type="button" className="button" onClick={exportIndexCsv}>
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={() => {
+                      for (const p of comparePrograms) addArenaEntry(indexedToArenaEntry(p));
+                      setBenchTab('programs');
+                      openOrFocus('benchmarks');
+                    }}
+                  >
+                    Open in Arena ({comparePrograms.length}) →
+                  </button>
+                </div>
               </div>
             </div>
           </WindowFrame>
@@ -843,11 +968,19 @@ export function App() {
             note={
               <div className="v-between" style={{ width: '100%' }}>
                 <div className="v-row" style={{ gap: 4, flexWrap: 'wrap' }}>
-                  {(['All', 'PQC', 'AnTT', 'Lean', 'Rootbit', 'CRUST'] as const).map((t) => (
-                    <button key={t} type="button" className={`button${feedTrack === t ? ' primary' : ''}`} style={{ fontSize: 10, padding: '1px 6px' }} onClick={() => setFeedTrack(t)}>
-                      {t}
-                    </button>
-                  ))}
+                  <button type="button" className={`button${feedView === 'repos' ? ' primary' : ''}`} style={{ fontSize: 10, padding: '1px 6px' }} onClick={() => setFeedView('repos')}>
+                    Repos ({feedItems.length})
+                  </button>
+                  <button type="button" className={`button${feedView === 'prs' ? ' primary' : ''}`} style={{ fontSize: 10, padding: '1px 6px' }} onClick={() => setFeedView('prs')}>
+                    Open PRs ({openPrs.length})
+                  </button>
+                  {feedView === 'repos' ? (
+                    (['All', 'PQC', 'AnTT', 'Lean', 'Rootbit', 'CRUST'] as const).map((t) => (
+                      <button key={t} type="button" className={`button${feedTrack === t ? ' primary' : ''}`} style={{ fontSize: 10, padding: '1px 6px' }} onClick={() => setFeedTrack(t)}>
+                        {t}
+                      </button>
+                    ))
+                  ) : null}
                 </div>
                 <button type="button" className="button" style={{ fontSize: 10 }} disabled={feedLoading} onClick={() => void refreshFeedAsync()}>
                   {feedLoading ? 'Syncing…' : `Sync Live ↻ (${shortDate(feedSyncedAt)})`}
@@ -856,34 +989,66 @@ export function App() {
             }
           >
             <div className="v-table-wrap" style={{ maxHeight: 380, overflowY: 'auto' }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Repo &amp; Figure</th>
-                    <th>Track</th>
-                    <th>Latest Commit</th>
-                    <th>★</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleFeed.map((f) => (
-                    <tr key={f.repo}>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <a href={f.url} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{f.repo} ↗</a>
-                        <div className="v-mono muted" style={{ fontSize: 9.5 }}>{f.figure}</div>
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <span className={`v-tag${f.track.includes('PQC') ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{f.track}</span>
-                      </td>
-                      <td style={{ fontSize: 10.5 }}>
-                        <div>{f.latestMsg || f.focus}</div>
-                        <div className="v-mono muted" style={{ fontSize: 9.5 }}>{f.latestSha || '—'} · {shortDate(f.latestDate || f.pushedAt)}</div>
-                      </td>
-                      <td className="v-mono" style={{ fontSize: 10.5 }}>{f.stars.toLocaleString()}</td>
+              {feedView === 'prs' ? (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Repo</th>
+                      <th>Track</th>
+                      <th>Open PR</th>
+                      <th>Updated</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {openPrs.length > 0 ? (
+                      openPrs.map((pr) => (
+                        <tr key={pr.url}>
+                          <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{pr.repo}</td>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            <span className={`v-tag${pr.track.includes('PQC') ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{pr.track}</span>
+                          </td>
+                          <td style={{ fontSize: 10.5 }}>
+                            <a href={pr.url} target="_blank" rel="noreferrer" style={{ fontWeight: 600 }}>#{pr.number} {pr.title} ↗</a>
+                            <div className="v-mono muted" style={{ fontSize: 9.5 }}>by @{pr.author}</div>
+                          </td>
+                          <td className="v-mono muted" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{shortDate(pr.updatedAt)}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr><td colSpan={4} className="muted" style={{ fontSize: 10.5 }}>No open PRs currently across tracked PQC &amp; prover repos.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Repo &amp; Figure</th>
+                      <th>Track</th>
+                      <th>Latest Commit</th>
+                      <th>★</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleFeed.map((f) => (
+                      <tr key={f.repo}>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <a href={f.url} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{f.repo} ↗</a>
+                          <div className="v-mono muted" style={{ fontSize: 9.5 }}>{f.figure}</div>
+                        </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <span className={`v-tag${f.track.includes('PQC') ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{f.track}</span>
+                        </td>
+                        <td style={{ fontSize: 10.5 }}>
+                          <div>{f.latestMsg || f.focus}</div>
+                          <div className="v-mono muted" style={{ fontSize: 9.5 }}>{f.latestSha || '—'} · {shortDate(f.latestDate || f.pushedAt)}</div>
+                        </td>
+                        <td className="v-mono" style={{ fontSize: 10.5 }}>{f.stars.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </WindowFrame>
         ) : null}

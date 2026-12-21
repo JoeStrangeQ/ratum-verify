@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -148,4 +148,32 @@ test('validateBenchSubmission accepts valid reference submission and rejects unv
   const bad = await validateBenchSubmission(forged, { verifyChain: false });
   assert.equal(bad.valid, false);
   assert.ok(bad.errors.length >= 3);
+});
+
+test('auditPqSource catches off-curve, 1232B wire cap, and legacy ComputeBudget TxV2 hazards with file:line evidence', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-pq-src-'));
+  try {
+    fs.writeFileSync(
+      path.join(tmp, 'client.ts'),
+      [
+        'const MAX_TX_SIZE = 1232;',
+        'if (!PublicKey.isOnCurve(owner)) throw new Error("off curve");',
+        'const ix = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1000 });',
+      ].join('\n'),
+    );
+    const res = auditPqSource(tmp);
+    assert.equal(res.status, 'failed');
+    assert.equal(res.checks.off_curve.status, 'FAIL');
+    assert.equal(res.checks.wire_1232.status, 'FAIL');
+    assert.equal(res.checks.txv2_config.status, 'FAIL');
+    assert.equal(res.checks.wire_1232.evidence[0].line, 1);
+    assert.equal(res.checks.off_curve.evidence[0].line, 2);
+    assert.equal(res.checks.txv2_config.evidence[0].line, 3);
+
+    const card = computeMeteredScorecard({ pqSource: res });
+    assert.equal(card.totalMax, 100);
+    assert.equal(card.meters.find((m) => m.id === 'active_pqc').status, 'RESERVED');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

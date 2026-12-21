@@ -24,16 +24,33 @@ if (process.env.GITHUB_TOKEN) {
   headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 }
 
+const openPrs = [];
 const items = [];
 for (const entry of TRACKED_REPOS) {
   try {
-    const [rRes, cRes] = await Promise.all([
+    const [rRes, cRes, pRes] = await Promise.all([
       fetch(`https://api.github.com/repos/${entry.repo}`, { headers }),
       fetch(`https://api.github.com/repos/${entry.repo}/commits?per_page=1`, { headers }),
+      fetch(`https://api.github.com/repos/${entry.repo}/pulls?state=open&per_page=5`, { headers }),
     ]);
     const r = await rRes.json();
     const c = await cRes.json();
+    const prs = await pRes.json();
     const latest = Array.isArray(c) && c[0] ? c[0] : null;
+    if (Array.isArray(prs)) {
+      for (const pr of prs) {
+        if (!pr || !pr.html_url) continue;
+        openPrs.push({
+          repo: entry.repo,
+          track: entry.track,
+          number: pr.number,
+          title: String(pr.title || '').slice(0, 100),
+          author: pr.user?.login || 'unknown',
+          url: pr.html_url,
+          updatedAt: pr.updated_at || pr.created_at || null,
+        });
+      }
+    }
     items.push({
       ...entry,
       url: r.html_url || `https://github.com/${entry.repo}`,
@@ -43,19 +60,22 @@ for (const entry of TRACKED_REPOS) {
       latestMsg: latest?.commit?.message?.split('\n')[0]?.slice(0, 88) || null,
       latestDate: latest?.commit?.committer?.date || null,
     });
-    console.log(`OK | ${entry.repo.padEnd(36)} | ★${String(r.stargazers_count ?? 0).padStart(5)} | ${latest?.sha?.slice(0, 7) || 'n/a'}`);
+    console.log(`OK | ${entry.repo.padEnd(36)} | ★${String(r.stargazers_count ?? 0).padStart(5)} | ${latest?.sha?.slice(0, 7) || 'n/a'} | PRs:${Array.isArray(prs) ? prs.length : 0}`);
   } catch (err) {
     console.error(`ERR | ${entry.repo}: ${err.message}`);
   }
 }
 
+openPrs.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+
 const feed = {
   schema: 'ratum-verify/pqc-prover-feed/v1',
   updatedAt: new Date().toISOString(),
   items,
+  openPrs,
 };
 const json = JSON.stringify(feed, null, 2) + '\n';
 fs.writeFileSync(path.join(ROOT, 'index/pqc-feed.json'), json);
 fs.writeFileSync(path.join(ROOT, 'web/public/feed.json'), json);
 fs.writeFileSync(path.join(ROOT, 'web/src/data/pqc-feed.json'), json);
-console.log(`\nUpdated feed (${items.length} tracked PQC & prover repos).`);
+console.log(`\nUpdated feed (${items.length} tracked PQC & prover repos, ${openPrs.length} open PRs).`);

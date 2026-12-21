@@ -123,6 +123,17 @@ function printHuman(p) {
       console.log(`  - [${f.severity.toUpperCase()}] ${f.name}: ${f.reason}`);
     }
   }
+  if (p.scorecard) {
+    const sc = p.scorecard;
+    const denom = sc.sourceAudited ? sc.totalMax : sc.onChainMax;
+    const scoreVal = sc.sourceAudited ? sc.earned : sc.onChainEarned;
+    console.log(`Metered Dual-Layer Score: ${scoreVal}/${denom}${sc.sourceAudited ? ' (classical max 90/100; 10 pts reserved for live PQC)' : ' on-chain (run on repo for +30 source TxV2/PQ pts)'}`);
+    for (const m of sc.meters) {
+      const pts = m.status === 'UNSCANNED' ? `—/${m.maxPoints}` : `${m.points}/${m.maxPoints}`;
+      console.log(`  - [${m.status.padEnd(9)}] ${m.label.padEnd(32)} ${pts.padStart(6)}  ${m.summary}`);
+      if (m.fix) console.log(`      Fix: ${m.fix}`);
+    }
+  }
   if (p.provers.length > 0) {
     console.log(`Provers (${p.provers.length}):`);
     for (const r of p.provers) {
