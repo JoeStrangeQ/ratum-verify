@@ -1,36 +1,205 @@
-# Ratum Verify (`ratum-verify`)
+<div align="center">
 
-**Universal Solana sBPF program verifier, immutability checker, Post-Quantum Cryptography (PQC) readiness auditor, and multi-prover passport toolkit.**
+# Ratum Verify
 
-Apache-2.0 open-source public good by [Ratum](https://ratum.xyz) — built for *every* Solana builder (Rust / Pinocchio / Anchor, Lean 4 `lean-svm`, Anthropic AnTT / Rattle, Rootbit Z3, and AI coding agents).
+### Audits don't scale. Prove your Solana code — and fix the provers that break.
 
-## What It Does
+**Universal, zero-dependency Solana sBPF verifier, honest Post-Quantum (PQC) scorecard, and autonomous multi-prover bug-loop engine.**
 
-1. **On-Chain & ELF64 sBPF Forensics (works on *any* Solana Program ID or `.so`):**
-   - Dumps live Program / ProgramData ELF via JSON-RPC (Loader v1, v2, v3 Upgradeable, v4).
-   - Verifies `upgradeAuthority == null` (immutability) and bit-for-bit canonical ELF SHA-256 parity against local `.so` builds.
-   - Extracts exact sBPF version (v0–v3), `.text` instruction slots, writable `.data`/`.bss` bytes, and **exact Solana syscalls** (supports both `.dynsym` and sBPF v3 Murmur3 `.text` decoding with zero native dependencies).
-2. **Post-Quantum Cryptography (PQC) Readiness Audit:**
-   - Scans binaries for hardcoded `Ed25519SigVerify`, `KeccakSecp256k1`, `Secp256r1SigVerify` precompiles and `sol_secp256k1_recover` / `alt_bn128` syscalls.
-   - Grades programs `A` (`PQC-READY` — pure native `isSigner` / PDA delegation compatible with Blueshift Vector ML-DSA-44 / Falcon-512 / Winternitz / XMSS), `B` (`REVIEW-CURVE-OPS`), or `C` (`CLASSICAL-LOCKED`).
-3. **Pluggable Multi-Prover Runner:**
-   - Auto-detects and runs Lean 4 (`lean-hygiene`, `lake build`), Anthropic AnTT/Rattle (`antt check --no-cache`), Rootbit 2.5 (`rootbit verify`), and `emberian/trjitt` (`bench-mainnet --exec --full`).
-4. **Agent Skill (`SKILL.md`) + Ratum Desktop Web App (`web/`):**
-   - Drop-in `SKILL.md` for Claude Code, Cursor, Codex, Antigravity, and CI.
-   - Browser-native inspector + live 12-program Mainnet PQC & Immutability Index (`index/mainnet-index.json`).
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-10b981.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/CLI_Deps-0-10b981.svg)](cli/package.json)
+[![Node 18+](https://img.shields.io/badge/Node-18%2B-10b981.svg)](cli/package.json)
+[![Auto-Sync 6h](https://img.shields.io/badge/Mainnet_Sync-Every_6h-10b981.svg)](.github/workflows/auto-sync.yml)
+[![Provers](https://img.shields.io/badge/Provers_%26_Tools-18-10b981.svg)](web/src/data/provers.ts)
+
+[Quickstart](#quickstart) · [0–5 PQC Scorecard](#honest-05-pqc-migration-scorecard) · [Live Mainnet Findings](#live-mainnet-snapshot-27-programs) · [Recursive Bug Loop](#the-recursive-bug-loop) · [18 Provers & Tools](#supported-provers-compilers--auditors-18) · [Agent Skill](SKILL.md)
+
+</div>
+
+---
+
+## Why Ratum Verify Exists
+
+$150K PDF audits take six weeks, go stale on the very next commit, and cannot keep up with AI-accelerated contract deployment or incoming Post-Quantum (Q-Day) upgrade-key threats.
+
+**Ratum Verify** is an Apache-2.0 open-source public good built for **every** Solana builder — whether you write in **Rust / Pinocchio / Anchor**, **Lean 4 (`lean-svm`)**, **Anthropic AnTT / Rattle (`svm-antt`)**, **Rootbit (Z3)**, or **CRUST**:
+
+1. **Works on *any* Solana Program ID or `.so` binary in 3 seconds** — zero language lock-in, zero npm dependencies, zero wallet required.
+2. **Runs every installed prover directly from upstream `main`** (never stale forks) — and when a prover chokes on real production code, automatically emits a clean upstream `ISSUE.md`, `PR_TEMPLATE.md`, and `repro/` packet so you (or your AI agent) can **fix the prover retroactively for the whole ecosystem**.
+3. **Auto-updates every 6 hours without manual input** — re-scanning Solana Mainnet RPC for program upgrades, authority burns, and PQC score shifts alongside live commits from key Solana PQC & prover repos.
+
+---
 
 ## Quickstart
 
+### 1. Audit Any Live Solana Program (Zero npm Dependencies)
+
 ```bash
-# CLI (zero npm dependencies, Node 18+)
+git clone https://github.com/JoeStrangeQ/ratum-verify.git
+cd ratum-verify
+
+# Live Mainnet audit: immutability, upgrade governance, OtterSec, ELF64, syscalls, bytecode risks & PQC score
 node cli/bin/ratum-verify.mjs check raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe
 
-# Run CLI unit tests
-cd cli && npm test
+# Verify bit-for-bit SHA-256 parity between live Mainnet ELF and your local build
+node cli/bin/ratum-verify.mjs check <PROGRAM_ID> --local build/program.so --passport passport.json
 
-# Run Web App locally
+# Use a custom / private Solana RPC endpoint
+node cli/bin/ratum-verify.mjs check <PROGRAM_ID> --rpc https://your-private-rpc.example
+```
+
+### 2. Run All Installed Upstream Provers + Emit Upstream Bug-Loop Packets
+
+```bash
+# Auto-detects Lean 4, AnTT/Rattle, Rootbit Z3, trjitt, Kani, Radar, cargo-audit + supply-chain audit
+# Emits structured ISSUE.md + PR_TEMPLATE.md + repro/ per failed upstream prover
+node cli/bin/ratum-verify.mjs check . --report findings.md --bug-loop ./bug-loop-out
+```
+
+### 3. Install as an AI Agent Skill (`SKILL.md`)
+
+Works natively in **Claude Code, Cursor, Codex, Antigravity, and OpenClaw**:
+
+```bash
+curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md
+```
+
+### 4. Drop-In GitHub Actions Verification Gate
+
+```yaml
+- name: Ratum Verify (ELF + Governance + PQC + Multi-Prover)
+  run: |
+    git clone --depth 1 https://github.com/JoeStrangeQ/ratum-verify.git /tmp/rv
+    node /tmp/rv/cli/bin/ratum-verify.mjs check <PROGRAM_ID> \
+      --local build/program.so \
+      --passport passport.json \
+      --report findings.md \
+      --bug-loop ./bug-loop-out
+```
+
+### 5. Run the Verification Desktop Web App Locally
+
+```bash
 cd web && npm install && npm run dev
 ```
 
+---
+
+## Live Mainnet Snapshot (27 Programs)
+
+Auto-synced from live Solana Mainnet JSON-RPC (`cli/scripts/auto-sync.mjs`) — full dataset in [`index/mainnet-index.json`](index/mainnet-index.json):
+
+| Program | ELF Size | ISA | Toolchain | Upgrade Authority | OtterSec | PQC Score | Bytecode Risk Flags |
+|---|---:|---|---|---|---|---|---|
+| **Ratum Vault** | `9,880 B` | `sBPF v3` | Lean 4 (`lean-svm`) | `BURNED` | No | **`3/5` ZERO-MIGRATION** | **`0` (`CLEAN`)** |
+| **SPL Token** | `108.6 KiB` | `sBPF v0` | Rust / Pinocchio | `BURNED` | Yes ✓ | **`3/5` ZERO-MIGRATION** | `WRITABLE_GLOBALS`, `PANIC_SURFACE` |
+| **Squads v4** | `980.2 KiB` | `sBPF v0` | Rust / Anchor | `BURNED` | No | **`3/5` ZERO-MIGRATION** | `WRITABLE_GLOBALS`, `PANIC_SURFACE` |
+| **OpenBook v2** | `1,011.7 KiB` | `sBPF v0` | Rust / Anchor | `SPL-GOVERNANCE` | No | `2/5` UPGRADE-KEY-RISK | `WRITABLE_GLOBALS`, `PANIC_SURFACE` |
+| **Kamino Lending** | `2.44 MiB` | `sBPF v0` | Rust / Anchor | `SYS-AUTH (EOA/PDA)` | Yes ✓ | `2/5` UPGRADE-KEY-RISK | `SYSTEM_OWNED_UPGRADE_AUTH`, `WRITABLE_GLOBALS`, `PANIC_SURFACE` |
+| **SPL Token-2022** | `596.7 KiB` | `sBPF v0` | Rust / Native sBPF | `SYS-AUTH (EOA/PDA)` | Yes ✓ | **`1/5` CURVE-EXPOSED** | `INTROSPECTION_SURFACE`, `PDA_LOOP_CU_RISK`, `WRITABLE_GLOBALS` |
+| **Jupiter v6** | `2.07 MiB` | `sBPF v3` | Stripped sBPF v3 | `SYS-AUTH (EOA/PDA)` | No | **`0/5` CLASSICAL-LOCKED** | `SYSTEM_OWNED_UPGRADE_AUTH`, `PDA_LOOP_CU_RISK`, `WRITABLE_GLOBALS` |
+| **Pyth Receiver** | `470.2 KiB` | `sBPF v0` | Rust / Anchor | `SYS-AUTH (EOA/PDA)` | No | **`0/5` CLASSICAL-LOCKED** | `SYSTEM_OWNED_UPGRADE_AUTH`, `PDA_LOOP_CU_RISK`, `WRITABLE_GLOBALS` |
+
+> **Key Live Findings across 27 Top Mainnet Programs:**
+> - **0 / 27** earn `5/5 PQC-NATIVE` (post-quantum signing is not yet active on Solana Mainnet L1).
+> - **Only 1 / 27** (`Ratum Vault`) passes with **0 bytecode & governance risk flags**.
+> - **Only 5 / 27** currently have a passing OtterSec verifiable build.
+> - **18 / 27** have clean `isSigner` bytecode but remain exposed to a **mutable Ed25519 upgrade authority**.
+
+---
+
+## Honest 0–5 PQC Migration Scorecard
+
+Solana Mainnet L1 transactions are still signed with Ed25519 today — so claiming any non-PQC program is "Quantum-Safe (A+)" is dishonest. Ratum Verify grades **migration readiness** honestly:
+
+| Score | Tier | Status | Meaning |
+|---|---|---|---|
+| **`5/5`** | `P5` | `PQC-NATIVE` | Actively verifies post-quantum signatures on-chain (e.g., Blueshift Vector ML-DSA-44 / Falcon-512 / Winternitz / XMSS). |
+| **`3/5`** | `P3` | `ZERO-MIGRATION` | **Max achievable on Mainnet today without on-chain PQC:** immutable (`upgradeAuthority = null`) + zero hardcoded classical crypto in ELF. Still Ed25519-gated at L1 today, but inherits L1 or Vector PQC with zero redeployment. |
+| **`2/5`** | `P2` | `UPGRADE-KEY-RISK` | Bytecode delegates cleanly to native `isSigner`, **but** a mutable Ed25519 upgrade authority is a quantum program-takeover vector. |
+| **`1/5`** | `P1` | `CURVE-EXPOSED` | Invokes elliptic-curve or ElGamal syscalls vulnerable to Shor's algorithm — requires cryptographic review. |
+| **`0/5`** | `P0` | `CLASSICAL-LOCKED` | Hardcodes `Ed25519SigVerify`, `KeccakSecp256k1`, `Secp256r1SigVerify`, `sol_secp256k1_recover`, or `alt_bn128` directly inside the ELF — remains broken even after L1 upgrades to PQC. |
+
+---
+
+## 5-Layer Verification Architecture
+
+1. **Layer 1 — Pure-JS ELF64 sBPF Forensics (`cli/src/elf.mjs`):**
+   - Canonical ELF64 boundary trimming (strips trailing RPC zero padding for bit-for-bit local `.so` SHA-256 parity).
+   - Decodes exact Solana syscalls across **all sBPF versions (`v0`–`v3`)** using both `.dynsym` AND direct `.text` `0x85` Murmur3-32 hash decoding.
+   - Measures `.text` instruction slots, `.rodata` size, writable `.data`/`.bss` globals, ELF relocations, toolchain fingerprint, and **6 static bytecode risk heuristics** (`ARBITRARY_CPI_SURFACE`, `INTROSPECTION_SURFACE`, `PDA_LOOP_CU_RISK`, `WRITABLE_GLOBALS`, `PANIC_SURFACE`, `CU_BRANCHING`).
+2. **Layer 2 — On-Chain Governance & Verifiable Build Audit (`cli/src/rpc.mjs`):**
+   - Supports BPF Loader v1, v2, v3 (Upgradeable), and v4.
+   - Resolves the live owner of `upgradeAuthority` (`BURNED`, `SPL-GOVERNANCE`, `SQUADS-MULTISIG`, `PROGRAM-PDA`, or `SYS-AUTH (EOA/PDA)`).
+   - Queries OtterSec verifiable build status (`https://verify.osec.io/status/<PROGRAM_ID>`).
+3. **Layer 3 — Zero-Dep Supply-Chain Audit (`cli/src/provers.mjs`):**
+   - Flags unpinned floating-branch `git =` dependencies (missing `rev`/`tag`) in `Cargo.toml` and `lakefile.toml`, detects custom `build.rs` compile-time scripts, and runs `cargo audit` when installed.
+4. **Layer 4 — Upstream Multi-Prover Runner (`cli/src/provers.mjs`):**
+   - Runs installed upstream provers directly from their canonical `main` repos, pinning each run to exact upstream repo, tool `--version`, and git commit SHA.
+5. **Layer 5 — Deterministic Passport & Recursive Bug Loop (`--passport` / `--bug-loop`):**
+   - Emits `passport.json`, `findings.md`, and clean upstream PR/Issue packets (`ISSUE.md`, `PR_TEMPLATE.md`, `repro/`).
+
+---
+
+## The Recursive Bug Loop
+
+```text
+  Your Solana Program (.so / repo)
+               │
+               ▼
+  ratum-verify check . --bug-loop ./bug-loop-out
+               │
+       ┌───────┴───────┐
+       ▼               ▼
+  Program Bug     Prover / Compiler Gap (on upstream main)
+  Fix contract    Auto-emits ISSUE.md + PR_TEMPLATE.md + repro/
+  & re-verify     Fork upstream → Add regression test → Open PR
+```
+
+### Real Upstream Fixes Already Produced by This Loop
+- **[`SrMessiSOL/rootbit` PR #2](https://github.com/SrMessiSOL/rootbit/pull/2)** — Added `clockvar` support to Z3 verifier + `--equivalence` entry loader (fixed `mov64 imm` on `SysvarC1ock` word 3).
+- **[`SrMessiSOL/rootbit` PR #3](https://github.com/SrMessiSOL/rootbit/pull/3)** — Exposed SPL Token `delegate_option` (`160`) and `close_authority_option` (`217`) to block Trojan token accounts.
+- **[`SrMessiSOL/rootbit` Issue #4](https://github.com/SrMessiSOL/rootbit/issues/4)** — Documented 3-seed PDA & 64-bit `lddw` `--equivalence` gaps, Z3 `pubkey` stores for `Init`, and `O(1)` stored-bump PDA CU.
+- **[`JoeStrangeQ/ratum` Issue #1](https://github.com/JoeStrangeQ/ratum/issues/1)** — Tracked `lean-svm#60` (`--certify-strict` `fillTable`) and upstream `[init]` import narrowing.
+
+---
+
+## Supported Provers, Compilers & Auditors (18)
+
+| Category | Tools Tracked & Supported |
+|---|---|
+| **Proof-First Solana Compilers** | **Lean 4 + `lean-svm`**, **Anthropic AnTT / Rattle + `svm-antt`**, **Rootbit 2.5 (Z3)**, **CRUST (`Solizardking/Crust`)**, **Sated / Pinocchio** |
+| **Independent Proof Kernels** | **Lean 4 C++ (`leanchecker --fresh`)**, **`nanoda` (Rust)**, **`lean4lean`**, **`con-leche` (Lean FRO)**, **`con-ron` (Aeneas Rust)** |
+| **Rust Formal Verifiers** | **Kani (AWS CBMC)**, **Verus (SMT)**, **Aeneas (Rust → Lean 4)**, **Formal Land `coq-of-rust` (Rocq)**, **Certora SCP / Lusterna** |
+| **Runtime, JIT, Fuzzing & Hygiene** | **`emberian/trjitt` (Dual-ISA sBPF JIT)**, **Auditware Radar**, **`for-all-dev/forensics`**, **Trident + LiteSVM**, **Blueshift Vector (PQC)** |
+
+---
+
+## Autonomous Zero-Manual-Input Sync
+
+[`.github/workflows/auto-sync.yml`](.github/workflows/auto-sync.yml) runs [`cli/scripts/auto-sync.mjs`](cli/scripts/auto-sync.mjs) every **6 hours**:
+1. Re-scans all 27 indexed Mainnet programs directly via Solana RPC (detecting ELF upgrades, authority burns, and PQC score shifts).
+2. Pulls latest commits & stars from 10 key-figure Solana PQC & prover repositories (`blueshift-gg/vector`, `blueshift-gg/solana-winternitz-vault`, `blueshift-gg/sbpf`, `aeyakovenko/lean-svm`, `aeyakovenko/svm-antt`, `aeyakovenko/percolator-rattle`, `anthropics/rattle`, `SrMessiSOL/rootbit`, `Solizardking/Crust`, `emberian/trjitt`).
+3. Commits updates **only** when real on-chain or repository changes occur.
+
+---
+
+## Testing & Verification
+
+```bash
+# Run all CLI unit tests (base58, ELF64 sBPF v3, PQC precompile detection, Lean hygiene, supply-chain audit, bug-loop packets)
+cd cli && npm test
+
+# Type-check & build the web desktop app
+cd web && npm install && npm run build
+```
+
+## Honest Trust Boundaries
+
+- Static ELF scanning proves the absence of hardcoded classical precompile addresses and syscalls inside the binary, not dynamic CPI targets supplied at runtime.
+- `SYS-AUTH (EOA/PDA)` indicates a System-owned (`1111...`, 0-byte) upgrade authority, which can be either a single Ed25519 hot keypair or an off-curve Squads v4 vault PDA — always inspect custody governance separately.
+- Live RPC checks trust your configured RPC endpoint (override via `--rpc` in the CLI or the RPC popover in the web app).
+
 ## License
-Apache-2.0
+
+Apache-2.0 — free to fork, audit, embed in CI, and build on forever. Built by [Ratum](https://ratum.xyz) (`@ratum_xyz`).
