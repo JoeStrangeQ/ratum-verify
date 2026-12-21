@@ -2,23 +2,21 @@ import diskIcon from '../styles/icons/disk.svg';
 import docsIcon from '../styles/icons/docs.svg';
 import folderIcon from '../styles/icons/folder.svg';
 import noteIcon from '../styles/icons/note.svg';
-import agentIcon from '../styles/icons/agent-terminal.svg';
 import vaultSafeIcon from '../styles/icons/vault-safe.svg';
 import { playSound } from '../lib/sound';
 
 export type VerifyWindowId =
-  | 'provers'
-  | 'feed'
+  | 'verify'
+  | 'bugs'
   | 'index'
-  | 'inspector'
-  | 'compare'
-  | 'skill';
+  | 'feed'
+  | 'benchmarks';
 
 interface VerifyDesktopIconsProps {
   activeWindow: VerifyWindowId | null;
   openWindows: VerifyWindowId[];
-  compareCount: number;
   indexCount: number;
+  bugCount: number;
   feedCount: number;
   onOpenWindow: (id: VerifyWindowId) => void;
 }
@@ -30,48 +28,42 @@ const ICONS: {
   title: string;
 }[] = [
   {
-    id: 'provers',
-    label: 'Bug Loop',
-    src: docsIcon,
-    title: 'Recursive Bug Loop, CU/ELF Graphs & Prover Matrix',
+    id: 'verify',
+    label: 'Verify',
+    src: vaultSafeIcon,
+    title: 'Audit Any Solana Program ID, Local .so & CLI',
   },
   {
-    id: 'feed',
-    label: 'PQC Feed',
-    src: noteIcon,
-    title: 'Live Async Feed of Solana PQC & Prover Repos',
+    id: 'bugs',
+    label: 'Bug Loop',
+    src: docsIcon,
+    title: 'Segmented Program & Compiler Bugs Caught by Ratum Verify',
   },
   {
     id: 'index',
     label: 'Index',
     src: diskIcon,
-    title: 'Live Mainnet Index (28 Programs)',
+    title: 'Auto-Updated Live Mainnet Program Scoreboard',
   },
   {
-    id: 'inspector',
-    label: 'Inspector',
-    src: vaultSafeIcon,
-    title: 'Audit Any Solana Program ID or Local .so',
+    id: 'feed',
+    label: 'PQC Feed',
+    src: noteIcon,
+    title: 'Auto-Updated Feed of Solana PQC & Prover Repos',
   },
   {
-    id: 'compare',
-    label: 'Compare',
+    id: 'benchmarks',
+    label: 'Benchmarks',
     src: folderIcon,
-    title: 'Side-by-Side Binary & PQC Comparison',
-  },
-  {
-    id: 'skill',
-    label: 'SKILL.md',
-    src: agentIcon,
-    title: 'Minimal CLI & AI Agent Skill',
+    title: '1-Bar-Per-Prover CU & ELF Graphs + Side-by-Side Compare',
   },
 ];
 
 export function VerifyDesktopIcons({
   activeWindow,
   openWindows,
-  compareCount,
   indexCount,
+  bugCount,
   feedCount,
   onOpenWindow,
 }: VerifyDesktopIconsProps) {
@@ -86,8 +78,8 @@ export function VerifyDesktopIcons({
       <aside className="desktop-icon-col desktop-system-column" aria-label="Desktop">
         {ICONS.map((ic) => {
           const suffix =
-            ic.id === 'compare' && compareCount > 0
-              ? ` (${compareCount})`
+            ic.id === 'bugs'
+              ? ` (${bugCount})`
               : ic.id === 'index'
                 ? ` (${indexCount})`
                 : ic.id === 'feed'

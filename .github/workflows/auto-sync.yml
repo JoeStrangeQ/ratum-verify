@@ -1,0 +1,33 @@
+name: Autonomous Network & Prover Sync
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Re-scan Mainnet programs & PQC/prover repos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node cli/scripts/auto-sync.mjs
+      - name: Commit only if on-chain state or repo commits changed
+        run: |
+          if git diff --quiet index/ web/public/ web/src/data/; then
+            echo "No changes detected."
+            exit 0
+          fi
+          git config user.name "ratum-verify-bot"
+          git config user.email "bot@ratum.xyz"
+          git add index/ web/public/index.json web/public/feed.json web/src/data/
+          git commit -m "chore(sync): autonomous Mainnet & PQC/prover index update"
+          git push
