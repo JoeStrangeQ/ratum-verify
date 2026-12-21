@@ -1,6 +1,6 @@
 <div align="center">
 
-# Ratum Verify
+# Ratum
 
 ### Audits don't scale. Prove your Solana code — and fix the provers that break.
 
@@ -18,11 +18,11 @@
 
 ---
 
-## Why Ratum Verify Exists
+## Why Ratum Exists
 
 $150K PDF audits take six weeks, go stale on the very next commit, and cannot keep up with AI-accelerated contract deployment or incoming Post-Quantum (Q-Day) upgrade-key threats.
 
-**Ratum Verify** is an Apache-2.0 open-source public good built for **every** Solana builder — whether you write in **Rust / Pinocchio / Anchor**, **Lean 4 (`lean-svm`)**, **Anthropic AnTT / Rattle (`svm-antt`)**, **Rootbit (Z3)**, or **CRUST**:
+**Ratum** is an Apache-2.0 open-source public good built for **every** Solana builder — whether you write in **Rust / Pinocchio / Anchor**, **Lean 4 (`lean-svm`)**, **Anthropic AnTT / Rattle (`svm-antt`)**, **Rootbit (Z3)**, or **CRUST**:
 
 1. **Works on *any* Solana Program ID or `.so` binary in 3 seconds** — zero language lock-in, zero npm dependencies, zero wallet required.
 2. **Runs every installed prover directly from upstream `main`** (never stale forks) — and when a prover chokes on real production code, automatically emits a clean upstream `ISSUE.md`, `PR_TEMPLATE.md`, and `repro/` packet so you (or your AI agent) can **fix the prover retroactively for the whole ecosystem**.
@@ -61,13 +61,13 @@ node cli/bin/ratum-verify.mjs check . --report findings.md --bug-loop ./bug-loop
 Works natively in **Claude Code, Cursor, Codex, Antigravity, and OpenClaw**:
 
 ```bash
-curl -fsSL https://ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md
+curl -fsSL https://ratum.xyz/SKILL.md -o ~/.agents/skills/ratum/SKILL.md
 ```
 
 ### 4. Drop-In GitHub Actions Verification Gate
 
 ```yaml
-- name: Ratum Verify (ELF + Governance + PQC + Multi-Prover)
+- name: Ratum (ELF + Governance + PQC + Multi-Prover)
   run: |
     git clone --depth 1 https://github.com/JoeStrangeQ/ratum-verify.git /tmp/rv
     node /tmp/rv/cli/bin/ratum-verify.mjs check <PROGRAM_ID> \
@@ -110,7 +110,7 @@ Auto-synced from live Solana Mainnet JSON-RPC (`cli/scripts/auto-sync.mjs`) — 
 
 ## Honest 0–5 PQC Migration Scorecard
 
-Solana Mainnet L1 transactions are still signed with Ed25519 today — so claiming any non-PQC program is "Quantum-Safe (A+)" is dishonest. Ratum Verify grades **migration readiness** honestly:
+Solana Mainnet L1 transactions are still signed with Ed25519 today — so claiming any non-PQC program is "Quantum-Safe (A+)" is dishonest. Ratum grades **migration readiness** honestly:
 
 | Score | Tier | Status | Meaning |
 |---|---|---|---|

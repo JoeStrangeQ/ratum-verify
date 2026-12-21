@@ -19,7 +19,6 @@ import { PROVER_STACKS } from './data/provers';
 import { playSound } from './lib/sound';
 import {
   analyzeElf,
-  DEFAULT_DEVNET_RPC,
   DEFAULT_MAINNET_RPC,
   indexedToInspection,
   inspectOnChainProgram,
@@ -111,9 +110,6 @@ export function App() {
   const [windows, setWindows] = useState<Record<VerifyWindowId, WinLayout>>(makeInitialLayout);
   const [, setTopZ] = useState(30);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const [rpcUrl, setRpcUrl] = useState(DEFAULT_MAINNET_RPC);
-  const [rpcOpen, setRpcOpen] = useState(false);
 
   // Auto-synced Mainnet Index & PQC Feed (fetches latest /index.json & /feed.json async on load)
   const [programs, setPrograms] = useState<IndexedProgram[]>(bundledIndex.programs as IndexedProgram[]);
@@ -234,7 +230,7 @@ export function App() {
     setLocalParity(null);
     openOrFocus('verify');
     try {
-      const res = await inspectOnChainProgram(clean, rpcUrl);
+      const res = await inspectOnChainProgram(clean, DEFAULT_MAINNET_RPC);
       setResult(res);
       setIsLiveResult(true);
       playSound('ding');
@@ -374,15 +370,9 @@ export function App() {
     [programs, result.programId],
   );
 
-  const rpcLabel = rpcUrl.includes('devnet')
-    ? 'DEVNET'
-    : rpcUrl === DEFAULT_MAINNET_RPC
-      ? 'MAINNET-BETA'
-      : 'PRIVATE RPC';
-
   const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --bug-loop ./bug-loop-out`;
-  const skillCmd = `curl -fsSL https://ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
-  const shareText = `Audited ${knownMeta ? knownMeta.name : shortKey(result.programId)} on Ratum Verify:\n• PQC: ${result.elf.pqc.score}/5 (${result.elf.pqc.status})\n• ${result.immutable ? 'IMMUTABLE' : 'MUTABLE'} · ${fmtBytes(result.elf.elfBytes)} (${result.elf.sbpfVersion}) · ${result.elf.syscallCount} syscalls\n\nAudits don't scale. Prove it: https://ratum.xyz @ratum_xyz`;
+  const skillCmd = `curl -fsSL https://ratum.xyz/SKILL.md -o ~/.agents/skills/ratum/SKILL.md`;
+  const shareText = `Audited ${knownMeta ? knownMeta.name : shortKey(result.programId)} on Ratum:\n• PQC: ${result.elf.pqc.score}/5 (${result.elf.pqc.status})\n• ${result.immutable ? 'IMMUTABLE' : 'MUTABLE'} · ${fmtBytes(result.elf.elfBytes)} (${result.elf.sbpfVersion}) · ${result.elf.syscallCount} syscalls\n\nAudits don't scale. Prove it: https://ratum.xyz @ratum_xyz`;
   const shareXUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
 
   return (
@@ -395,10 +385,10 @@ export function App() {
               className={`menubar-glyph${menuOpen ? ' is-open' : ''}`}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              onClick={() => { setRpcOpen(false); setMenuOpen((o) => !o); }}
+              onClick={() => setMenuOpen((o) => !o)}
             >
               <img src="/brand/ratum-mark.png" alt="Ratum" className="menubar-logo" width={18} height={18} />
-              <span className="menubar-brand-text">Ratum Verify</span>
+              <span className="menubar-brand-text">Ratum</span>
               <span className="menubar-caret" aria-hidden="true">▾</span>
             </button>
 
@@ -433,6 +423,15 @@ export function App() {
             </a>
             <a
               className="button menubar-cta"
+              href="https://github.com/JoeStrangeQ/ratum-verify"
+              target="_blank"
+              rel="noreferrer"
+              style={{ textDecoration: 'none' }}
+            >
+              GitHub ↗
+            </a>
+            <a
+              className="button menubar-cta"
               href="https://x.com/ratum_xyz"
               target="_blank"
               rel="noreferrer"
@@ -440,38 +439,15 @@ export function App() {
             >
               @ratum_xyz ↗
             </a>
-            <div className="wallet">
-              <button
-                type="button"
-                className="button"
-                aria-expanded={rpcOpen}
-                onClick={() => { setMenuOpen(false); setRpcOpen((v) => !v); }}
-              >
-                {rpcLabel}
-              </button>
-              {rpcOpen ? (
-                <div className="wallet-popover" style={{ width: 300 }}>
-                  <div className="v-stack" style={{ gap: 8 }}>
-                    <strong style={{ fontSize: 11 }}>Solana RPC (Private RPC Override)</strong>
-                    <input type="text" value={rpcUrl} onChange={(e) => setRpcUrl(e.target.value)} className="v-mono" style={{ width: '100%', fontSize: 11 }} />
-                    <div className="v-row" style={{ gap: 6 }}>
-                      <button type="button" className="button" onClick={() => setRpcUrl(DEFAULT_MAINNET_RPC)}>Mainnet</button>
-                      <button type="button" className="button" onClick={() => setRpcUrl(DEFAULT_DEVNET_RPC)}>Devnet</button>
-                      <button type="button" className="button primary" onClick={() => setRpcOpen(false)}>Done</button>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
           </div>
         </div>
       </header>
 
-      <main className="desktop" onPointerDown={() => { setMenuOpen(false); setRpcOpen(false); }}>
+      <main className="desktop" onPointerDown={() => setMenuOpen(false)}>
         {/* HERO WINDOW: FIRST-PRINCIPLES 3-STEP VERIFIER + CLI LOOP */}
         {windows.verify.open ? (
           <WindowFrame
-            title="Ratum Verify — Prove Your Code or Get Eaten"
+            title="Ratum — Prove Your Code or Get Eaten"
             desktop={makeDesktop('verify')}
             note={
               <span className="muted" style={{ fontSize: 10.5 }}>
@@ -661,7 +637,7 @@ export function App() {
         {/* WINDOW 2: SEGMENTED BUG LOOP (KILLER FEATURE) */}
         {windows.bugs.open ? (
           <WindowFrame
-            title="Bug Loop — Program & Compiler Fixes Caught by Ratum Verify"
+            title="Bug Loop — Program & Compiler Fixes Caught by Ratum"
             desktop={makeDesktop('bugs')}
             note={
               <div className="v-row" style={{ gap: 4, flexWrap: 'wrap' }}>
@@ -949,7 +925,6 @@ export function App() {
         activeWindow={activeWindow}
         openWindows={openWindowIds}
         indexedCount={programs.length}
-        rpcLabel={rpcLabel}
         onOpenWindow={openOrFocus}
       />
     </div>

@@ -12,7 +12,6 @@ interface VerifyStatusBarProps {
   activeWindow: VerifyWindowId | null;
   openWindows: VerifyWindowId[];
   indexedCount: number;
-  rpcLabel: string;
   onOpenWindow: (id: VerifyWindowId) => void;
 }
 
@@ -20,7 +19,6 @@ export function VerifyStatusBar({
   activeWindow,
   openWindows,
   indexedCount,
-  rpcLabel,
   onOpenWindow,
 }: VerifyStatusBarProps) {
   return (
@@ -28,7 +26,7 @@ export function VerifyStatusBar({
       <div className="status-bar-row">
         <span className="status-bar-field status-bar-cluster v-mono status-bar-hide-sm">
           <span className="status-bar-dot" aria-hidden="true" />
-          AUTO-SYNC 6H · {rpcLabel} · {indexedCount} PROGRAMS
+          AUTO-SYNC 6H · {indexedCount} PROGRAMS
         </span>
         <a
           className="status-bar-field status-bar-x-link v-mono"

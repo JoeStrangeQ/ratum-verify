@@ -37,7 +37,7 @@ const ICONS: {
     id: 'bugs',
     label: 'Bug Loop',
     src: docsIcon,
-    title: 'Segmented Program & Compiler Bugs Caught by Ratum Verify',
+    title: 'Segmented Program & Compiler Bugs Caught by Ratum',
   },
   {
     id: 'index',

@@ -193,7 +193,7 @@ export const PROVER_STACKS: ProverStackEntry[] = [
     pqcNote: 'Zero-copy Rust programs delegate cleanly to native isSigner',
     cliAdapter: 'ratum-verify check <prog.so>',
     ratumStatus: 'COMPATIBLE',
-    ratumDetail: 'Any Pinocchio or Sated .so binary works immediately in Ratum Verify Layers 1-3',
+    ratumDetail: 'Any Pinocchio or Sated .so binary works immediately in Ratum Layers 1-3',
   },
   {
     id: 'kani',

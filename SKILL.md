@@ -1,9 +1,9 @@
 ---
-name: ratum-verify
+name: ratum
 description: Audit any Solana Mainnet/Devnet program or local repo across live RPC, ELF64/PQC forensics, and upstream provers (Lean 4, AnTT/Rattle, Rootbit Z3, trjitt), and auto-generate clean upstream PR/Issue bug-loop packets.
 ---
 
-# `ratum-verify` — Autonomous Solana Verification & Upstream Bug-Loop Skill
+# `ratum` — Autonomous Solana Verification & Upstream Bug-Loop Skill
 
 ## Core Principles
 1. **Always run upstream `main` — never stale forks.** Agents must install or `git pull --ff-only` each prover directly from its canonical upstream repository (`aeyakovenko/lean-svm`, `anthropics/rattle` + `aeyakovenko/svm-antt`, `SrMessiSOL/rootbit`, `emberian/trjitt`, `Solizardking/Crust`).
