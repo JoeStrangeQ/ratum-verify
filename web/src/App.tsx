@@ -1118,6 +1118,9 @@ export function App() {
                 <button type="button" className={`button${benchTab === 'programs' ? ' primary' : ''}`} onClick={() => setBenchTab('programs')}>
                   Program Arena ({arenaEntries.length})
                 </button>
+                <button type="button" className={`button${benchTab === 'pq' ? ' primary' : ''}`} onClick={() => setBenchTab('pq')}>
+                  PQ / TxV2 Sim
+                </button>
                 <button type="button" className={`button${benchTab === 'vms' ? ' primary' : ''}`} onClick={() => setBenchTab('vms')}>
                   VM / JIT Arena
                 </button>

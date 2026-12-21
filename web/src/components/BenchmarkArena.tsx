@@ -4,6 +4,8 @@ import {
   COMPILER_IX_MATRIX,
   CU_BENCHMARK_ROWS,
   ELF_BENCHMARK_ROWS,
+  PQ_SCHEMES,
+  PQ_STACK_STATUS,
   VM_RUNTIME_ARENA,
   type ProvenanceTier,
   type VmRuntimeBench,
@@ -17,7 +19,7 @@ import {
   type PqcReport,
 } from '../lib/verifier';
 
-export type ArenaTab = 'programs' | 'vms' | 'provers';
+export type ArenaTab = 'programs' | 'pq' | 'vms' | 'provers';
 type ArenaMetric = 'elfBytes' | 'instructionSlots' | 'syscallCount' | 'rentSol' | 'pqc' | 'cu';
 
 export interface ArenaEntry {
@@ -110,6 +112,9 @@ export function BenchmarkArena({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [showCompilerSuite, setShowCompilerSuite] = useState(false);
   const [customVms, setCustomVms] = useState<VmRuntimeBench[]>([]);
+  const [pqSchemeId, setPqSchemeId] = useState<string>('ml-dsa-44');
+  const [pqSigners, setPqSigners] = useState<number>(1);
+  const [pqPayloadBytes, setPqPayloadBytes] = useState<number>(128);
 
   const activeBaseline = useMemo(() => {
     return entries.find((e) => e.id === baselineId) ?? entries[0] ?? null;
@@ -334,6 +339,143 @@ export function BenchmarkArena({
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  if (tab === 'pq') {
+    const scheme = PQ_SCHEMES.find((s) => s.id === pqSchemeId) ?? PQ_SCHEMES[3];
+    const wireBytes = scheme.baseTxBytes + pqSigners * (scheme.sigBytes + scheme.pubkeyBytes) + pqPayloadBytes;
+    const totalCu = pqSigners * scheme.verifyCuPerSig;
+    const fitsLegacy = wireBytes <= 1232;
+    const fitsTxV2 = wireBytes <= 8192;
+    const fitsTxV2Max = wireBytes <= 12288;
+    const pqWireRows: BarRow[] = PQ_SCHEMES.map((s) => {
+      const w = s.baseTxBytes + pqSigners * (s.sigBytes + s.pubkeyBytes) + pqPayloadBytes;
+      return {
+        label: s.name,
+        sublabel: `${s.standard} · ${w <= 1232 ? 'Fits Legacy 1,232 B' : w <= 8192 ? 'Requires TxV2 (8 KiB)' : 'Exceeds 8 KiB TxV2'}`,
+        value: w,
+        display: `${w.toLocaleString()} B`,
+        tone: s.id === 'ed25519' ? 'neutral' : w <= 1232 ? 'emerald' : w <= 8192 ? 'amber' : 'crimson',
+      };
+    });
+
+    return (
+      <div className="v-stack" style={{ gap: 10 }}>
+        {/* Interactive PQ & TxV2 Wire/CU Simulator */}
+        <div className="v-pane v-stack" style={{ gap: 8 }}>
+          <div className="v-between" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <strong style={{ fontSize: 11 }}>Interactive PQ &amp; Edgenet TxV2 Wire / CU Simulator</strong>
+            <span className="v-mono muted" style={{ fontSize: 9.5 }}>Legacy MTU: 1,232 B · Edgenet TxV2: 8,192 B</span>
+          </div>
+
+          <div className="v-row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <select
+              aria-label="PQ Signature Scheme"
+              value={pqSchemeId}
+              onChange={(e) => setPqSchemeId(e.target.value)}
+              style={{ fontSize: 10.5 }}
+            >
+              {PQ_SCHEMES.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+            <label className="v-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 4 }}>
+              Signers ({pqSigners}):
+              <input
+                type="range"
+                min={1}
+                max={19}
+                value={pqSigners}
+                onChange={(e) => setPqSigners(Number(e.target.value))}
+                style={{ width: 82 }}
+              />
+            </label>
+            <label className="v-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 4 }}>
+              Ix Data ({pqPayloadBytes}B):
+              <input
+                type="range"
+                min={0}
+                max={1024}
+                step={32}
+                value={pqPayloadBytes}
+                onChange={(e) => setPqPayloadBytes(Number(e.target.value))}
+                style={{ width: 76 }}
+              />
+            </label>
+            <div className="v-row" style={{ gap: 4 }}>
+              <button type="button" className="button" style={{ fontSize: 9.5, padding: '1px 6px' }} onClick={() => { setPqSchemeId('wots-plus'); setPqSigners(1); setPqPayloadBytes(64); }}>1-Sig WOTS+</button>
+              <button type="button" className="button" style={{ fontSize: 9.5, padding: '1px 6px' }} onClick={() => { setPqSchemeId('wots-plus'); setPqSigners(3); setPqPayloadBytes(128); }}>Pyth 3-of-5</button>
+              <button type="button" className="button" style={{ fontSize: 9.5, padding: '1px 6px' }} onClick={() => { setPqSchemeId('ml-dsa-44'); setPqSigners(1); setPqPayloadBytes(128); }}>ML-DSA-44</button>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
+            <div className="v-stat">
+              <span>Wire Size</span>
+              <strong style={{ fontSize: 11, color: fitsLegacy ? 'var(--brand-hi)' : fitsTxV2 ? '#fbbf24' : '#f87171' }}>
+                {wireBytes.toLocaleString()} B
+              </strong>
+            </div>
+            <div className="v-stat">
+              <span>Legacy 1,232 B</span>
+              <strong style={{ fontSize: 11, color: fitsLegacy ? 'var(--brand-hi)' : '#f87171' }}>
+                {fitsLegacy ? 'FITS ✓' : `OVER +${(wireBytes - 1232).toLocaleString()} B`}
+              </strong>
+            </div>
+            <div className="v-stat">
+              <span>TxV2 8,192 B</span>
+              <strong style={{ fontSize: 11, color: fitsTxV2 ? 'var(--brand-hi)' : fitsTxV2Max ? '#fbbf24' : '#f87171' }}>
+                {fitsTxV2 ? 'FITS ✓' : fitsTxV2Max ? '12 KiB SPLIT' : 'MULTI-TX REQ'}
+              </strong>
+            </div>
+            <div className="v-stat">
+              <span>Est. Verify CU</span>
+              <strong style={{ fontSize: 11 }}>
+                {totalCu.toLocaleString()} CU
+              </strong>
+            </div>
+          </div>
+
+          <div className="v-mono muted" style={{ fontSize: 10 }}>
+            <strong>Hazards:</strong>{' '}
+            {!fitsLegacy ? 'Hardcoded 1,232 B SDK caps will reject this tx · ' : ''}
+            {scheme.requiresTxV2 ? 'Legacy ComputeBudgetProgram pays 0 priority fee inside TxV2 (use TransactionV2.setConfig) · Off-curve PQ PDAs require allowOwnerOffCurve=true.' : scheme.notes}
+          </div>
+        </div>
+
+        <BarChart
+          title={`Transaction Wire Size at ${pqSigners} Signer(s) + ${pqPayloadBytes} B Payload`}
+          subtitle="Compare Legacy 1,232 B MTU vs Edgenet TxV2 8,192 B cap across PQ schemes"
+          rows={pqWireRows}
+        />
+
+        {/* Solana PQ Stack Readiness Matrix */}
+        <div className="v-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Component</th>
+                <th>Status</th>
+                <th>Live Finding</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PQ_STACK_STATUS.map((s) => (
+                <tr key={s.component}>
+                  <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{s.layer}</td>
+                  <td style={{ fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap' }}>{s.component}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <span className={`v-tag ${s.tone}`} style={{ fontSize: 9 }}>{s.status}</span>
+                  </td>
+                  <td className="muted" style={{ fontSize: 10 }}>{s.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
 
   if (tab === 'provers') {
     return (

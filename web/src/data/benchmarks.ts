@@ -342,3 +342,112 @@ export const PINNED_PQC_ARENA_ENTRIES: ArenaEntry[] = [
     sha256: '86054521650e3bc41dcc5d1c2b517db678a2a184bee89260b49b2df3186d12c5',
   },
 ];
+
+// Solana Post-Quantum (PQ) Signature & TxV2 Wire/CU Reference Matrix
+export interface PqSchemeSpec {
+  id: string;
+  name: string;
+  standard: string;
+  pubkeyBytes: number;
+  sigBytes: number;
+  baseTxBytes: number;
+  verifyCuPerSig: number;
+  mainnetToday: boolean;
+  requiresTxV2: boolean;
+  provenance: ProvenanceTier;
+  notes: string;
+}
+
+export const PQ_SCHEMES: PqSchemeSpec[] = [
+  {
+    id: 'ed25519',
+    name: 'Ed25519 (Classical L1)',
+    standard: 'RFC 8032 (Shor-broken)',
+    pubkeyBytes: 32,
+    sigBytes: 64,
+    baseTxBytes: 245,
+    verifyCuPerSig: 479,
+    mainnetToday: true,
+    requiresTxV2: false,
+    provenance: 'LIVE-RPC',
+    notes: 'Current Solana L1 baseline — vulnerable to Shor on Q-Day; target for SIMD-0782 sunset.',
+  },
+  {
+    id: 'wots-plus',
+    name: 'Tweaked SHA-256 WOTS+ (n=16, w=16)',
+    standard: 'FIPS 205 SLH-DSA-128s chain',
+    pubkeyBytes: 32,
+    sigBytes: 560,
+    baseTxBytes: 334,
+    verifyCuPerSig: 43925,
+    mainnetToday: true,
+    requiresTxV2: false,
+    provenance: 'AUTHOR-REPORTED',
+    notes: 'Stock sol_sha256 (zero custom syscalls); 894 B legacy tx fits inside 1,232 B cap today (Edgenet live).',
+  },
+  {
+    id: 'falcon-512',
+    name: 'Falcon-512 (FN-DSA-512)',
+    standard: 'NIST PQC Lattice (compact)',
+    pubkeyBytes: 897,
+    sigBytes: 666,
+    baseTxBytes: 300,
+    verifyCuPerSig: 185000,
+    mainnetToday: false,
+    requiresTxV2: true,
+    provenance: 'AUTHOR-REPORTED',
+    notes: 'Compact lattice signatures (~1.86 KB single-signer tx); requires TxV2 > 1,232 B wire limit.',
+  },
+  {
+    id: 'ml-dsa-44',
+    name: 'ML-DSA-44 (Dilithium2)',
+    standard: 'NIST FIPS 204 (Edgenet 5.0)',
+    pubkeyBytes: 1312,
+    sigBytes: 2420,
+    baseTxBytes: 230,
+    verifyCuPerSig: 1337469,
+    mainnetToday: false,
+    requiresTxV2: true,
+    provenance: 'AUTHOR-REPORTED',
+    notes: 'Edgenet 5.0.0-alpha.2 L1 candidate (~3,962 B single tx); requires 8,192 B TxV2 + off-curve ATAs + TransactionV2.setConfig.',
+  },
+];
+
+export interface PqStackMilestone {
+  layer: string;
+  component: string;
+  status: string;
+  tone: 'emerald' | 'amber' | 'crimson';
+  detail: string;
+}
+
+export const PQ_STACK_STATUS: PqStackMilestone[] = [
+  {
+    layer: 'L1 Wire & TPU',
+    component: 'Edgenet 5.0 · TxV2 (8 KiB) & QUIC #106',
+    status: 'ALPHA / OPEN PR',
+    tone: 'amber',
+    detail: 'Raises 1,232 B legacy MTU to 8,192 B for ML-DSA-44; legacy ComputeBudgetProgram pays 0 priority fee inside TxV2.',
+  },
+  {
+    layer: 'L1 Governance',
+    component: 'SIMD-0782 PQ Key Registry & Sunset',
+    status: 'DRAFT SIMD',
+    tone: 'amber',
+    detail: 'Emergency Ed25519 hard-ban & pre-registered PQ key recovery path ahead of accelerated Feb 2027 PQ target.',
+  },
+  {
+    layer: 'On-Chain Today',
+    component: 'Stock sol_sha256 WOTS+ / Winternitz',
+    status: 'LIVE EDGENET',
+    tone: 'emerald',
+    detail: 'Zero new syscalls needed: 19.6 KiB WOTS+ vault (43.9k CU, 894 B) & 38.5 KiB Pyth/Wormhole quorum (5/5 PQC-NATIVE).',
+  },
+  {
+    layer: 'Mainnet ELFs',
+    component: 'Top 100 Live Solana Programs',
+    status: '91% MUTABLE · 9 P0',
+    tone: 'crimson',
+    detail: '91/100 have active classical upgrade keys; 9/100 hardcode secp256k1/bn128 in deployed ELF (CCTP, Pyth, Chainlink, Jup, Light).',
+  },
+];

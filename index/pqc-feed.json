@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-21T16:47:25.084Z",
+  "updatedAt": "2026-12-21T16:50:47.206Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -25,6 +25,42 @@
       "latestSha": "beb312c",
       "latestMsg": "Merge pull request #2 from eltociear/patch-1",
       "latestDate": "2025-01-09T07:55:04Z"
+    },
+    {
+      "repo": "0xNyk/solana-pq-readiness",
+      "figure": "0xNyk / Vardek",
+      "track": "PQC / TxV2",
+      "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
+      "url": "https://github.com/0xNyk/solana-pq-readiness",
+      "stars": 1,
+      "pushedAt": "2026-12-21T16:16:18Z",
+      "latestSha": "8c783cc",
+      "latestMsg": "Merge pull request #5 from 0xNyk/feat/constellation-readiness",
+      "latestDate": "2026-12-21T16:16:18Z"
+    },
+    {
+      "repo": "0xNyk/solana-pq-recovery-vault",
+      "figure": "0xNyk / Vardek",
+      "track": "PQC Vault",
+      "focus": "19.6 KiB Pinocchio sBPF v3 WOTS+ cold-recovery vault (43.9k CU, 9 Lean proofs)",
+      "url": "https://github.com/0xNyk/solana-pq-recovery-vault",
+      "stars": 0,
+      "pushedAt": "2026-12-21T11:08:04Z",
+      "latestSha": "1279aa6",
+      "latestMsg": "feat: add Solana post-quantum recovery vault (Pinocchio SBF, Lean 4 proofs, live Edgenet",
+      "latestDate": "2026-12-21T11:07:57Z"
+    },
+    {
+      "repo": "0xNyk/solana-pq-oracle-quorum",
+      "figure": "0xNyk / Vardek",
+      "track": "PQC Oracle",
+      "focus": "38.5 KiB Pinocchio sBPF v3 WOTS+ Pyth 3-of-5 & Wormhole 13-of-19 quorum verifier",
+      "url": "https://github.com/0xNyk/solana-pq-oracle-quorum",
+      "stars": 0,
+      "pushedAt": "2026-12-21T12:39:39Z",
+      "latestSha": "cfd7541",
+      "latestMsg": "feat: Solana PQ oracle & bridge guardian quorum verifier + live Edgenet receipts",
+      "latestDate": "2026-12-21T12:39:32Z"
     },
     {
       "repo": "blueshift-gg/sbpf",
@@ -92,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 28651,
+      "stars": 28657,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -104,7 +140,7 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 44,
+      "stars": 45,
       "pushedAt": "2026-12-21T11:18:14Z",
       "latestSha": "ec5fd4d",
       "latestMsg": "Track aggregate developer actions and add private Rootbit adoption dashboard (#25)",
@@ -117,7 +153,7 @@
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
       "stars": 1,
-      "pushedAt": "2026-12-21T16:44:22Z",
+      "pushedAt": "2026-12-21T16:50:24Z",
       "latestSha": "f628866",
       "latestMsg": "Merge pull request #116 from Solizardking/cursor/verify-artifact-35ec",
       "latestDate": "2026-12-21T16:44:21Z"
@@ -143,7 +179,43 @@
       "title": "Add crust cu-report for static sBPF ELF CU profiling",
       "author": "Solizardking",
       "url": "https://github.com/Solizardking/Crust/pull/115",
-      "updatedAt": "2026-12-21T16:46:48Z"
+      "updatedAt": "2026-12-21T16:50:30Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1575,
+      "title": "antt: remove the folders that the cli_interface tests leave",
+      "author": "melnykai",
+      "url": "https://github.com/anthropics/rattle/pull/1575",
+      "updatedAt": "2026-12-21T16:50:26Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 113,
+      "title": "Polish Solana/SVM developer docs and add unified crust build",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/113",
+      "updatedAt": "2026-12-21T16:49:32Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1588,
+      "title": "antt: keep multi.py and libtwins.py from leaving __pycache__",
+      "author": "melnykai",
+      "url": "https://github.com/anthropics/rattle/pull/1588",
+      "updatedAt": "2026-12-21T16:49:23Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1579,
+      "title": "SO, I REFUSE THAT FUTURE",
+      "author": "kirkchinese",
+      "url": "https://github.com/anthropics/rattle/pull/1579",
+      "updatedAt": "2026-12-21T16:48:48Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -153,42 +225,6 @@
       "author": "CreeperMPG",
       "url": "https://github.com/anthropics/rattle/pull/1580",
       "updatedAt": "2026-12-21T16:45:30Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 113,
-      "title": "Polish Solana/SVM developer docs and add unified crust build",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/113",
-      "updatedAt": "2026-12-21T16:37:45Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1588,
-      "title": "antt: keep multi.py and libtwins.py from leaving __pycache__",
-      "author": "melnykai",
-      "url": "https://github.com/anthropics/rattle/pull/1588",
-      "updatedAt": "2026-12-21T16:28:20Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1579,
-      "title": "SO, I REFUSE THAT FUTURE",
-      "author": "kirkchinese",
-      "url": "https://github.com/anthropics/rattle/pull/1579",
-      "updatedAt": "2026-12-21T16:01:42Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1575,
-      "title": "antt: remove the folders that the cli_interface tests leave",
-      "author": "melnykai",
-      "url": "https://github.com/anthropics/rattle/pull/1575",
-      "updatedAt": "2026-12-21T14:53:33Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -234,6 +270,15 @@
       "author": "Solizardking",
       "url": "https://github.com/aeyakovenko/percolator-antt/pull/9",
       "updatedAt": "2026-12-21T03:57:57Z"
+    },
+    {
+      "repo": "0xNyk/solana-pq-readiness",
+      "track": "PQC / TxV2",
+      "number": 1,
+      "title": "Clawd/pqai bunker evidence",
+      "author": "Solizardking",
+      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/1",
+      "updatedAt": "2026-12-21T00:25:07Z"
     },
     {
       "repo": "aeyakovenko/percolator-rattle",

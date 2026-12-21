@@ -9,6 +9,9 @@ const ROOT = path.resolve(__dirname, '../..');
 export const TRACKED_REPOS = [
   { repo: 'blueshift-gg/vector', figure: 'Blueshift / Dean', track: 'PQC Signing', focus: 'ML-DSA-44, Falcon-512, Winternitz & XMSS offline signing on Solana' },
   { repo: 'blueshift-gg/solana-winternitz-vault', figure: 'Blueshift / Dean', track: 'PQC Vault', focus: 'Hash-based Winternitz quantum-resistant Solana vault' },
+  { repo: '0xNyk/solana-pq-readiness', figure: '0xNyk / Vardek', track: 'PQC / TxV2', focus: 'Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs' },
+  { repo: '0xNyk/solana-pq-recovery-vault', figure: '0xNyk / Vardek', track: 'PQC Vault', focus: '19.6 KiB Pinocchio sBPF v3 WOTS+ cold-recovery vault (43.9k CU, 9 Lean proofs)' },
+  { repo: '0xNyk/solana-pq-oracle-quorum', figure: '0xNyk / Vardek', track: 'PQC Oracle', focus: '38.5 KiB Pinocchio sBPF v3 WOTS+ Pyth 3-of-5 & Wormhole 13-of-19 quorum verifier' },
   { repo: 'blueshift-gg/sbpf', figure: 'Blueshift', track: 'sBPF Assembly', focus: 'Direct sBPF assembly toolchain for ultra-minimal Solana programs' },
   { repo: 'aeyakovenko/lean-svm', figure: 'Anatoly Yakovenko', track: 'Lean 4 → sBPF', focus: 'Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker' },
   { repo: 'aeyakovenko/percolator-lean', figure: 'Anatoly Yakovenko', track: 'Lean 4 DSL', focus: '21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)' },
