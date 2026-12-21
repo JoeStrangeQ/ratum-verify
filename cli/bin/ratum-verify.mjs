@@ -4,22 +4,29 @@ import {
   buildPassport,
   DEFAULT_DEVNET_RPC,
   DEFAULT_MAINNET_RPC,
+  formatBenchmarkTable,
   formatBugReportMarkdown,
+  runBenchmarkSuite,
   writeUpstreamBugPackets,
 } from '../src/index.mjs';
 
 function printHelp() {
-  console.log(`ratum-verify v0.1.0 — Universal Solana sBPF Verifier, PQC Scorecard & Multi-Prover CLI (Apache-2.0)
+  console.log(`ratum-verify v0.1.0 — Universal Solana sBPF Verifier, PQC Scorecard & Benchmark Arena CLI (Apache-2.0)
 
 Usage:
   ratum-verify check <PROGRAM_ID | file.so | repo_dir> [options]
   ratum-verify pqc   <PROGRAM_ID | file.so> [options]
+  ratum-verify bench <PROGRAM_ID | file.so> [more targets...] [options]
 
 Options:
   --rpc <URL>         Solana JSON-RPC URL (default: Mainnet)
   --devnet            Use Solana Devnet RPC
   --local <file.so>   Compare live on-chain ELF SHA-256 against a local build
   --passport <file>   Write machine-readable JSON passport to file
+  --out <file.json>   Write ratum-bench/v1 JSON artifact (importable on https://ratum.xyz)
+  --label <name>      Optional display label for bench target (repeatable)
+  --cu <number>       Attach measured Agave/Mollusk CU for first bench target
+  --ix <name>         Optional instruction label for --cu (e.g. withdraw)
   --report <file.md>  Write upstream compiler/program findings Markdown report
   --bug-loop <dir>    Emit structured upstream ISSUE.md + PR_TEMPLATE.md + repro/ packets per failed prover
   --json              Output raw JSON to stdout
@@ -28,7 +35,21 @@ Options:
 }
 
 function parseArgs(argv) {
-  const args = { cmd: null, target: null, rpc: DEFAULT_MAINNET_RPC, local: null, passport: null, report: null, bugLoop: null, json: false };
+  const args = {
+    cmd: null,
+    target: null,
+    targets: [],
+    labels: [],
+    rpc: DEFAULT_MAINNET_RPC,
+    local: null,
+    passport: null,
+    out: null,
+    cu: null,
+    ix: null,
+    report: null,
+    bugLoop: null,
+    json: false,
+  };
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -44,6 +65,14 @@ function parseArgs(argv) {
       args.local = argv[++i];
     } else if (a === '--passport' && argv[i + 1]) {
       args.passport = argv[++i];
+    } else if (a === '--out' && argv[i + 1]) {
+      args.out = argv[++i];
+    } else if (a === '--label' && argv[i + 1]) {
+      args.labels.push(argv[++i]);
+    } else if (a === '--cu' && argv[i + 1]) {
+      args.cu = Number(argv[++i]);
+    } else if (a === '--ix' && argv[i + 1]) {
+      args.ix = argv[++i];
     } else if (a === '--report' && argv[i + 1]) {
       args.report = argv[++i];
     } else if (a === '--bug-loop' && argv[i + 1]) {
@@ -54,6 +83,7 @@ function parseArgs(argv) {
   }
   args.cmd = pos[0] || null;
   args.target = pos[1] || null;
+  args.targets = pos.slice(1);
   return args;
 }
 
@@ -103,6 +133,26 @@ if (args.help || !args.cmd || !args.target) {
 }
 
 try {
+  if (args.cmd === 'bench') {
+    const suite = await runBenchmarkSuite({
+      targets: args.targets,
+      rpcUrl: args.rpc,
+      labels: args.labels,
+      measuredCu: Number.isFinite(args.cu) ? args.cu : null,
+      instruction: args.ix,
+    });
+    if (args.out) {
+      fs.writeFileSync(args.out, JSON.stringify(suite, null, 2) + '\n');
+    }
+    if (args.json) {
+      console.log(JSON.stringify(suite, null, 2));
+    } else {
+      console.log(formatBenchmarkTable(suite));
+      if (args.out) console.log(`Saved ratum-bench/v1 artifact -> ${args.out} (import on https://ratum.xyz)`);
+    }
+    process.exit(0);
+  }
+
   const passport = await buildPassport({
     target: args.target,
     rpcUrl: args.rpc,

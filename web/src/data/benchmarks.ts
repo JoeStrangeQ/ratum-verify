@@ -15,6 +15,150 @@ export const ELF_BENCHMARK_ROWS: BarRow[] = [
   { label: 'Anchor (Rust)', sublabel: 'Squads v4 · live Mainnet', value: 980176, display: '980.2 KiB', tone: 'amber' },
 ];
 
+// Layer B: Verified & Experimental VM / JIT Runtimes vs Agave JIT (1.00x baseline).
+// Only verified published / measured numbers — unmeasured slots explicitly marked null ("Open PR").
+export interface VmRuntimeBench {
+  id: string;
+  name: string;
+  author: string;
+  paradigm: string;
+  /** End-to-end replay multiplier vs Agave JIT (1.00 = Agave JIT baseline; null = open benchmark slot) */
+  relativeToAgave: number | null;
+  relativeDisplay: string;
+  corpus: string;
+  consensusParity: string;
+  proofBoundary: string;
+  notes: string;
+  tone: 'emerald' | 'amber' | 'neutral';
+  sourceUrl?: string;
+}
+
+export const VM_RUNTIME_ARENA: VmRuntimeBench[] = [
+  {
+    id: 'agave-jit',
+    name: 'Agave JIT (solana-rbpf)',
+    author: 'Anza / Solana',
+    paradigm: 'Unproved Rust x86-64/ARM64 JIT',
+    relativeToAgave: 1.0,
+    relativeDisplay: '1.00× (baseline)',
+    corpus: '16 consecutive Mainnet blocks · 4,710 txs',
+    consensusParity: '100% (reference)',
+    proofBoundary: 'None — unproved JIT',
+    notes: 'Won 8/8 paired end-to-end replay comparisons; production Mainnet baseline.',
+    tone: 'neutral',
+    sourceUrl: 'https://github.com/anza-xyz/sbpf',
+  },
+  {
+    id: 'rattlesnake',
+    name: 'Rattlesnake (Hybrid Rattle)',
+    author: 'Rattlesnake Research',
+    paradigm: 'Rattle-verified hybrid SVM runtime',
+    relativeToAgave: 1.0901,
+    relativeDisplay: '1.09× (+9.01% median)',
+    corpus: '16 Mainnet blocks · 4,710 txs (1,491 fails)',
+    consensusParity: '16/16 bank hashes · 4,710/4,710 txs',
+    proofBoundary: 'Stops at Agave FFI boundary',
+    notes: 'CPI payload −81.7% increased total replay time by +1.3% — FFI & execution architecture dominate.',
+    tone: 'amber',
+  },
+  {
+    id: 'trjitt',
+    name: 'trjitt (Lean 4 JIT)',
+    author: 'emberian / @dreggnet',
+    paradigm: 'Lean 4 proved sBPF → native JIT',
+    relativeToAgave: null,
+    relativeDisplay: '0.071 ms compile (replay: Open PR)',
+    corpus: '1,143-slot sBPF v3 ELF (ARM64 + x86-64)',
+    consensusParity: 'Bit-exact dual-ISA JIT pass',
+    proofBoundary: 'Lean 4 ISA translation equivalence',
+    notes: 'Proves JIT codegen matches external ISA specs directly; open slot for paired 16-block replay.',
+    tone: 'emerald',
+    sourceUrl: 'https://github.com/emberian/trjitt',
+  },
+  {
+    id: 'firedancer-fdvm',
+    name: 'Firedancer fd_vm',
+    author: 'Jump Crypto',
+    paradigm: 'Hand-tuned C sBPF VM/JIT',
+    relativeToAgave: null,
+    relativeDisplay: 'Open PR (paired replay)',
+    corpus: 'Submit ratum-bench/v1 JSON',
+    consensusParity: 'Mainnet validator target',
+    proofBoundary: 'None — performance ceiling',
+    notes: 'Reference unproved C speed ceiling for verified VM/JIT experiments.',
+    tone: 'neutral',
+    sourceUrl: 'https://github.com/firedancer-io/firedancer',
+  },
+];
+
+// Layer A: Canonical Multi-Instruction Compiler Matrix (verified numbers only; null = Open PR).
+export interface CompilerIxRow {
+  compiler: string;
+  toolchain: string;
+  proofEngine: string;
+  withdrawCu: string;
+  suiteMeanCu: string;
+  minimalElf: string;
+  tcb: string;
+}
+
+export const COMPILER_IX_MATRIX: CompilerIxRow[] = [
+  {
+    compiler: 'Lean 4 (lean-svm)',
+    toolchain: 'aeyakovenko/lean-svm',
+    proofEngine: 'Lean 4 kernel (0 sorry)',
+    withdrawCu: '735 CU (Mainnet)',
+    suiteMeanCu: 'Open PR',
+    minimalElf: '9,880 B (Init+Withdraw)',
+    tcb: 'Lean kernel + Agave JIT',
+  },
+  {
+    compiler: 'Rootbit 2.5',
+    toolchain: 'SrMessiSOL/rootbit',
+    proofEngine: 'Z3 SMT + --equivalence',
+    withdrawCu: '9/9 Z3 props',
+    suiteMeanCu: '237.2 CU (14-op)',
+    minimalElf: '3,200 B (Withdraw)',
+    tcb: 'Z3 SMT + Agave JIT',
+  },
+  {
+    compiler: 'AnTT / Rattle',
+    toolchain: 'anthropics/rattle + svm-antt',
+    proofEngine: 'Dependent types (0 holes)',
+    withdrawCu: '47/47 decls (0.49s)',
+    suiteMeanCu: '835.4 CU (14-op)',
+    minimalElf: 'Open PR',
+    tcb: 'Rattle checker + Agave JIT',
+  },
+  {
+    compiler: 'CRUST',
+    toolchain: 'Solizardking/Crust',
+    proofEngine: 'Zero-dep minimal sBPF',
+    withdrawCu: 'Open PR',
+    suiteMeanCu: 'Open PR',
+    minimalElf: '880 B (SPL transfer)',
+    tcb: 'Rust/CRUST + Agave JIT',
+  },
+  {
+    compiler: 'Pinocchio (Rust)',
+    toolchain: 'anza-xyz/pinocchio',
+    proofEngine: 'None (zero-copy Rust)',
+    withdrawCu: 'Open PR',
+    suiteMeanCu: 'Open PR',
+    minimalElf: '108.6 KiB (SPL Token)',
+    tcb: 'rustc/LLVM + Agave JIT',
+  },
+  {
+    compiler: 'Anchor (Rust)',
+    toolchain: 'coral-xyz/anchor',
+    proofEngine: 'None (IDL macro Rust)',
+    withdrawCu: 'Open PR',
+    suiteMeanCu: 'Open PR',
+    minimalElf: '980.2 KiB (Squads v4)',
+    tcb: 'Anchor/LLVM + Agave JIT',
+  },
+];
+
 export type BugSegment = 'Compiler / Verifier' | 'PQC / Crypto' | 'Runtime / ELF' | 'Program Logic';
 
 export interface BugFinding {

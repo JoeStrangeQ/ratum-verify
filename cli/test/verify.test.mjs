@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, decodeBase58, encodeBase58, isValidPubkey, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -96,4 +96,22 @@ test('writeUpstreamBugPackets emits structured upstream ISSUE.md and PR_TEMPLATE
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('runBenchmarkSuite emits canonical ratum-bench/v1 JSON for any local .so binary', async () => {
+  const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
+  if (!fs.existsSync(ratumSo)) return;
+  const suite = await runBenchmarkSuite({
+    targets: [ratumSo],
+    labels: ['Ratum Vault (Lean 4)'],
+    measuredCu: 735,
+    instruction: 'withdraw',
+  });
+  assert.equal(suite.schema, 'ratum-bench/v1');
+  assert.equal(suite.entries.length, 1);
+  assert.equal(suite.entries[0].label, 'Ratum Vault (Lean 4)');
+  assert.equal(suite.entries[0].elfBytes, 9880);
+  assert.equal(suite.entries[0].instructionSlots, 1143);
+  assert.equal(suite.entries[0].cu, 735);
+  assert.equal(suite.entries[0].rentSol, estimateProgramDataRentSol(9880));
 });

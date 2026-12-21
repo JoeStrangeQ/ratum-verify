@@ -28,6 +28,9 @@ node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check <PROGRAM_ID> --local "$CL
 
 # 2. Run all upstream provers in clean-room mode & emit upstream PR/Issue packets
 node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check "$CLEAN_DIR/target" --report "$CLEAN_DIR/findings.md" --bug-loop "$CLEAN_DIR/bug-loop-out"
+
+# 3. Benchmark any .so binaries or live Program IDs into ratum-bench/v1 JSON (importable at https://ratum.xyz)
+node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" bench "$CLEAN_DIR/target/build/program.so" <PROGRAM_ID> --out "$CLEAN_DIR/bench.json"
 ```
 
 ## Autonomous Agent Clean-Room Bug-Loop Protocol

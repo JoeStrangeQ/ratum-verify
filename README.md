@@ -56,6 +56,14 @@ node cli/bin/ratum-verify.mjs check <PROGRAM_ID> --rpc https://your-private-rpc.
 node cli/bin/ratum-verify.mjs check . --report findings.md --bug-loop ./bug-loop-out
 ```
 
+### 2b. Agnostic Benchmark Arena (`ratum-bench/v1`)
+
+Compare **any** Solana `.so` binaries or live Program IDs (ELF bytes, `.text` sBPF slots, syscalls, Mainnet rent SOL, PQC score, optional `--cu`), then import the resulting JSON directly into the interactive **Benchmark Arena** at **`https://ratum.xyz`** (alongside the Layer B VM/JIT Arena comparing Agave JIT vs Rattlesnake vs `trjitt` vs Firedancer):
+
+```bash
+node cli/bin/ratum-verify.mjs bench build/program.so TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA --cu 735 --out bench.json
+```
+
 ### 3. Install as an AI Agent Skill (`SKILL.md`)
 
 Works natively in **Claude Code, Cursor, Codex, Antigravity, and OpenClaw**:

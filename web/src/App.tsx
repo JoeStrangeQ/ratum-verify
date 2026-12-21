@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
-import { BarChart, type BarRow } from './components/BarChart';
+import {
+  BenchmarkArena,
+  estimateRentSol,
+  indexedToArenaEntry,
+  type ArenaEntry,
+  type ArenaTab,
+} from './components/BenchmarkArena';
 import { SoundToggle } from './components/SoundToggle';
 import {
   VerifyDesktopIcons,
@@ -9,8 +15,6 @@ import { VerifyStatusBar } from './components/VerifyStatusBar';
 import { WindowFrame, type DesktopWindowProps } from './components/WindowFrame';
 import {
   BUG_FINDINGS,
-  CU_BENCHMARK_ROWS,
-  ELF_BENCHMARK_ROWS,
   type BugSegment,
 } from './data/benchmarks';
 import bundledIndex from './data/mainnet-index.json';
@@ -29,7 +33,6 @@ import {
 
 type SortKey = 'elfBytes' | 'syscallCount' | 'pqc' | 'name';
 type IndexCategory = 'All' | 'Custody' | 'Core' | 'DEX' | 'AMM' | 'Lending' | 'Perps' | 'Staking' | 'Oracle' | 'Bridge' | 'Launchpad';
-type BenchTab = 'graphs' | 'compare' | 'provers';
 
 interface FeedItem {
   repo: string;
@@ -100,12 +103,6 @@ function pqcColor(score: number): string {
   return '#f87171';
 }
 
-function pqcTone(score: number): BarRow['tone'] {
-  if (score >= 3) return 'emerald';
-  if (score >= 1) return 'amber';
-  return 'crimson';
-}
-
 export function App() {
   const [windows, setWindows] = useState<Record<VerifyWindowId, WinLayout>>(makeInitialLayout);
   const [, setTopZ] = useState(30);
@@ -163,13 +160,42 @@ export function App() {
   const [sortBy, setSortBy] = useState<SortKey>('elfBytes');
   const [sortAsc, setSortAsc] = useState(true);
 
-  // Benchmarks & Compare state
-  const [benchTab, setBenchTab] = useState<BenchTab>('graphs');
+  // Interactive Benchmark Arena state (Layer A agnostic programs + Layer B VM/JIT)
+  const [benchTab, setBenchTab] = useState<ArenaTab>('programs');
   const [compareIds, setCompareIds] = useState<string[]>([
     'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe',
+    'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
-    'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4',
   ]);
+  const [arenaEntries, setArenaEntries] = useState<ArenaEntry[]>(() => {
+    const defaults = [
+      'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe',
+      'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+      'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
+    ];
+    return defaults
+      .map((id) => (bundledIndex.programs as IndexedProgram[]).find((p) => p.programId === id))
+      .filter(Boolean)
+      .map((p) => indexedToArenaEntry(p as IndexedProgram));
+  });
+
+  const addArenaEntry = (entry: ArenaEntry) => {
+    setArenaEntries((prev) => {
+      const idx = prev.findIndex((x) => x.id === entry.id);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = entry;
+        return next;
+      }
+      return [...prev, entry];
+    });
+    playSound('click');
+  };
+
+  const removeArenaEntry = (id: string) => {
+    setArenaEntries((prev) => prev.filter((x) => x.id !== id));
+    playSound('click');
+  };
 
   const openWindowIds = (Object.keys(windows) as VerifyWindowId[]).filter((k) => windows[k].open);
   const activeWindow = useMemo<VerifyWindowId | null>(() => {
@@ -542,14 +568,44 @@ export function App() {
                     <strong style={{ color: pqcColor(result.elf.pqc.score) }}>{knownMeta ? knownMeta.name : shortKey(result.programId)} · {result.elf.pqc.status}:</strong>{' '}
                     <span className="muted">{result.elf.pqc.summary}</span>
                   </span>
-                  <button
-                    type="button"
-                    className="button"
-                    style={{ fontSize: 10, whiteSpace: 'nowrap', flexShrink: 0 }}
-                    onClick={() => setShowDetails((v) => !v)}
-                  >
-                    {showDetails ? 'Hide Details ▴' : 'Deep Forensics ▾'}
-                  </button>
+                  <div className="v-row" style={{ gap: 5, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      className="button"
+                      style={{ fontSize: 10, whiteSpace: 'nowrap' }}
+                      onClick={() => {
+                        addArenaEntry({
+                          id: result.programId,
+                          label: knownMeta ? knownMeta.name : shortKey(result.programId),
+                          source: isLiveResult ? 'on-chain' : 'indexed',
+                          programId: result.programId,
+                          sbpfVersion: result.elf.sbpfVersion,
+                          toolchain: result.elf.toolchain,
+                          immutable: result.immutable,
+                          elfBytes: result.elf.elfBytes,
+                          instructionSlots: result.elf.instructionSlots,
+                          writableBytes: result.elf.writableBytes,
+                          syscallCount: result.elf.syscallCount,
+                          rentSol: estimateRentSol(result.elf.elfBytes),
+                          pqc: result.elf.pqc,
+                          cu: result.programId === 'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe' ? 735 : null,
+                          sha256: result.elf.sha256,
+                        });
+                        setBenchTab('programs');
+                        openOrFocus('benchmarks');
+                      }}
+                    >
+                      + Arena →
+                    </button>
+                    <button
+                      type="button"
+                      className="button"
+                      style={{ fontSize: 10, whiteSpace: 'nowrap' }}
+                      onClick={() => setShowDetails((v) => !v)}
+                    >
+                      {showDetails ? 'Hide Details ▴' : 'Deep Forensics ▾'}
+                    </button>
+                  </div>
                 </div>
 
                 {showDetails ? (
@@ -757,8 +813,16 @@ export function App() {
               </div>
               <div className="v-between" style={{ fontSize: 10.5 }}>
                 <span className="muted">Click row to audit · check up to 3 to compare</span>
-                <button type="button" className="button primary" onClick={() => { setBenchTab('compare'); openOrFocus('benchmarks'); }}>
-                  Compare ({comparePrograms.length}) →
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => {
+                    for (const p of comparePrograms) addArenaEntry(indexedToArenaEntry(p));
+                    setBenchTab('programs');
+                    openOrFocus('benchmarks');
+                  }}
+                >
+                  Open in Arena ({comparePrograms.length}) →
                 </button>
               </div>
             </div>
@@ -818,95 +882,37 @@ export function App() {
           </WindowFrame>
         ) : null}
 
-        {/* WINDOW 5: BENCHMARKS (1-BAR-PER-PROVER GRAPHS + COMPARE + PROVERS) */}
+        {/* WINDOW 5: INTERACTIVE BENCHMARK ARENA (AGNOSTIC PROGRAMS + VM/JIT + PROVERS) */}
         {windows.benchmarks.open ? (
           <WindowFrame
-            title="Benchmarks — CU, ELF Size & Prover Matrix"
+            title="Benchmark Arena — Agnostic sBPF, Compilers & VM/JIT vs Agave"
             desktop={makeDesktop('benchmarks')}
             note={
               <div className="v-tabs" role="tablist">
-                <button type="button" className={`button${benchTab === 'graphs' ? ' primary' : ''}`} onClick={() => setBenchTab('graphs')}>CU &amp; ELF Graphs</button>
-                <button type="button" className={`button${benchTab === 'compare' ? ' primary' : ''}`} onClick={() => setBenchTab('compare')}>Compare ({comparePrograms.length})</button>
-                <button type="button" className={`button${benchTab === 'provers' ? ' primary' : ''}`} onClick={() => setBenchTab('provers')}>Provers ({PROVER_STACKS.length})</button>
+                <button type="button" className={`button${benchTab === 'programs' ? ' primary' : ''}`} onClick={() => setBenchTab('programs')}>
+                  Program Arena ({arenaEntries.length})
+                </button>
+                <button type="button" className={`button${benchTab === 'vms' ? ' primary' : ''}`} onClick={() => setBenchTab('vms')}>
+                  VM / JIT Arena
+                </button>
+                <button type="button" className={`button${benchTab === 'provers' ? ' primary' : ''}`} onClick={() => setBenchTab('provers')}>
+                  Provers ({PROVER_STACKS.length})
+                </button>
               </div>
             }
           >
-            {benchTab === 'graphs' ? (
-              <div className="v-stack" style={{ gap: 10 }}>
-                <BarChart
-                  title="Mean Compute Units — 14-Op Financial Suite (1 Bar per Compiler)"
-                  subtitle="Published 140k LiteSVM inputs · lower is better"
-                  rows={CU_BENCHMARK_ROWS}
-                />
-                <BarChart
-                  title="Minimal SPL Token / Vault ELF Size (1 Bar per Toolchain)"
-                  subtitle="Verified measured / live Mainnet bytes"
-                  rows={ELF_BENCHMARK_ROWS}
-                />
-              </div>
-            ) : benchTab === 'compare' ? (
-              <div className="v-stack" style={{ gap: 10 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 8 }}>
-                  <BarChart
-                    title="ELF Footprint"
-                    subtitle="Lower = smaller surface"
-                    rows={comparePrograms.map((p) => ({
-                      label: p.name,
-                      sublabel: p.sbpfVersion,
-                      value: p.elfBytes,
-                      display: fmtBytes(p.elfBytes),
-                      tone: p.elfBytes === Math.min(...comparePrograms.map((x) => x.elfBytes)) ? 'emerald' : 'neutral',
-                    }))}
-                  />
-                  <BarChart
-                    title="PQC Score (0–5)"
-                    subtitle="5/5 = Live On-Chain PQC"
-                    maxOverride={5}
-                    rows={comparePrograms.map((p) => ({
-                      label: p.name,
-                      sublabel: p.pqc.status,
-                      value: Math.max(0.15, p.pqc.score),
-                      display: `${p.pqc.score}/5`,
-                      tone: pqcTone(p.pqc.score),
-                    }))}
-                  />
-                </div>
-                <div className="v-table-wrap">
-                  <table>
-                    <thead>
-                      <tr><th>Metric</th>{comparePrograms.map((p) => <th key={p.programId}>{p.name}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      <tr><td className="muted">Toolchain</td>{comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>{p.toolchain}</td>)}</tr>
-                      <tr><td className="muted">Immutability</td>{comparePrograms.map((p) => <td key={p.programId}><span className={`v-tag${p.immutable ? ' emerald' : ''}`}>{p.immutable ? 'IMMUTABLE' : 'MUTABLE'}</span></td>)}</tr>
-                      <tr><td className="muted">Slots / Writable</td>{comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>{p.instructionSlots.toLocaleString()} · {p.writableBytes} B</td>)}</tr>
-                      <tr><td className="muted">Syscalls</td>{comparePrograms.map((p) => <td key={p.programId} className="v-mono" style={{ fontSize: 10 }}>{p.syscallCount}</td>)}</tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <div className="v-table-wrap" style={{ maxHeight: 370, overflowY: 'auto' }}>
-                <table>
-                  <thead>
-                    <tr><th>Prover / Compiler</th><th>Paradigm</th><th>Axioms</th><th>Status</th></tr>
-                  </thead>
-                  <tbody>
-                    {PROVER_STACKS.map((s) => (
-                      <tr key={s.id}>
-                        <td style={{ whiteSpace: 'nowrap' }}>
-                          <a href={s.repo} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{s.name} ↗</a>
-                          <div className="v-mono muted" style={{ fontSize: 9.5 }}>{s.author}</div>
-                        </td>
-                        <td style={{ fontSize: 10.5 }}>{s.paradigm}</td>
-                        <td className="muted" style={{ fontSize: 10 }}>{s.axioms}</td>
-                        <td><span className={`v-tag${s.ratumStatus === 'PASSED' || s.ratumStatus === 'COMPATIBLE' ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{s.ratumStatus}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <BenchmarkArena
+              tab={benchTab}
+              programs={programs}
+              entries={arenaEntries}
+              onAddEntry={addArenaEntry}
+              onRemoveEntry={removeArenaEntry}
+              onInspectProgramId={(id) => {
+                const hit = programs.find((p) => p.programId === id);
+                if (hit) selectIndexed(hit);
+                else void runLiveInspect(id);
+              }}
+            />
           </WindowFrame>
         ) : null}
 
