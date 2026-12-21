@@ -186,7 +186,6 @@ export function App() {
 
   const openOrFocus = (id: VerifyWindowId) => {
     setMenuOpen(false);
-    setRpcOpen(false);
     setTopZ((z) => {
       const next = z + 1;
       setWindows((prev) => ({ ...prev, [id]: { ...prev[id], open: true, z: next } }));
