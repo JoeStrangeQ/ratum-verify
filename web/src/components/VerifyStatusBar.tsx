@@ -32,11 +32,11 @@ export function VerifyStatusBar({
         </span>
         <a
           className="status-bar-field status-bar-x-link v-mono"
-          href="https://ratum.xyz"
+          href="https://x.com/ratum_xyz"
           target="_blank"
           rel="noreferrer"
         >
-          ratum.xyz ↗
+          @ratum_xyz ↗
         </a>
         <div className="folder-dock" role="navigation" aria-label="Windows">
           {DOCK_ITEMS.map((item) => {

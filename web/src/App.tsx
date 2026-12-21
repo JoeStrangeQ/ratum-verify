@@ -48,8 +48,13 @@ interface FeedItem {
 const CONTRAST_CHIPS = [
   { label: 'Ratum · 3/5', id: 'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe' },
   { label: 'SPL Token · 3/5', id: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' },
+  { label: 'Squads v4 · 3/5', id: 'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf' },
+  { label: 'Kamino · 2/5', id: 'KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD' },
+  { label: 'Drift v2 · 2/5', id: 'dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH' },
+  { label: 'Pump.fun · 2/5', id: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P' },
   { label: 'Token-2022 · 1/5', id: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb' },
   { label: 'Jupiter v6 · 0/5', id: 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4' },
+  { label: 'Pyth · 0/5', id: 'rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ' },
 ];
 
 interface WinLayout {
@@ -377,6 +382,8 @@ export function App() {
 
   const cliLoopCmd = `node cli/bin/ratum-verify.mjs check . --bug-loop ./bug-loop-out`;
   const skillCmd = `curl -fsSL https://verify.ratum.xyz/SKILL.md -o ~/.agents/skills/ratum-verify/SKILL.md`;
+  const shareText = `Audited ${knownMeta ? knownMeta.name : shortKey(result.programId)} on Ratum Verify:\n• PQC: ${result.elf.pqc.score}/5 (${result.elf.pqc.status})\n• ${result.immutable ? 'IMMUTABLE' : 'MUTABLE'} · ${fmtBytes(result.elf.elfBytes)} (${result.elf.sbpfVersion}) · ${result.elf.syscallCount} syscalls\n\nAudits don't scale. Prove it: https://verify.ratum.xyz @ratum_xyz`;
+  const shareXUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
 
   return (
     <div className="shell shell-desktop">
@@ -415,6 +422,15 @@ export function App() {
 
           <div className="menubar-extras">
             <SoundToggle />
+            <a
+              className="button menubar-cta"
+              href="https://x.com/ratum_xyz"
+              target="_blank"
+              rel="noreferrer"
+              style={{ textDecoration: 'none' }}
+            >
+              @ratum_xyz ↗
+            </a>
             <div className="wallet">
               <button
                 type="button"
@@ -574,26 +590,35 @@ export function App() {
                 ) : null}
               </div>
 
-              {/* Step 2 & 3: Single Clean CLI + Agent Skill + Bug Loop Bar */}
-              <div className="v-pane v-stack" style={{ gap: 6, fontSize: 11 }}>
-                <div className="v-between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                  <strong>Run All Provers on Your Repo &amp; Report Compiler Bugs</strong>
-                  <span className="v-mono muted" style={{ fontSize: 9.5 }}>Lean 4 · AnTT · Rootbit Z3 · trjitt</span>
+              {/* Step 2 & 3: Ultra-Minimal Skill Strip + X Share CTA */}
+              <div className="v-pane v-between" style={{ gap: 8, flexWrap: 'wrap', fontSize: 10.5 }}>
+                <div className="v-stack" style={{ gap: 2, minWidth: 0, flex: 1 }}>
+                  <div className="v-row" style={{ gap: 6 }}>
+                    <strong>Agent Skill &amp; Bug Loop</strong>
+                    <a href="/SKILL.md" target="_blank" rel="noreferrer" className="v-mono muted" style={{ fontSize: 9.5 }}>
+                      SKILL.md ↗
+                    </a>
+                  </div>
+                  <code className="v-mono muted" style={{ fontSize: 9.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {cliLoopCmd}
+                  </code>
                 </div>
-                <code className="v-mono muted" style={{ fontSize: 10, wordBreak: 'break-all' }}>{cliLoopCmd}</code>
-                <div className="v-row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                  <button type="button" className="button primary" onClick={() => copyText('cli-loop', cliLoopCmd)}>
-                    {copiedKey === 'cli-loop' ? 'Copied CLI ✓' : 'Copy CLI Command'}
+                <div className="v-row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                  <button type="button" className="button" style={{ fontSize: 10 }} onClick={() => copyText('cli-loop', cliLoopCmd)}>
+                    {copiedKey === 'cli-loop' ? 'Copied ✓' : 'Copy CLI'}
                   </button>
-                  <button type="button" className="button" onClick={() => copyText('skill-install', skillCmd)}>
-                    {copiedKey === 'skill-install' ? 'Copied SKILL.md ✓' : 'Copy Agent SKILL.md'}
+                  <button type="button" className="button" style={{ fontSize: 10 }} onClick={() => copyText('skill-install', skillCmd)}>
+                    {copiedKey === 'skill-install' ? 'Copied ✓' : 'Copy Skill'}
                   </button>
-                  <button type="button" className="button" onClick={() => openOrFocus('bugs')}>
-                    Bug Loop ({BUG_FINDINGS.length}) →
-                  </button>
-                  <button type="button" className="button" onClick={() => openOrFocus('index')}>
-                    Index ({programs.length})
-                  </button>
+                  <a
+                    className="button primary"
+                    style={{ fontSize: 10, textDecoration: 'none' }}
+                    href={shareXUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Share on X ↗
+                  </a>
                 </div>
               </div>
             </div>
