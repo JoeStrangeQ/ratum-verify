@@ -51,11 +51,27 @@ test('analyzeElf flags embedded Ed25519SigVerify precompile as 0/5 CLASSICAL-LOC
   assert.ok(info.pqc.findings.some((f) => f.name === 'Ed25519SigVerify'));
 });
 
-test('auditLeanHygiene passes with 0 findings on Ratum Lean source', () => {
-  const res = auditLeanHygiene('/Users/clawd/orca/projects/ratum/Ratum');
-  assert.equal(res.status, 'passed');
-  assert.equal(res.findings.length, 0);
-  assert.ok(res.filesScanned >= 5);
+test('auditLeanHygiene passes on clean Lean source and flags sorry/axiom violations', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-lean-hygiene-'));
+  try {
+    const cleanDir = path.join(tmp, 'clean');
+    const dirtyDir = path.join(tmp, 'dirty');
+    fs.mkdirSync(cleanDir);
+    fs.mkdirSync(dirtyDir);
+    fs.writeFileSync(path.join(cleanDir, 'Proof.lean'), 'theorem ok : 1 + 1 = 2 := rfl\n');
+    fs.writeFileSync(path.join(dirtyDir, 'Bad.lean'), 'axiom cheat : False\ntheorem bad : False := by sorry\n');
+
+    const cleanRes = auditLeanHygiene(cleanDir);
+    assert.equal(cleanRes.status, 'passed');
+    assert.equal(cleanRes.findings.length, 0);
+    assert.equal(cleanRes.filesScanned, 1);
+
+    const dirtyRes = auditLeanHygiene(dirtyDir);
+    assert.equal(dirtyRes.status, 'failed');
+    assert.ok(dirtyRes.findings.length >= 2);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('auditSupplyChain flags unpinned git deps in Cargo.toml', () => {
