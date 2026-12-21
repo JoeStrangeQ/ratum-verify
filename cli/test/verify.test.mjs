@@ -179,7 +179,7 @@ test('auditPqSource catches off-curve, 1232B wire cap, and legacy ComputeBudget 
 });
 
 test('validateBenchSubmission accepts Edgenet PQC-NATIVE submissions and rejects untrusted rpcUrl', async () => {
-  for (const name of ['solana-pq-recovery-vault.json', 'solana-pq-oracle-quorum.json']) {
+  for (const name of ['solana-pq-recovery-vault.json', 'solana-pq-oracle-quorum.json', 'solana-pq-multisig-treasury.json']) {
     const p = path.resolve(import.meta.dirname, '../../benchmarks/submissions', name);
     const data = JSON.parse(fs.readFileSync(p, 'utf8'));
     const ok = await validateBenchSubmission(data, { verifyChain: false });

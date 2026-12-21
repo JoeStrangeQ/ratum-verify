@@ -1,0 +1,51 @@
+{
+  "schema": "ratum-bench/v1",
+  "provenance": "AUTHOR-REPORTED",
+  "generatedAt": "2026-12-21T13:37:04.643Z",
+  "source": {
+    "repo": "https://github.com/0xNyk/solana-pq-multisig-treasury",
+    "commitSha": "b06d3dec64022e47e1a9c1c7959c7eb0ab001380",
+    "reproCommand": "node cli/bin/ratum-verify.mjs check BqtcDdRuXQ9cGxqEZL9YTSwMXLqRELHostV7rvbnf8y5 --rpc https://edgenet.solana.com --local target/deploy/solana_pq_multisig_treasury_program.so",
+    "hardware": "Solana Edgenet (slot 1699620) + linux-x64 (Mollusk-SVM)"
+  },
+  "entries": [
+    {
+      "id": "BqtcDdRuXQ9cGxqEZL9YTSwMXLqRELHostV7rvbnf8y5",
+      "label": "Solana PQ Multisig Treasury (WOTS+)",
+      "source": "on-chain",
+      "cluster": "edgenet",
+      "rpcUrl": "https://edgenet.solana.com",
+      "programId": "BqtcDdRuXQ9cGxqEZL9YTSwMXLqRELHostV7rvbnf8y5",
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Rust / Pinocchio (no_std) + Lean 4",
+      "immutable": false,
+      "elfBytes": 32048,
+      "instructionSlots": 3835,
+      "textBytes": 30680,
+      "writableBytes": 848,
+      "syscallCount": 7,
+      "syscalls": [
+        "sol_get_sysvar",
+        "sol_invoke_signed_c",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "rentSol": 0.224258,
+      "cu": 73882,
+      "instruction": "approve_proposal_2of3",
+      "sha256": "aca52aebc631794db0c462b114b7a4af599dff091ab4a031fdd1cc4b5c8eeb4f",
+      "pqc": {
+        "score": 5,
+        "maxScore": 5,
+        "tier": "P5",
+        "status": "PQC-NATIVE",
+        "summary": "Verifies M-of-N height-3 Merkle WOTS+ multisig quorums (atomic 2-of-3 at 73,882 CU / 1,568 B TxV2, atomic 3-of-5 at 179,533 CU / 2,226 B TxV2, legacy 3-of-5 at 897 B/tx, 1,001 CU ExecuteProposal) on-chain via stock sol_sha256 (12 Lean 4.36.0 proofs, 0 sorry).",
+        "findings": []
+      }
+    }
+  ],
+  "vmRuns": []
+}
