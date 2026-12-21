@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-21T16:50:47.206Z",
+  "updatedAt": "2026-12-21T20:30:44.168Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -33,10 +33,10 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 1,
-      "pushedAt": "2026-12-21T16:16:18Z",
-      "latestSha": "8c783cc",
-      "latestMsg": "Merge pull request #5 from 0xNyk/feat/constellation-readiness",
-      "latestDate": "2026-12-21T16:16:18Z"
+      "pushedAt": "2026-12-21T20:24:09Z",
+      "latestSha": "5c429ff",
+      "latestMsg": "Merge pull request #9 from 0xNyk/data/refresh-pq-proposals",
+      "latestDate": "2026-12-21T20:24:09Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 90,
-      "pushedAt": "2026-12-21T16:27:20Z",
-      "latestSha": "2c5d6e8",
-      "latestMsg": "docs(DataLenBoundsSound): align DataLenCheckedArtifact docstring verbatim with StmtAcces",
-      "latestDate": "2026-12-21T16:26:58Z"
+      "pushedAt": "2026-12-21T20:18:53Z",
+      "latestSha": "20339d6",
+      "latestMsg": "Svm.Checker: fix ImplInAudit Except _ Db guard-helper bypass (#171)",
+      "latestDate": "2026-12-21T20:16:33Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -92,11 +92,11 @@
       "track": "Lean 4 DSL",
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
-      "stars": 25,
-      "pushedAt": "2026-12-21T16:43:46Z",
-      "latestSha": "161e0dd",
-      "latestMsg": "docs(oracles): qualify EwmaLive/AgaveTxBounds and escape bitwise OR in AUDIT.md (#267 P1",
-      "latestDate": "2026-12-21T16:43:42Z"
+      "stars": 26,
+      "pushedAt": "2026-12-21T20:23:36Z",
+      "latestSha": "97abf93",
+      "latestMsg": "audit(#291): share single SPL v1 witness via VaultBookBody and sync AUDIT.md",
+      "latestDate": "2026-12-21T20:23:31Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 28657,
+      "stars": 29097,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -140,7 +140,7 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 45,
+      "stars": 48,
       "pushedAt": "2026-12-21T11:18:14Z",
       "latestSha": "ec5fd4d",
       "latestMsg": "Track aggregate developer actions and add private Rootbit adoption dashboard (#25)",
@@ -152,11 +152,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 1,
-      "pushedAt": "2026-12-21T16:50:24Z",
-      "latestSha": "f628866",
-      "latestMsg": "Merge pull request #116 from Solizardking/cursor/verify-artifact-35ec",
-      "latestDate": "2026-12-21T16:44:21Z"
+      "stars": 2,
+      "pushedAt": "2026-12-21T20:22:15Z",
+      "latestSha": "a626333",
+      "latestMsg": "Merge pull request #125 from Solizardking/cursor/idl-export-client-bench-ed35",
+      "latestDate": "2026-12-21T20:10:54Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -165,75 +165,66 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-20T23:00:20Z",
-      "latestSha": "8246782",
-      "latestMsg": "Support growable direct-mapping stores in x64 translation and refresh README",
-      "latestDate": "2026-12-20T23:00:19Z"
+      "pushedAt": "2026-12-21T18:18:36Z",
+      "latestSha": "07b430f",
+      "latestMsg": "Regenerate EXTERNAL_COLLABORATORS.md for current presets, GPU stack, and 37.9k-theorem a",
+      "latestDate": "2026-12-21T18:18:34Z"
     }
   ],
   "openPrs": [
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 115,
-      "title": "Add crust cu-report for static sBPF ELF CU profiling",
+      "number": 126,
+      "title": "Bridge rootbit-abi-1 clients and join-aware sBPF peepholes",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/115",
-      "updatedAt": "2026-12-21T16:50:30Z"
+      "url": "https://github.com/Solizardking/Crust/pull/126",
+      "updatedAt": "2026-12-21T20:27:17Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1575,
-      "title": "antt: remove the folders that the cli_interface tests leave",
-      "author": "melnykai",
-      "url": "https://github.com/anthropics/rattle/pull/1575",
-      "updatedAt": "2026-12-21T16:50:26Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 113,
-      "title": "Polish Solana/SVM developer docs and add unified crust build",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/113",
-      "updatedAt": "2026-12-21T16:49:32Z"
+      "number": 1611,
+      "title": "Fix/dns cname rdata boundary - reject malformed CNAME records with trailing RDATA bytes",
+      "author": "rohanrrk",
+      "url": "https://github.com/anthropics/rattle/pull/1611",
+      "updatedAt": "2026-12-21T19:44:27Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1588,
-      "title": "antt: keep multi.py and libtwins.py from leaving __pycache__",
-      "author": "melnykai",
-      "url": "https://github.com/anthropics/rattle/pull/1588",
-      "updatedAt": "2026-12-21T16:49:23Z"
+      "number": 1610,
+      "title": "Base/upstream initial release",
+      "author": "rohanrrk",
+      "url": "https://github.com/anthropics/rattle/pull/1610",
+      "updatedAt": "2026-12-21T19:39:36Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1579,
-      "title": "SO, I REFUSE THAT FUTURE",
-      "author": "kirkchinese",
-      "url": "https://github.com/anthropics/rattle/pull/1579",
-      "updatedAt": "2026-12-21T16:48:48Z"
+      "number": 1609,
+      "title": "optimization using NAGIEV and fixing the LICENSE",
+      "author": "ISan12",
+      "url": "https://github.com/anthropics/rattle/pull/1609",
+      "updatedAt": "2026-12-21T19:10:59Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1580,
-      "title": "大家好啊，我是说的达奥里",
-      "author": "CreeperMPG",
-      "url": "https://github.com/anthropics/rattle/pull/1580",
-      "updatedAt": "2026-12-21T16:45:30Z"
+      "number": 1607,
+      "title": "fix(antt-tactics): do not keep an omega lemma match that a spent clock cut short",
+      "author": "mitre88",
+      "url": "https://github.com/anthropics/rattle/pull/1607",
+      "updatedAt": "2026-12-21T19:07:19Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1571,
-      "title": "Full Windows And Liunx Compat And Fix All Issues And Merge All Byte Codes",
-      "author": "XiaofanDelta",
-      "url": "https://github.com/anthropics/rattle/pull/1571",
-      "updatedAt": "2026-12-21T14:50:23Z"
+      "number": 1605,
+      "title": "stage0: resolve a large crate's imports one round per process, and say what the bootstrap's memory w",
+      "author": "Fernand0Devel0per",
+      "url": "https://github.com/anthropics/rattle/pull/1605",
+      "updatedAt": "2026-12-21T18:43:33Z"
     },
     {
       "repo": "blueshift-gg/sbpf",
