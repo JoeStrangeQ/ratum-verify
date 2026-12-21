@@ -1,0 +1,31 @@
+{
+  "schema": "ratum-bench/v1",
+  "provenance": "LIVE-RPC",
+  "generatedAt": "2026-12-21T12:23:16.060Z",
+  "source": {
+    "repo": "https://github.com/JoeStrangeQ/ratum",
+    "commitSha": "24c1de3",
+    "reproCommand": "node cli/bin/ratum-verify.mjs check raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe --local build/ratum.so",
+    "hardware": "Solana Mainnet-Beta (slot 481340165) + darwin-arm64"
+  },
+  "entries": [
+    {
+      "id": "raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe",
+      "label": "Ratum Vault (Lean 4)",
+      "source": "on-chain",
+      "programId": "raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe",
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Lean 4 (lean-svm)",
+      "immutable": true,
+      "elfBytes": 9880,
+      "instructionSlots": 1143,
+      "writableBytes": 0,
+      "syscallCount": 6,
+      "rentSol": 0.069969,
+      "cu": 735,
+      "instruction": "vault_withdraw",
+      "sha256": "52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81"
+    }
+  ],
+  "vmRuns": []
+}

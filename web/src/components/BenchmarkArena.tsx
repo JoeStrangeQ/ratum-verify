@@ -5,6 +5,7 @@ import {
   CU_BENCHMARK_ROWS,
   ELF_BENCHMARK_ROWS,
   VM_RUNTIME_ARENA,
+  type ProvenanceTier,
   type VmRuntimeBench,
 } from '../data/benchmarks';
 import { PROVER_STACKS } from '../data/provers';
@@ -65,6 +66,16 @@ function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`;
   return `${(n / (1024 * 1024)).toFixed(2)} MiB`;
+}
+
+function provenanceTone(p: ProvenanceTier): 'emerald' | 'amber' {
+  return p === 'AUTHOR-REPORTED' ? 'amber' : 'emerald';
+}
+
+function sourceToProvenance(s: ArenaEntry['source']): ProvenanceTier {
+  if (s === 'indexed' || s === 'on-chain') return 'LIVE-RPC';
+  if (s === 'local-elf') return 'LOCAL-MEASURED';
+  return 'AUTHOR-REPORTED';
 }
 
 function pqcTone(score: number): 'emerald' | 'amber' | 'crimson' {
@@ -282,6 +293,7 @@ export function BenchmarkArena({
               name: v.name,
               author: v.author || 'Imported Run',
               paradigm: v.paradigm || 'Custom VM/JIT',
+              provenance: v.provenance === 'CLEAN-ROOM-CI' || v.provenance === 'LOCAL-MEASURED' ? v.provenance : 'AUTHOR-REPORTED',
               relativeToAgave: typeof v.relativeToAgave === 'number' ? v.relativeToAgave : null,
               relativeDisplay:
                 v.relativeDisplay ||
@@ -387,6 +399,7 @@ export function BenchmarkArena({
             <thead>
               <tr>
                 <th>VM / JIT Runtime</th>
+                <th>Provenance</th>
                 <th>vs Agave JIT</th>
                 <th>Consensus Parity</th>
                 <th>Proof Boundary</th>
@@ -402,6 +415,9 @@ export function BenchmarkArena({
                       <strong style={{ fontSize: 11 }}>{v.name}</strong>
                     )}
                     <div className="v-mono muted" style={{ fontSize: 9.5 }}>{v.paradigm}</div>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <span className={`v-tag ${provenanceTone(v.provenance)}`} style={{ fontSize: 9 }}>{v.provenance}</span>
                   </td>
                   <td className="v-mono" style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>{v.relativeDisplay}</td>
                   <td style={{ fontSize: 10 }}>{v.consensusParity}</td>
@@ -533,6 +549,7 @@ export function BenchmarkArena({
           <thead>
             <tr>
               <th>Program</th>
+              <th>Source</th>
               <th>ELF / Slots</th>
               <th>Syscalls</th>
               <th>Rent</th>
@@ -544,6 +561,7 @@ export function BenchmarkArena({
           <tbody>
             {sortedEntries.map((e) => {
               const isBase = activeBaseline?.id === e.id;
+              const prov = sourceToProvenance(e.source);
               return (
                 <tr key={e.id}>
                   <td style={{ whiteSpace: 'nowrap' }}>
@@ -561,6 +579,9 @@ export function BenchmarkArena({
                       <strong style={{ fontSize: 11 }}>{e.label}</strong>
                     )}
                     <div className="v-mono muted" style={{ fontSize: 9 }}>{e.toolchain} · {e.sbpfVersion}</div>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <span className={`v-tag ${provenanceTone(prov)}`} style={{ fontSize: 8.5 }}>{prov}</span>
                   </td>
                   <td className="v-mono" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>
                     {fmtBytes(e.elfBytes)} · {e.instructionSlots.toLocaleString()}
@@ -621,13 +642,13 @@ export function BenchmarkArena({
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 8 }}>
               <BarChart
-                title="Published 14-Op Financial Suite (CU)"
-                subtitle="140k LiteSVM inputs · 1 bar per compiler"
+                title="14-Op Financial Suite (AUTHOR-REPORTED)"
+                subtitle="140k LiteSVM inputs · awaiting Ratum clean-room CI re-run"
                 rows={CU_BENCHMARK_ROWS}
               />
               <BarChart
-                title="Minimal SPL / Vault ELF Size"
-                subtitle="Verified measured / live Mainnet bytes"
+                title="Published & Live ELF Footprints (Mixed Scope)"
+                subtitle="Scope varies by program — see provenance tag per row"
                 rows={ELF_BENCHMARK_ROWS}
               />
             </div>
@@ -636,6 +657,7 @@ export function BenchmarkArena({
                 <thead>
                   <tr>
                     <th>Compiler</th>
+                    <th>Provenance</th>
                     <th>Proof Engine</th>
                     <th>Vault / Suite CU</th>
                     <th>Minimal ELF</th>
@@ -646,8 +668,11 @@ export function BenchmarkArena({
                   {COMPILER_IX_MATRIX.map((r) => (
                     <tr key={r.compiler}>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        <strong style={{ fontSize: 10.5 }}>{r.compiler}</strong>
+                        <a href={r.sourceUrl} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 10.5 }}>{r.compiler} ↗</a>
                         <div className="v-mono muted" style={{ fontSize: 9 }}>{r.toolchain}</div>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span className={`v-tag ${provenanceTone(r.provenance)}`} style={{ fontSize: 8.5 }}>{r.provenance}</span>
                       </td>
                       <td style={{ fontSize: 10 }}>{r.proofEngine}</td>
                       <td className="v-mono" style={{ fontSize: 10 }}>{r.withdrawCu !== 'Open PR' ? r.withdrawCu : r.suiteMeanCu}</td>

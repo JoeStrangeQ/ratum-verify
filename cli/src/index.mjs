@@ -7,6 +7,7 @@ import { DEFAULT_MAINNET_RPC, inspectOnChainProgram } from './rpc.mjs';
 
 export { analyzeElf, detectSbpfVersion, sha256Hex } from './elf.mjs';
 export { BENCH_SCHEMA, estimateProgramDataRentSol, formatBenchmarkTable, runBenchmarkSuite } from './bench.mjs';
+export { ALLOWED_PROVENANCE, validateBenchSubmission } from './validate-bench.mjs';
 export { DEFAULT_DEVNET_RPC, DEFAULT_MAINNET_RPC, inspectOnChainProgram } from './rpc.mjs';
 export { auditLeanHygiene, runLocalProvers, UPSTREAM_PROVERS, writeUpstreamBugPackets } from './provers.mjs';
 export { decodeBase58, encodeBase58, isValidPubkey } from './base58.mjs';

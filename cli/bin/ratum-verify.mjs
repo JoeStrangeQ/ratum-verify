@@ -7,6 +7,7 @@ import {
   formatBenchmarkTable,
   formatBugReportMarkdown,
   runBenchmarkSuite,
+  validateBenchSubmission,
   writeUpstreamBugPackets,
 } from '../src/index.mjs';
 
@@ -17,6 +18,7 @@ Usage:
   ratum-verify check <PROGRAM_ID | file.so | repo_dir> [options]
   ratum-verify pqc   <PROGRAM_ID | file.so> [options]
   ratum-verify bench <PROGRAM_ID | file.so> [more targets...] [options]
+  ratum-verify validate-bench <file.json> [--verify-chain]
 
 Options:
   --rpc <URL>         Solana JSON-RPC URL (default: Mainnet)
@@ -27,6 +29,7 @@ Options:
   --label <name>      Optional display label for bench target (repeatable)
   --cu <number>       Attach measured Agave/Mollusk CU for first bench target
   --ix <name>         Optional instruction label for --cu (e.g. withdraw)
+  --verify-chain      Verify live Mainnet ELF SHA-256 parity during validate-bench
   --report <file.md>  Write upstream compiler/program findings Markdown report
   --bug-loop <dir>    Emit structured upstream ISSUE.md + PR_TEMPLATE.md + repro/ packets per failed prover
   --json              Output raw JSON to stdout
@@ -46,6 +49,7 @@ function parseArgs(argv) {
     out: null,
     cu: null,
     ix: null,
+    verifyChain: false,
     report: null,
     bugLoop: null,
     json: false,
@@ -57,6 +61,8 @@ function parseArgs(argv) {
       args.help = true;
     } else if (a === '--json') {
       args.json = true;
+    } else if (a === '--verify-chain') {
+      args.verifyChain = true;
     } else if (a === '--devnet') {
       args.rpc = DEFAULT_DEVNET_RPC;
     } else if (a === '--rpc' && argv[i + 1]) {
@@ -133,6 +139,24 @@ if (args.help || !args.cmd || !args.target) {
 }
 
 try {
+  if (args.cmd === 'validate-bench') {
+    const raw = JSON.parse(fs.readFileSync(args.target, 'utf8'));
+    const res = await validateBenchSubmission(raw, {
+      verifyChain: args.verifyChain,
+      rpcUrl: args.rpc,
+    });
+    if (args.json) {
+      console.log(JSON.stringify(res, null, 2));
+    } else if (res.valid) {
+      console.log(`VALID ratum-bench/v1 ✓ (${raw.provenance}) — ${args.target}`);
+      for (const w of res.warnings) console.log(`  [WARN] ${w}`);
+    } else {
+      console.error(`INVALID ratum-bench/v1 ✗ — ${args.target}`);
+      for (const e of res.errors) console.error(`  [ERR] ${e}`);
+    }
+    process.exit(res.valid ? 0 : 1);
+  }
+
   if (args.cmd === 'bench') {
     const suite = await runBenchmarkSuite({
       targets: args.targets,

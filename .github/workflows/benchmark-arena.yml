@@ -1,0 +1,36 @@
+name: Benchmark Arena Clean-Room Gate
+
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/**'
+      - 'cli/**'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-arena:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean-room checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run CLI verification & validator unit tests
+        working-directory: cli
+        run: npm test
+
+      - name: Validate all benchmark submissions with live Mainnet SHA-256 parity
+        run: node cli/scripts/validate-all-submissions.mjs --verify-chain
+
+      - name: Verify web build (TypeScript + Vite)
+        working-directory: web
+        run: npm ci && npm run build

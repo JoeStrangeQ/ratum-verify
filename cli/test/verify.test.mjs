@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, decodeBase58, encodeBase58, estimateProgramDataRentSol, isValidPubkey, runBenchmarkSuite, validateBenchSubmission, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -114,4 +114,22 @@ test('runBenchmarkSuite emits canonical ratum-bench/v1 JSON for any local .so bi
   assert.equal(suite.entries[0].instructionSlots, 1143);
   assert.equal(suite.entries[0].cu, 735);
   assert.equal(suite.entries[0].rentSol, estimateProgramDataRentSol(9880));
+});
+
+test('validateBenchSubmission accepts valid reference submission and rejects unverified CLEAN-ROOM-CI claims', async () => {
+  const refPath = path.resolve(import.meta.dirname, '../../benchmarks/submissions/ratum-vault-lean4.json');
+  const ref = JSON.parse(fs.readFileSync(refPath, 'utf8'));
+  const ok = await validateBenchSubmission(ref, { verifyChain: false });
+  assert.equal(ok.valid, true, ok.errors.join('; '));
+
+  // Forged CLEAN-ROOM-CI claim without GitHub Actions URL + bad SHA must fail
+  const forged = {
+    schema: 'ratum-bench/v1',
+    provenance: 'CLEAN-ROOM-CI',
+    source: { repo: 'foo/bar', commitSha: 'not-hex', reproCommand: 'make', hardware: 'x86' },
+    entries: [{ label: 'Fake', elfBytes: 100, instructionSlots: 10, sha256: 'short' }],
+  };
+  const bad = await validateBenchSubmission(forged, { verifyChain: false });
+  assert.equal(bad.valid, false);
+  assert.ok(bad.errors.length >= 3);
 });

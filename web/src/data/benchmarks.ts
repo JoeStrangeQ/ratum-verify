@@ -1,18 +1,21 @@
 import type { BarRow } from '../components/BarChart';
 
-// Strictly ONE bar per compiler / prover — zero duplicates, only verified true numbers.
+export type ProvenanceTier = 'LIVE-RPC' | 'CLEAN-ROOM-CI' | 'LOCAL-MEASURED' | 'AUTHOR-REPORTED';
+
+// Strictly ONE bar per compiler / prover — zero duplicates, explicit provenance on every row.
 export const CU_BENCHMARK_ROWS: BarRow[] = [
-  { label: 'Rootbit 2.5', sublabel: '14-op mean · 140k LiteSVM inputs (published)', value: 237.245, display: '237.2 CU', tone: 'emerald' },
-  { label: 'Sated', sublabel: '14-op mean · 140k LiteSVM inputs (published)', value: 752.063, display: '752.1 CU', tone: 'amber' },
-  { label: 'Rattle (Anthropic)', sublabel: '14-op mean · 140k LiteSVM inputs (published)', value: 835.423, display: '835.4 CU', tone: 'neutral' },
+  { label: 'CRUST (50cf13d)', sublabel: '14-op finance · 140k LiteSVM · AUTHOR-REPORTED (Solizardking/Crust)', value: 154.41, display: '154.4 CU', tone: 'emerald' },
+  { label: 'Rootbit 2.5', sublabel: '14-op finance · 140k LiteSVM · AUTHOR-REPORTED (SrMessiSOL/rootbit)', value: 237.245, display: '237.2 CU', tone: 'emerald' },
+  { label: 'Sated', sublabel: '14-op finance · 140k LiteSVM · AUTHOR-REPORTED (rootbit suite)', value: 752.063, display: '752.1 CU', tone: 'amber' },
+  { label: 'Rattle (Anthropic)', sublabel: '14-op finance · 140k LiteSVM · AUTHOR-REPORTED (rootbit suite)', value: 835.423, display: '835.4 CU', tone: 'neutral' },
 ];
 
 export const ELF_BENCHMARK_ROWS: BarRow[] = [
-  { label: 'CRUST', sublabel: 'SPL transfer · published', value: 880, display: '880 B', tone: 'emerald' },
-  { label: 'Rootbit 2.5', sublabel: 'Withdraw ELF --compact-errors · measured', value: 3200, display: '3,200 B', tone: 'emerald' },
-  { label: 'Lean 4 (lean-svm)', sublabel: 'Full Init+Withdraw Vault · live Mainnet', value: 9880, display: '9,880 B', tone: 'emerald' },
-  { label: 'Pinocchio (Rust)', sublabel: 'SPL Token · live Mainnet', value: 108600, display: '108.6 KiB', tone: 'neutral' },
-  { label: 'Anchor (Rust)', sublabel: 'Squads v4 · live Mainnet', value: 980176, display: '980.2 KiB', tone: 'amber' },
+  { label: 'CRUST (CTC1 transfer)', sublabel: 'AUTHOR-REPORTED (Crust@50cf13d) · narrow transfer scope', value: 880, display: '880 B', tone: 'amber' },
+  { label: 'Rootbit 2.5 (Withdraw)', sublabel: 'LOCAL-MEASURED (--compact-errors) · withdraw-only scope', value: 3200, display: '3,200 B', tone: 'emerald' },
+  { label: 'Lean 4 (Ratum Vault)', sublabel: 'LIVE-RPC (sha256:52063a…) · full Init+Withdraw vault', value: 9880, display: '9,880 B', tone: 'emerald' },
+  { label: 'Pinocchio (SPL Token)', sublabel: 'LIVE-RPC (sha256:8190d3…) · full SPL Token program', value: 108600, display: '108.6 KiB', tone: 'neutral' },
+  { label: 'Anchor (Squads v4)', sublabel: 'LIVE-RPC (sha256:ae9587…) · full multisig program', value: 980176, display: '980.2 KiB', tone: 'neutral' },
 ];
 
 // Layer B: Verified & Experimental VM / JIT Runtimes vs Agave JIT (1.00x baseline).
@@ -22,6 +25,7 @@ export interface VmRuntimeBench {
   name: string;
   author: string;
   paradigm: string;
+  provenance: ProvenanceTier;
   /** End-to-end replay multiplier vs Agave JIT (1.00 = Agave JIT baseline; null = open benchmark slot) */
   relativeToAgave: number | null;
   relativeDisplay: string;
@@ -39,6 +43,7 @@ export const VM_RUNTIME_ARENA: VmRuntimeBench[] = [
     name: 'Agave JIT (solana-rbpf)',
     author: 'Anza / Solana',
     paradigm: 'Unproved Rust x86-64/ARM64 JIT',
+    provenance: 'AUTHOR-REPORTED',
     relativeToAgave: 1.0,
     relativeDisplay: '1.00× (baseline)',
     corpus: '16 consecutive Mainnet blocks · 4,710 txs',
@@ -53,6 +58,7 @@ export const VM_RUNTIME_ARENA: VmRuntimeBench[] = [
     name: 'Rattlesnake (Hybrid Rattle)',
     author: 'Rattlesnake Research',
     paradigm: 'Rattle-verified hybrid SVM runtime',
+    provenance: 'AUTHOR-REPORTED',
     relativeToAgave: 1.0901,
     relativeDisplay: '1.09× (+9.01% median)',
     corpus: '16 Mainnet blocks · 4,710 txs (1,491 fails)',
@@ -66,12 +72,13 @@ export const VM_RUNTIME_ARENA: VmRuntimeBench[] = [
     name: 'trjitt (Lean 4 JIT)',
     author: 'emberian / @dreggnet',
     paradigm: 'Lean 4 proved sBPF → native JIT',
+    provenance: 'LOCAL-MEASURED',
     relativeToAgave: null,
     relativeDisplay: '0.071 ms compile (replay: Open PR)',
-    corpus: '1,143-slot sBPF v3 ELF (ARM64 + x86-64)',
+    corpus: '1,143-slot Ratum sBPF v3 ELF (ARM64 + x86-64)',
     consensusParity: 'Bit-exact dual-ISA JIT pass',
     proofBoundary: 'Lean 4 ISA translation equivalence',
-    notes: 'Proves JIT codegen matches external ISA specs directly; open slot for paired 16-block replay.',
+    notes: 'Measured directly by Ratum on build/ratum.so; open slot for paired 16-block Agave replay.',
     tone: 'emerald',
     sourceUrl: 'https://github.com/emberian/trjitt',
   },
@@ -80,6 +87,7 @@ export const VM_RUNTIME_ARENA: VmRuntimeBench[] = [
     name: 'Firedancer fd_vm',
     author: 'Jump Crypto',
     paradigm: 'Hand-tuned C sBPF VM/JIT',
+    provenance: 'AUTHOR-REPORTED',
     relativeToAgave: null,
     relativeDisplay: 'Open PR (paired replay)',
     corpus: 'Submit ratum-bench/v1 JSON',
@@ -91,10 +99,12 @@ export const VM_RUNTIME_ARENA: VmRuntimeBench[] = [
   },
 ];
 
-// Layer A: Canonical Multi-Instruction Compiler Matrix (verified numbers only; null = Open PR).
+// Layer A: Canonical Multi-Instruction Compiler Matrix (verified numbers only; explicit provenance).
 export interface CompilerIxRow {
   compiler: string;
   toolchain: string;
+  provenance: ProvenanceTier;
+  sourceUrl: string;
   proofEngine: string;
   withdrawCu: string;
   suiteMeanCu: string;
@@ -106,54 +116,66 @@ export const COMPILER_IX_MATRIX: CompilerIxRow[] = [
   {
     compiler: 'Lean 4 (lean-svm)',
     toolchain: 'aeyakovenko/lean-svm',
+    provenance: 'LIVE-RPC',
+    sourceUrl: 'https://github.com/JoeStrangeQ/ratum',
     proofEngine: 'Lean 4 kernel (0 sorry)',
     withdrawCu: '735 CU (Mainnet)',
-    suiteMeanCu: 'Open PR',
+    suiteMeanCu: '5,931 CU (rootbit 4k)',
     minimalElf: '9,880 B (Init+Withdraw)',
     tcb: 'Lean kernel + Agave JIT',
   },
   {
     compiler: 'Rootbit 2.5',
-    toolchain: 'SrMessiSOL/rootbit',
+    toolchain: 'SrMessiSOL/rootbit@ec5fd4d',
+    provenance: 'LOCAL-MEASURED',
+    sourceUrl: 'https://github.com/SrMessiSOL/rootbit/blob/ec5fd4d/integrated/random/REPORT.md',
     proofEngine: 'Z3 SMT + --equivalence',
     withdrawCu: '9/9 Z3 props',
-    suiteMeanCu: '237.2 CU (14-op)',
+    suiteMeanCu: '237.2 CU (14-op) · 3,120 (4k)',
     minimalElf: '3,200 B (Withdraw)',
     tcb: 'Z3 SMT + Agave JIT',
   },
   {
     compiler: 'AnTT / Rattle',
     toolchain: 'anthropics/rattle + svm-antt',
+    provenance: 'LOCAL-MEASURED',
+    sourceUrl: 'https://github.com/aeyakovenko/svm-antt',
     proofEngine: 'Dependent types (0 holes)',
     withdrawCu: '47/47 decls (0.49s)',
-    suiteMeanCu: '835.4 CU (14-op)',
+    suiteMeanCu: '835.4 CU (14-op · auth)',
     minimalElf: 'Open PR',
     tcb: 'Rattle checker + Agave JIT',
   },
   {
     compiler: 'CRUST',
-    toolchain: 'Solizardking/Crust',
-    proofEngine: 'Zero-dep minimal sBPF',
-    withdrawCu: 'Open PR',
-    suiteMeanCu: 'Open PR',
-    minimalElf: '880 B (SPL transfer)',
-    tcb: 'Rust/CRUST + Agave JIT',
+    toolchain: 'Solizardking/Crust@50cf13d',
+    provenance: 'AUTHOR-REPORTED',
+    sourceUrl: 'https://github.com/Solizardking/Crust/blob/50cf13d/benchmarks/ctc1-pinocchio/README.md',
+    proofEngine: 'Lean execution model',
+    withdrawCu: '95 CU (CTC1 transfer)',
+    suiteMeanCu: '154.4 CU (14-op)',
+    minimalElf: '880 B (CTC1 transfer)',
+    tcb: 'Lean model + Agave JIT',
   },
   {
     compiler: 'Pinocchio (Rust)',
     toolchain: 'anza-xyz/pinocchio',
+    provenance: 'LIVE-RPC',
+    sourceUrl: 'https://github.com/anza-xyz/pinocchio',
     proofEngine: 'None (zero-copy Rust)',
-    withdrawCu: 'Open PR',
-    suiteMeanCu: 'Open PR',
-    minimalElf: '108.6 KiB (SPL Token)',
+    withdrawCu: '127 CU (CTC1 · auth)',
+    suiteMeanCu: '6,103 CU (rootbit 4k)',
+    minimalElf: '1,688 B (CTC1) · 108.6 KiB (SPL)',
     tcb: 'rustc/LLVM + Agave JIT',
   },
   {
     compiler: 'Anchor (Rust)',
     toolchain: 'coral-xyz/anchor',
+    provenance: 'LIVE-RPC',
+    sourceUrl: 'https://github.com/coral-xyz/anchor',
     proofEngine: 'None (IDL macro Rust)',
     withdrawCu: 'Open PR',
-    suiteMeanCu: 'Open PR',
+    suiteMeanCu: '8,565 CU (rootbit 4k)',
     minimalElf: '980.2 KiB (Squads v4)',
     tcb: 'Anchor/LLVM + Agave JIT',
   },
