@@ -25,6 +25,8 @@ export interface ArenaEntry {
   label: string;
   source: 'indexed' | 'on-chain' | 'local-elf' | 'cli-json';
   programId: string | null;
+  rpcUrl?: string;
+  cluster?: string;
   sbpfVersion: string;
   toolchain: string;
   immutable: boolean | null;
@@ -90,7 +92,7 @@ interface BenchmarkArenaProps {
   entries: ArenaEntry[];
   onAddEntry: (entry: ArenaEntry) => void;
   onRemoveEntry: (id: string) => void;
-  onInspectProgramId?: (programId: string) => void;
+  onInspectProgramId?: (programId: string, rpcUrl?: string) => void;
 }
 
 export function BenchmarkArena({
@@ -170,7 +172,7 @@ export function BenchmarkArena({
       }
       return {
         label: e.label,
-        sublabel: `${e.toolchain} · ${e.sbpfVersion}${e.source === 'local-elf' ? ' · local .so' : e.source === 'cli-json' ? ' · CLI JSON' : ''}`,
+        sublabel: `${e.toolchain} · ${e.sbpfVersion}${e.cluster ? ` · ${e.cluster}` : ''}${e.source === 'local-elf' ? ' · local .so' : e.source === 'cli-json' ? ' · CLI JSON' : ''}`,
         value: metric === 'pqc' ? Math.max(0.15, val) : val,
         display: metricDisplay(e),
         tone,
@@ -268,6 +270,8 @@ export function BenchmarkArena({
               label: e.label,
               source: 'cli-json',
               programId: e.programId ?? null,
+              rpcUrl: typeof e.rpcUrl === 'string' ? e.rpcUrl : undefined,
+              cluster: typeof e.cluster === 'string' ? e.cluster : undefined,
               sbpfVersion: e.sbpfVersion || 'sBPF',
               toolchain: e.toolchain || 'CLI Import',
               immutable: typeof e.immutable === 'boolean' ? e.immutable : null,
@@ -570,15 +574,15 @@ export function BenchmarkArena({
                         type="button"
                         className="v-mono"
                         style={{ background: 'none', border: 0, padding: 0, color: 'inherit', fontWeight: 700, cursor: 'pointer', fontSize: 11 }}
-                        onClick={() => onInspectProgramId(e.programId!)}
-                        title="Open full audit"
+                        onClick={() => onInspectProgramId(e.programId!, e.rpcUrl)}
+                        title={`Open full live audit${e.cluster ? ` (${e.cluster})` : ''}`}
                       >
                         {e.label}
                       </button>
                     ) : (
                       <strong style={{ fontSize: 11 }}>{e.label}</strong>
                     )}
-                    <div className="v-mono muted" style={{ fontSize: 9 }}>{e.toolchain} · {e.sbpfVersion}</div>
+                    <div className="v-mono muted" style={{ fontSize: 9 }}>{e.toolchain} · {e.sbpfVersion}{e.cluster ? ` · ${e.cluster}` : ''}</div>
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <span className={`v-tag ${provenanceTone(prov)}`} style={{ fontSize: 8.5 }}>{prov}</span>

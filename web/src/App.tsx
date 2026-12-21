@@ -277,7 +277,7 @@ export function App() {
     };
   };
 
-  const runLiveInspect = async (idToScan: string) => {
+  const runLiveInspect = async (idToScan: string, customRpcUrl?: string) => {
     const clean = idToScan.trim();
     if (!clean) return;
     setQueryId(clean);
@@ -286,7 +286,7 @@ export function App() {
     setLocalParity(null);
     openOrFocus('verify');
     try {
-      const res = await inspectOnChainProgram(clean, DEFAULT_MAINNET_RPC);
+      const res = await inspectOnChainProgram(clean, customRpcUrl || DEFAULT_MAINNET_RPC);
       setResult(res);
       setIsLiveResult(true);
       playSound('ding');
@@ -1080,10 +1080,10 @@ export function App() {
               entries={arenaEntries}
               onAddEntry={addArenaEntry}
               onRemoveEntry={removeArenaEntry}
-              onInspectProgramId={(id) => {
+              onInspectProgramId={(id, customRpcUrl) => {
                 const hit = programs.find((p) => p.programId === id);
-                if (hit) selectIndexed(hit);
-                else void runLiveInspect(id);
+                if (hit && !customRpcUrl) selectIndexed(hit);
+                else void runLiveInspect(id, customRpcUrl);
               }}
             />
           </WindowFrame>
