@@ -1,0 +1,51 @@
+{
+  "schema": "ratum-bench/v1",
+  "provenance": "AUTHOR-REPORTED",
+  "generatedAt": "2026-12-21T12:50:44.952Z",
+  "source": {
+    "repo": "https://github.com/0xNyk/solana-pq-recovery-vault",
+    "commitSha": "1279aa6bae211954b680e8433799b326df3a56a1",
+    "reproCommand": "node cli/bin/ratum-verify.mjs check AaxpyF3tCcP9bnkwKgJDndzRQWuiUmZrNbGg1FMJLmeJ --rpc https://edgenet.solana.com --local target/deploy/solana_pq_recovery_vault_program.so",
+    "hardware": "Solana Edgenet (slot 1642636) + linux-x64 (Mollusk-SVM)"
+  },
+  "entries": [
+    {
+      "id": "AaxpyF3tCcP9bnkwKgJDndzRQWuiUmZrNbGg1FMJLmeJ",
+      "label": "Solana PQ Recovery Vault (WOTS+)",
+      "source": "on-chain",
+      "cluster": "edgenet",
+      "rpcUrl": "https://edgenet.solana.com",
+      "programId": "AaxpyF3tCcP9bnkwKgJDndzRQWuiUmZrNbGg1FMJLmeJ",
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Rust / Pinocchio (no_std) + Lean 4",
+      "immutable": false,
+      "elfBytes": 19592,
+      "instructionSlots": 2328,
+      "textBytes": 18624,
+      "writableBytes": 448,
+      "syscallCount": 7,
+      "syscalls": [
+        "sol_get_sysvar",
+        "sol_invoke_signed_c",
+        "sol_memcpy_",
+        "sol_memset_",
+        "sol_panic_",
+        "sol_sha256",
+        "sol_try_find_program_address"
+      ],
+      "rentSol": 0.137564,
+      "cu": 43925,
+      "instruction": "recover_wots_plus",
+      "sha256": "4240199fcf07f73391cf148555e24e4125c34287bc504265439eb29f53ee43fa",
+      "pqc": {
+        "score": 5,
+        "maxScore": 5,
+        "tier": "P5",
+        "status": "PQC-NATIVE",
+        "summary": "Verifies tweaked SHA-256 WOTS+ post-quantum signatures on-chain via stock sol_sha256 (43,925 CU / 894 B wire cold recovery; 479 CU hot spend; 9 Lean 4 proofs, 0 sorry).",
+        "findings": []
+      }
+    }
+  ],
+  "vmRuns": []
+}

@@ -538,7 +538,7 @@ export function BenchmarkArena({
                     ? 'Honest PQC Migration Score'
                     : 'Measured Compute Units'
         }`}
-        subtitle={metric === 'pqc' ? 'Higher is better · 5/5 reserved for live L1 PQC' : 'Lower is leaner · ratios relative to selected 1.00× baseline'}
+        subtitle={metric === 'pqc' ? 'Higher is better · 5/5 PQC-NATIVE verifies PQ signatures on-chain' : 'Lower is leaner · ratios relative to selected 1.00× baseline'}
         maxOverride={metric === 'pqc' ? 5 : undefined}
         rows={chartRows}
       />

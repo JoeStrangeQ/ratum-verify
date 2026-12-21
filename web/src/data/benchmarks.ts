@@ -1,4 +1,5 @@
 import type { BarRow } from '../components/BarChart';
+import type { ArenaEntry } from '../components/BenchmarkArena';
 
 export type ProvenanceTier = 'LIVE-RPC' | 'CLEAN-ROOM-CI' | 'LOCAL-MEASURED' | 'AUTHOR-REPORTED';
 
@@ -283,5 +284,57 @@ export const BUG_FINDINGS: BugFinding[] = [
     ref: '3 attacks',
     url: 'https://explorer.solana.com/address/4isr8DpXRZpwe3GzyDozeXvAJUmF2jiyGZW2LTEFDpq2',
     summary: '3 live Mainnet withdrawal attempts (2 with published owner key) rejected in 566–735 CU (6004/6005)',
+  },
+];
+
+// Pinned 5/5 PQC-NATIVE Arena entries (verified on Solana Edgenet via ratum-verify --verify-chain).
+export const PINNED_PQC_ARENA_ENTRIES: ArenaEntry[] = [
+  {
+    id: 'AaxpyF3tCcP9bnkwKgJDndzRQWuiUmZrNbGg1FMJLmeJ',
+    label: 'PQ Recovery Vault (WOTS+)',
+    source: 'on-chain',
+    programId: 'AaxpyF3tCcP9bnkwKgJDndzRQWuiUmZrNbGg1FMJLmeJ',
+    sbpfVersion: 'sBPF v3',
+    toolchain: 'Rust / Pinocchio (no_std) + Lean 4',
+    immutable: false,
+    elfBytes: 19592,
+    instructionSlots: 2328,
+    writableBytes: 448,
+    syscallCount: 7,
+    rentSol: 0.1376,
+    pqc: {
+      score: 5,
+      maxScore: 5,
+      tier: 'P5',
+      status: 'PQC-NATIVE',
+      summary: 'Verifies tweaked SHA-256 WOTS+ post-quantum signatures on-chain via stock sol_sha256 (43,925 CU / 894 B wire; 9 Lean 4 proofs, 0 sorry).',
+      findings: [],
+    },
+    cu: 43925,
+    sha256: '4240199fcf07f73391cf148555e24e4125c34287bc504265439eb29f53ee43fa',
+  },
+  {
+    id: '4y3GedtT2dARUaTNMD5XDetmuABZp3yks2mPgPYiXGSK',
+    label: 'PQ Oracle & Bridge Quorum (WOTS+)',
+    source: 'on-chain',
+    programId: '4y3GedtT2dARUaTNMD5XDetmuABZp3yks2mPgPYiXGSK',
+    sbpfVersion: 'sBPF v3',
+    toolchain: 'Rust / Pinocchio (no_std) + Lean 4',
+    immutable: false,
+    elfBytes: 38536,
+    instructionSlots: 4609,
+    writableBytes: 1144,
+    syscallCount: 7,
+    rentSol: 0.2694,
+    pqc: {
+      score: 5,
+      maxScore: 5,
+      tier: 'P5',
+      status: 'PQC-NATIVE',
+      summary: 'Verifies Pyth 3-of-5 (153,672 CU / 2,331 B live TxV2) and Wormhole 13-of-19 (584,048 CU / 8,904 B single 12 KiB TxV2) WOTS+ quorums on-chain via stock sol_sha256 (8 Lean 4 proofs, 0 sorry).',
+      findings: [],
+    },
+    cu: 153672,
+    sha256: '86054521650e3bc41dcc5d1c2b517db678a2a184bee89260b49b2df3186d12c5',
   },
 ];
