@@ -1,6 +1,6 @@
 # Solana Live Mainnet Bytecode & Q-Day Exposure Report (100 Programs)
 
-- **Synced:** `2026-12-22T04:36:17.066Z` (100% live Solana Mainnet JSON-RPC ELF64 inspection — includes closed-source programs)
+- **Synced:** `2026-12-22T13:05:00.191Z` (100% live Solana Mainnet JSON-RPC ELF64 inspection — includes closed-source programs)
 - **Immutable (`upgradeAuthority = null`):** **9 / 100** (9%)
 - **Mutable Upgrade-Key Exposure:** **91 / 100** (91%)
 - **OtterSec Verifiable Build Match:** **9 / 100** (9%)

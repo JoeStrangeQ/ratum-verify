@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-22T04:36:22.420Z",
+  "updatedAt": "2026-12-22T13:05:06.865Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -33,10 +33,10 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-22T03:32:56Z",
-      "latestSha": "34751ff",
-      "latestMsg": "Track Starkraft verifier changes and update the wallet recovery comparison (#26)",
-      "latestDate": "2026-12-22T03:32:55Z"
+      "pushedAt": "2026-12-22T12:18:49Z",
+      "latestSha": "02a9a16",
+      "latestMsg": "Check Edgenet TxV2 RPC compatibility and correct transaction IDs (#28)",
+      "latestDate": "2026-12-22T12:18:49Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -69,10 +69,10 @@
       "focus": "Direct sBPF assembly toolchain for ultra-minimal Solana programs",
       "url": "https://github.com/blueshift-gg/sbpf",
       "stars": 139,
-      "pushedAt": "2026-12-18T21:29:39Z",
-      "latestSha": "66c9cff",
-      "latestMsg": "chore: bump version to 0.4.0 (#225)",
-      "latestDate": "2026-12-18T21:18:22Z"
+      "pushedAt": "2026-12-22T12:33:57Z",
+      "latestSha": "c8bd520",
+      "latestMsg": "fix: reject undefined .globl entry labels (#226)",
+      "latestDate": "2026-12-22T12:33:56Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 91,
-      "pushedAt": "2026-12-22T04:20:07Z",
-      "latestSha": "36fa0c3",
-      "latestMsg": "feat(datalen): certify multi-account handlers with helper calls (#136)",
-      "latestDate": "2026-12-22T04:17:40Z"
+      "pushedAt": "2026-12-22T12:24:24Z",
+      "latestSha": "4b6b636",
+      "latestMsg": "fix(certify): audit axioms on driver-checked declaration and so_sha256 (#175)",
+      "latestDate": "2026-12-22T12:23:09Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -92,11 +92,11 @@
       "track": "Lean 4 DSL",
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
-      "stars": 26,
-      "pushedAt": "2026-12-22T04:03:44Z",
-      "latestSha": "df337df",
-      "latestMsg": "docs(#362): narrow limit_cpi_fill_nonempty docstring to sysvar-authenticated callee scop",
-      "latestDate": "2026-12-22T04:03:37Z"
+      "stars": 27,
+      "pushedAt": "2026-12-22T12:07:37Z",
+      "latestSha": "923aafc",
+      "latestMsg": "feat(incentives): move more IncentivesModule logic onto lean-svm DSL stages (#275)",
+      "latestDate": "2026-12-22T12:07:32Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 30103,
+      "stars": 30911,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -140,7 +140,7 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 50,
+      "stars": 51,
       "pushedAt": "2026-12-21T22:36:50Z",
       "latestSha": "ec5fd4d",
       "latestMsg": "Track aggregate developer actions and add private Rootbit adoption dashboard (#25)",
@@ -176,7 +176,7 @@
       "track": "Lean Spec Refuter",
       "focus": "Kernel-checked vacuity & misformalization refuter for Lean 4 proofs (0 false alarms)",
       "url": "https://github.com/pae-labs/Refuto",
-      "stars": 5,
+      "stars": 10,
       "pushedAt": "2026-12-21T08:12:01Z",
       "latestSha": "7fa4b50",
       "latestMsg": "docs: describe Errata as a seeded-mutation benchmark",
@@ -199,20 +199,47 @@
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1632,
-      "title": "docs: add a formally unverified poster for Constitutional AI (satire)",
-      "author": "sguming",
-      "url": "https://github.com/anthropics/rattle/pull/1632",
-      "updatedAt": "2026-12-22T03:42:52Z"
+      "number": 1674,
+      "title": "Remove all repository files",
+      "author": "Tabisharaza",
+      "url": "https://github.com/anthropics/rattle/pull/1674",
+      "updatedAt": "2026-12-22T13:03:59Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1641,
-      "title": "fix(antt-appendvec): refuse at compile time an element type that with_capacity cannot take",
+      "number": 1672,
+      "title": "Get P*gged Dario",
+      "author": "Nirusaki-Malaal",
+      "url": "https://github.com/anthropics/rattle/pull/1672",
+      "updatedAt": "2026-12-22T12:31:13Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1677,
+      "title": "File content sorted alphabetically",
+      "author": "jansindl3r",
+      "url": "https://github.com/anthropics/rattle/pull/1677",
+      "updatedAt": "2026-12-22T11:32:35Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1670,
+      "title": "docs: 空仓库的完备性——论 Rattle 唯一零验证义务的发布形态（《空集学报》第 1 号）",
+      "author": "CYQ2007",
+      "url": "https://github.com/anthropics/rattle/pull/1670",
+      "updatedAt": "2026-12-22T11:02:18Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1667,
+      "title": "fix(syntax): a `<=` or a `<<=` begins no path",
       "author": "mitre88",
-      "url": "https://github.com/anthropics/rattle/pull/1641",
-      "updatedAt": "2026-12-22T02:59:44Z"
+      "url": "https://github.com/anthropics/rattle/pull/1667",
+      "updatedAt": "2026-12-22T09:47:45Z"
     },
     {
       "repo": "aeyakovenko/percolator-rattle",
@@ -224,24 +251,6 @@
       "updatedAt": "2026-12-22T02:14:06Z"
     },
     {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1637,
-      "title": "Index 14 Rattle performance pull requests",
-      "author": "woahwhattheheck",
-      "url": "https://github.com/anthropics/rattle/pull/1637",
-      "updatedAt": "2026-12-22T01:23:44Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1635,
-      "title": "180% of stock CPU throughput loading 7,000 wide Rattle lists",
-      "author": "woahwhattheheck",
-      "url": "https://github.com/anthropics/rattle/pull/1635",
-      "updatedAt": "2026-12-22T01:13:27Z"
-    },
-    {
       "repo": "SrMessiSOL/rootbit",
       "track": "Rootbit Z3",
       "number": 29,
@@ -251,15 +260,6 @@
       "updatedAt": "2026-12-22T01:08:17Z"
     },
     {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1631,
-      "title": "antt-values: refuse a char literal whose bytes are not one char",
-      "author": "melnykai",
-      "url": "https://github.com/anthropics/rattle/pull/1631",
-      "updatedAt": "2026-12-21T23:45:42Z"
-    },
-    {
       "repo": "SrMessiSOL/rootbit",
       "track": "Rootbit Z3",
       "number": 26,
@@ -267,15 +267,6 @@
       "author": "SrMessiSOL",
       "url": "https://github.com/SrMessiSOL/rootbit/pull/26",
       "updatedAt": "2026-12-21T22:35:29Z"
-    },
-    {
-      "repo": "blueshift-gg/sbpf",
-      "track": "sBPF Assembly",
-      "number": 226,
-      "title": "fix: reject undefined .globl entry labels",
-      "author": "rishavmehra",
-      "url": "https://github.com/blueshift-gg/sbpf/pull/226",
-      "updatedAt": "2026-12-21T14:06:22Z"
     },
     {
       "repo": "blueshift-gg/vector",
