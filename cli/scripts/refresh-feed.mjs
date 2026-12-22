@@ -21,6 +21,8 @@ export const TRACKED_REPOS = [
   { repo: 'SrMessiSOL/rootbit', figure: 'SrMessiSOL', track: 'Rootbit Z3', focus: 'Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)' },
   { repo: 'Solizardking/Crust', figure: 'Solizardking', track: 'CRUST / PQ', focus: 'Proof-oriented Solana language with Lean receipts & PQ roadmap' },
   { repo: 'emberian/trjitt', figure: 'emberian', track: 'sBPF JIT', focus: 'Universally verified sBPF v3 ELF loader + dual-ISA JIT' },
+  { repo: 'pae-labs/Refuto', figure: 'pae-labs', track: 'Lean Spec Refuter', focus: 'Kernel-checked vacuity & misformalization refuter for Lean 4 proofs (0 false alarms)' },
+  { repo: 'pae-labs/Diffo', figure: 'pae-labs', track: 'Lean Diff Fuzz', focus: 'LibAFL differential fuzzing of executable Lean 4 models vs Rust/C/sBPF runtimes' },
 ];
 
 const headers = { 'User-Agent': 'ratum-verify-feed' };

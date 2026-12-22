@@ -44,6 +44,8 @@ export const WATCHED_REPOS = [
   { repo: 'Solizardking/Crust', track: 'Prover · CRUST', isProver: true, mode: 'clone' },
   { repo: 'emberian/trjitt', track: 'Prover · sBPF JIT', isProver: true, mode: 'clone' },
   { repo: 'emberian/dregg', track: 'Prover · Dregg', isProver: true, mode: 'api-watch' },
+  { repo: 'pae-labs/Refuto', track: 'Prover · Lean Refuter', isProver: true, mode: 'api-watch' },
+  { repo: 'pae-labs/Diffo', track: 'Prover · Lean Diff Fuzz', isProver: true, mode: 'api-watch' },
   { repo: 'anza-xyz/sbpf', track: 'Core · sBPF VM', isProver: true, mode: 'clone' },
   { repo: 'blueshift-gg/sbpf', track: 'Core · sBPF ASM', isProver: true, mode: 'clone' },
 

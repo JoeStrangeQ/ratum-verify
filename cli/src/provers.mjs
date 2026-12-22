@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { auditPqSource } from './pq-source.mjs';
 
@@ -75,6 +76,18 @@ export const UPSTREAM_PROVERS = {
     repo: 'Ackee-Blockchain/trident',
     branch: 'master',
     installHint: 'https://github.com/Ackee-Blockchain/trident',
+  },
+  'refuto': {
+    name: 'Refuto (Lean 4 Spec & Vacuity Refuter)',
+    repo: 'pae-labs/Refuto',
+    branch: 'main',
+    installHint: 'uv tool install --python 3.14 refuto (Linux + bubblewrap)',
+  },
+  'diffo': {
+    name: 'Diffo (Lean 4 ↔ Runtime Diff Fuzzer)',
+    repo: 'pae-labs/Diffo',
+    branch: 'main',
+    installHint: 'cargo install --locked diffo-cli',
   },
 };
 
@@ -399,6 +412,48 @@ export function runLocalProvers(repoDir, elfPath = null) {
         upstreamRepo: UPSTREAM_PROVERS['lean4-lake-build'].repo,
         status: 'skipped',
         reason: 'lake not in PATH (install upstream lean4/lean-svm)',
+      });
+    }
+
+    const refutoBin = process.env.REFUTO_BIN || which('refuto');
+    if (refutoBin && process.platform === 'linux') {
+      const refutoRunDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-refuto-'));
+      fs.rmSync(refutoRunDir, { recursive: true, force: true });
+      results.push({
+        checker: 'refuto-lean-vacuity',
+        upstreamRepo: UPSTREAM_PROVERS.refuto.repo,
+        version: detectVersion(refutoBin),
+        upstreamRev: detectGitRevFromBin(refutoBin),
+        reproPath: absDir,
+        ...runCmd(
+          refutoBin,
+          ['test', absDir, '--steps', 'hypotheses', '--run-dir', refutoRunDir, '--jobs', '2', '-t', '30s'],
+          absDir,
+          180000,
+        ),
+      });
+      fs.rmSync(refutoRunDir, { recursive: true, force: true });
+    } else {
+      results.push({
+        checker: 'refuto-lean-vacuity',
+        upstreamRepo: UPSTREAM_PROVERS.refuto.repo,
+        status: 'skipped',
+        reason:
+          process.platform === 'linux'
+            ? 'refuto not in PATH (install via: uv tool install --python 3.14 refuto)'
+            : 'refuto requires Linux + bubblewrap (runs in GitHub Actions refuto-ratum-audit.yml)',
+      });
+    }
+
+    const diffoBin = process.env.DIFFO_BIN || which('diffo');
+    if (diffoBin && fs.existsSync(path.join(absDir, 'diffo.toml'))) {
+      results.push({
+        checker: 'diffo-lean-differential',
+        upstreamRepo: UPSTREAM_PROVERS.diffo.repo,
+        version: detectVersion(diffoBin),
+        upstreamRev: detectGitRevFromBin(diffoBin),
+        reproPath: path.join(absDir, 'diffo.toml'),
+        ...runCmd(diffoBin, ['--version'], absDir, 15000),
       });
     }
   }

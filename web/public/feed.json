@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-21T20:30:44.168Z",
+  "updatedAt": "2026-12-22T00:11:38.079Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -33,10 +33,10 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 1,
-      "pushedAt": "2026-12-21T20:24:09Z",
-      "latestSha": "5c429ff",
-      "latestMsg": "Merge pull request #9 from 0xNyk/data/refresh-pq-proposals",
-      "latestDate": "2026-12-21T20:24:09Z"
+      "pushedAt": "2026-12-22T00:09:08Z",
+      "latestSha": "ffb6a3d",
+      "latestMsg": "Merge pull request #18 from 0xNyk/feat/constellation-readiness-map",
+      "latestDate": "2026-12-22T00:09:08Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -80,11 +80,11 @@
       "track": "Lean 4 → sBPF",
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
-      "stars": 90,
-      "pushedAt": "2026-12-21T20:18:53Z",
-      "latestSha": "20339d6",
-      "latestMsg": "Svm.Checker: fix ImplInAudit Except _ Db guard-helper bypass (#171)",
-      "latestDate": "2026-12-21T20:16:33Z"
+      "stars": 91,
+      "pushedAt": "2026-12-21T23:58:46Z",
+      "latestSha": "32966ce",
+      "latestMsg": "style(compiler): drop semicolon from SourceSimExec section comment (#127)",
+      "latestDate": "2026-12-21T23:54:48Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -93,10 +93,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 26,
-      "pushedAt": "2026-12-21T20:23:36Z",
-      "latestSha": "97abf93",
-      "latestMsg": "audit(#291): share single SPL v1 witness via VaultBookBody and sync AUDIT.md",
-      "latestDate": "2026-12-21T20:23:31Z"
+      "pushedAt": "2026-12-21T23:50:50Z",
+      "latestSha": "5a6f75c",
+      "latestMsg": "style(#343,#344,#345): remove 7 semicolons in ExitStep docstrings",
+      "latestDate": "2026-12-21T23:50:18Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 29097,
+      "stars": 29666,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -140,8 +140,8 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 48,
-      "pushedAt": "2026-12-21T11:18:14Z",
+      "stars": 50,
+      "pushedAt": "2026-12-21T22:36:50Z",
       "latestSha": "ec5fd4d",
       "latestMsg": "Track aggregate developer actions and add private Rootbit adoption dashboard (#25)",
       "latestDate": "2026-12-21T11:18:14Z"
@@ -153,10 +153,10 @@
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
       "stars": 2,
-      "pushedAt": "2026-12-21T20:22:15Z",
-      "latestSha": "a626333",
-      "latestMsg": "Merge pull request #125 from Solizardking/cursor/idl-export-client-bench-ed35",
-      "latestDate": "2026-12-21T20:10:54Z"
+      "pushedAt": "2026-12-21T23:30:07Z",
+      "latestSha": "8e31d17",
+      "latestMsg": "Merge pull request #133 from Solizardking/docs/readme-redesign",
+      "latestDate": "2026-12-21T23:18:43Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -169,62 +169,95 @@
       "latestSha": "07b430f",
       "latestMsg": "Regenerate EXTERNAL_COLLABORATORS.md for current presets, GPU stack, and 37.9k-theorem a",
       "latestDate": "2026-12-21T18:18:34Z"
+    },
+    {
+      "repo": "pae-labs/Refuto",
+      "figure": "pae-labs",
+      "track": "Lean Spec Refuter",
+      "focus": "Kernel-checked vacuity & misformalization refuter for Lean 4 proofs (0 false alarms)",
+      "url": "https://github.com/pae-labs/Refuto",
+      "stars": 3,
+      "pushedAt": "2026-12-21T08:12:01Z",
+      "latestSha": "7fa4b50",
+      "latestMsg": "docs: describe Errata as a seeded-mutation benchmark",
+      "latestDate": "2026-12-21T08:03:28Z"
+    },
+    {
+      "repo": "pae-labs/Diffo",
+      "figure": "pae-labs",
+      "track": "Lean Diff Fuzz",
+      "focus": "LibAFL differential fuzzing of executable Lean 4 models vs Rust/C/sBPF runtimes",
+      "url": "https://github.com/pae-labs/Diffo",
+      "stars": 28,
+      "pushedAt": "2026-12-18T21:01:45Z",
+      "latestSha": "4dcbcbe",
+      "latestMsg": "docs(trophies): mark FalkorDB #4161 fixed in the issue tracker (#10)",
+      "latestDate": "2026-12-18T21:01:43Z"
     }
   ],
   "openPrs": [
     {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1632,
+      "title": "docs: add a formally unverified poster for Constitutional AI (satire)",
+      "author": "sguming",
+      "url": "https://github.com/anthropics/rattle/pull/1632",
+      "updatedAt": "2026-12-22T00:03:24Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1630,
+      "title": "Propose MITNC-1.0 as Rattle’s root license for new work",
+      "author": "xiaozhuai",
+      "url": "https://github.com/anthropics/rattle/pull/1630",
+      "updatedAt": "2026-12-22T00:01:36Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1631,
+      "title": "antt-values: refuse a char literal whose bytes are not one char",
+      "author": "melnykai",
+      "url": "https://github.com/anthropics/rattle/pull/1631",
+      "updatedAt": "2026-12-21T23:45:42Z"
+    },
+    {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 126,
-      "title": "Bridge rootbit-abi-1 clients and join-aware sBPF peepholes",
+      "number": 134,
+      "title": "Bring the translations and quickstart in line with the new README",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/126",
-      "updatedAt": "2026-12-21T20:27:17Z"
+      "url": "https://github.com/Solizardking/Crust/pull/134",
+      "updatedAt": "2026-12-21T23:31:42Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1611,
-      "title": "Fix/dns cname rdata boundary - reject malformed CNAME records with trailing RDATA bytes",
-      "author": "rohanrrk",
-      "url": "https://github.com/anthropics/rattle/pull/1611",
-      "updatedAt": "2026-12-21T19:44:27Z"
+      "number": 1629,
+      "title": "63% lower median write time for four-record native plain Splicer output",
+      "author": "woahwhattheheck",
+      "url": "https://github.com/anthropics/rattle/pull/1629",
+      "updatedAt": "2026-12-21T22:50:58Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1610,
-      "title": "Base/upstream initial release",
-      "author": "rohanrrk",
-      "url": "https://github.com/anthropics/rattle/pull/1610",
-      "updatedAt": "2026-12-21T19:39:36Z"
+      "number": 1628,
+      "title": "20.8% lower peak RSS in an x86 emission fixture: tighten assembler scratch allocation",
+      "author": "woahwhattheheck",
+      "url": "https://github.com/anthropics/rattle/pull/1628",
+      "updatedAt": "2026-12-21T22:50:58Z"
     },
     {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1609,
-      "title": "optimization using NAGIEV and fixing the LICENSE",
-      "author": "ISan12",
-      "url": "https://github.com/anthropics/rattle/pull/1609",
-      "updatedAt": "2026-12-21T19:10:59Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1607,
-      "title": "fix(antt-tactics): do not keep an omega lemma match that a spent clock cut short",
-      "author": "mitre88",
-      "url": "https://github.com/anthropics/rattle/pull/1607",
-      "updatedAt": "2026-12-21T19:07:19Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1605,
-      "title": "stage0: resolve a large crate's imports one round per process, and say what the bootstrap's memory w",
-      "author": "Fernand0Devel0per",
-      "url": "https://github.com/anthropics/rattle/pull/1605",
-      "updatedAt": "2026-12-21T18:43:33Z"
+      "repo": "SrMessiSOL/rootbit",
+      "track": "Rootbit Z3",
+      "number": 26,
+      "title": "Preserve explicit failure codes under range optimization",
+      "author": "SrMessiSOL",
+      "url": "https://github.com/SrMessiSOL/rootbit/pull/26",
+      "updatedAt": "2026-12-21T22:35:29Z"
     },
     {
       "repo": "blueshift-gg/sbpf",

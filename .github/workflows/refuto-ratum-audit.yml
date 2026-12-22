@@ -1,0 +1,97 @@
+name: Refuto Lean 4 Vacuity Audit (Ratum Vault)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  REFUTO_STAGE0_RUNTIME: bwrap
+  _TYPER_FORCE_DISABLE_TERMINAL: "1"
+  NO_COLOR: "1"
+
+jobs:
+  refuto-ratum-proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ratum-verify
+        uses: actions/checkout@v4
+
+      - name: Checkout JoeStrangeQ/ratum (read-only Mainnet v0.2)
+        uses: actions/checkout@v4
+        with:
+          repository: JoeStrangeQ/ratum
+          path: ratum-vault
+
+      - name: Clone exact pinned aeyakovenko/lean-svm into vendor/lean-svm
+        run: |
+          mkdir -p ratum-vault/vendor
+          git clone https://github.com/aeyakovenko/lean-svm.git ratum-vault/vendor/lean-svm
+          git -C ratum-vault/vendor/lean-svm checkout a9bedd19074c0296814ce71275fda96564d9cdf8
+
+      - name: Install bubblewrap, AppArmor profile, elan, and uv
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apparmor apparmor-profiles bubblewrap elan zstd
+          sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          TOOLCHAIN="$(tr -d '[:space:]' < ratum-vault/lean-toolchain)"
+          elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
+          lean --version
+          lake --version
+
+      - name: Setup uv and install pae-labs/Refuto
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install refuto (Python 3.14)
+        run: |
+          uv tool install --python 3.14 refuto
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/refuto" --help | head -n 20
+
+      - name: Build Ratum Vault Lean proofs from scratch (clean-room)
+        working-directory: ratum-vault
+        run: |
+          lake build
+          ./scripts/build.sh
+          sha256sum build/ratum.so
+          test "$(sha256sum build/ratum.so | awk '{print $1}')" = "52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81"
+
+      - name: Run Refuto toolchain check and hypothesis/vacuity audit on Ratum.Proofs
+        run: |
+          refuto check-toolchain ratum-vault
+          refuto test ratum-vault \
+            --module Ratum.Proofs \
+            --steps hypotheses \
+            --dry-run
+          refuto test ratum-vault \
+            --module Ratum.Proofs \
+            --steps hypotheses \
+            --run-dir /tmp/refuto-ratum-run \
+            --jobs 4 \
+            -t 45s
+
+      - name: Emit machine-readable JSON result and replay certificates in fresh Lean kernel
+        if: always()
+        run: |
+          if [ -d /tmp/refuto-ratum-run ]; then
+            refuto result /tmp/refuto-ratum-run --json | tee /tmp/refuto-ratum-result.json
+            refuto replay /tmp/refuto-ratum-run
+          fi
+
+      - name: Upload Refuto audit receipt artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refuto-ratum-proofs-receipt
+          path: |
+            /tmp/refuto-ratum-result.json
+            /tmp/refuto-ratum-run/report.json
+            /tmp/refuto-ratum-run/plan.json
+          if-no-files-found: warn
