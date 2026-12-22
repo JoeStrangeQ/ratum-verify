@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-22T13:05:06.865Z",
+  "updatedAt": "2026-12-22T22:35:27.197Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -9,10 +9,10 @@
       "focus": "ML-DSA-44, Falcon-512, Winternitz & XMSS offline signing on Solana",
       "url": "https://github.com/blueshift-gg/vector",
       "stars": 70,
-      "pushedAt": "2026-12-21T09:44:50Z",
-      "latestSha": "a4b38f5",
-      "latestMsg": "security.json: what explorers show for the program",
-      "latestDate": "2026-12-21T08:29:46Z"
+      "pushedAt": "2026-12-22T18:00:28Z",
+      "latestSha": "e23310e",
+      "latestMsg": "ci: add manual verifiable-build Squads deploy workflow (#54)",
+      "latestDate": "2026-12-22T18:00:21Z"
     },
     {
       "repo": "blueshift-gg/solana-winternitz-vault",
@@ -33,10 +33,10 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-22T12:18:49Z",
-      "latestSha": "02a9a16",
-      "latestMsg": "Check Edgenet TxV2 RPC compatibility and correct transaction IDs (#28)",
-      "latestDate": "2026-12-22T12:18:49Z"
+      "pushedAt": "2026-12-22T20:31:07Z",
+      "latestSha": "f93fa9b",
+      "latestMsg": "Merge pull request #33 from 0xNyk/sync/simd-0723-merged",
+      "latestDate": "2026-12-22T20:31:07Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 91,
-      "pushedAt": "2026-12-22T12:24:24Z",
-      "latestSha": "4b6b636",
-      "latestMsg": "fix(certify): audit axioms on driver-checked declaration and so_sha256 (#175)",
-      "latestDate": "2026-12-22T12:23:09Z"
+      "pushedAt": "2026-12-22T22:34:34Z",
+      "latestSha": "11a6c30",
+      "latestMsg": "holds_of_entry for VerifiedCpiHandler2: give the stack pointer before the call (#196)",
+      "latestDate": "2026-12-22T22:34:33Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -93,10 +93,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 27,
-      "pushedAt": "2026-12-22T12:07:37Z",
-      "latestSha": "923aafc",
-      "latestMsg": "feat(incentives): move more IncentivesModule logic onto lean-svm DSL stages (#275)",
-      "latestDate": "2026-12-22T12:07:32Z"
+      "pushedAt": "2026-12-22T20:55:52Z",
+      "latestSha": "f79aa6a",
+      "latestMsg": "core: drop 21 account declarations that no handler or proof uses (#270)",
+      "latestDate": "2026-12-22T20:55:20Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -116,7 +116,7 @@
       "track": "AnTT Port",
       "focus": "Percolator protocol specs & proofs ported to AnTT/Rattle",
       "url": "https://github.com/aeyakovenko/percolator-antt",
-      "stars": 13,
+      "stars": 14,
       "pushedAt": "2026-12-19T21:36:06Z",
       "latestSha": "1c1f941",
       "latestMsg": "RESULTS.md: final summary; repo frozen",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 30911,
+      "stars": 31452,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -152,11 +152,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 4,
-      "pushedAt": "2026-12-22T04:17:15Z",
-      "latestSha": "13011dc",
-      "latestMsg": "Merge pull request #146 from Solizardking/bench/lower-vault-baseline",
-      "latestDate": "2026-12-22T04:17:15Z"
+      "stars": 5,
+      "pushedAt": "2026-12-22T22:33:32Z",
+      "latestSha": "8d54cbc",
+      "latestMsg": "Merge pull request #173 from Solizardking/research/solana-zcash-bridge-model",
+      "latestDate": "2026-12-22T22:15:37Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -165,10 +165,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-21T18:18:36Z",
-      "latestSha": "07b430f",
-      "latestMsg": "Regenerate EXTERNAL_COLLABORATORS.md for current presets, GPU stack, and 37.9k-theorem a",
-      "latestDate": "2026-12-21T18:18:34Z"
+      "pushedAt": "2026-12-22T22:18:41Z",
+      "latestSha": "2d950e7",
+      "latestMsg": "Hand the guest's final memory to the C caller on x86-64; simulate paired window stores",
+      "latestDate": "2026-12-22T22:18:35Z"
     },
     {
       "repo": "pae-labs/Refuto",
@@ -176,7 +176,7 @@
       "track": "Lean Spec Refuter",
       "focus": "Kernel-checked vacuity & misformalization refuter for Lean 4 proofs (0 false alarms)",
       "url": "https://github.com/pae-labs/Refuto",
-      "stars": 10,
+      "stars": 14,
       "pushedAt": "2026-12-21T08:12:01Z",
       "latestSha": "7fa4b50",
       "latestMsg": "docs: describe Errata as a seeded-mutation benchmark",
@@ -197,58 +197,139 @@
   ],
   "openPrs": [
     {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1674,
-      "title": "Remove all repository files",
-      "author": "Tabisharaza",
-      "url": "https://github.com/anthropics/rattle/pull/1674",
-      "updatedAt": "2026-12-22T13:03:59Z"
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 182,
+      "title": "crust note: sound proofs, theorem statements, v1 transactions, on-chain byte checks",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/182",
+      "updatedAt": "2026-12-22T22:33:50Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 179,
+      "title": "Studio: keep keys local, require GitHub sign-in for machines, confine builds and show evidence",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/179",
+      "updatedAt": "2026-12-22T22:33:49Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 181,
+      "title": "Make Falcon round-3 and fn-dsa 0.4.0 separate conformance tracks",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/181",
+      "updatedAt": "2026-12-22T22:33:48Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 180,
+      "title": "Do not accept sorry: decide proofs by kernel replay and an axiom audit",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/180",
+      "updatedAt": "2026-12-22T22:33:47Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1672,
-      "title": "Get P*gged Dario",
-      "author": "Nirusaki-Malaal",
-      "url": "https://github.com/anthropics/rattle/pull/1672",
-      "updatedAt": "2026-12-22T12:31:13Z"
+      "number": 1707,
+      "title": "fixed CLAUDE.md 🥀",
+      "author": "not-mentally-stable",
+      "url": "https://github.com/anthropics/rattle/pull/1707",
+      "updatedAt": "2026-12-22T22:13:15Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 201,
+      "title": "Test historical and dated rent snapshots through the VM sysvar",
+      "author": "solanaleanapp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/201",
+      "updatedAt": "2026-12-22T22:09:44Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 200,
+      "title": "Prove checked sums and threshold comparisons for SlotTable",
+      "author": "solanaleanapp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/200",
+      "updatedAt": "2026-12-22T22:02:14Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1677,
-      "title": "File content sorted alphabetically",
-      "author": "jansindl3r",
-      "url": "https://github.com/anthropics/rattle/pull/1677",
-      "updatedAt": "2026-12-22T11:32:35Z"
+      "number": 1702,
+      "title": "No Thanks",
+      "author": "Hashim1999164",
+      "url": "https://github.com/anthropics/rattle/pull/1702",
+      "updatedAt": "2026-12-22T21:57:42Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1670,
-      "title": "docs: 空仓库的完备性——论 Rattle 唯一零验证义务的发布形态（《空集学报》第 1 号）",
-      "author": "CYQ2007",
-      "url": "https://github.com/anthropics/rattle/pull/1670",
-      "updatedAt": "2026-12-22T11:02:18Z"
+      "number": 1705,
+      "title": "Improved with COBOL",
+      "author": "Casdmo",
+      "url": "https://github.com/anthropics/rattle/pull/1705",
+      "updatedAt": "2026-12-22T21:36:57Z"
     },
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1667,
-      "title": "fix(syntax): a `<=` or a `<<=` begins no path",
-      "author": "mitre88",
-      "url": "https://github.com/anthropics/rattle/pull/1667",
-      "updatedAt": "2026-12-22T09:47:45Z"
+      "number": 1706,
+      "title": "feat(antt): add antt-synth — automatic proof synthesis tool",
+      "author": "saadfikri",
+      "url": "https://github.com/anthropics/rattle/pull/1706",
+      "updatedAt": "2026-12-22T21:36:40Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1704,
+      "title": "For reference: Rattle on Windows, and on Android and Linux on ARM64",
+      "author": "msrusu87",
+      "url": "https://github.com/anthropics/rattle/pull/1704",
+      "updatedAt": "2026-12-22T20:27:47Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 195,
+      "title": "Share backward transfer proofs for SPL Token and Token-2022",
+      "author": "solanaleanapp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/195",
+      "updatedAt": "2026-12-22T20:14:02Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 189,
+      "title": "Share one UInt32 readback proof across three PDA modules",
+      "author": "solanaleanapp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/189",
+      "updatedAt": "2026-12-22T19:14:23Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 186,
+      "title": "Share the checked key reader across six public key predicates",
+      "author": "solanaleanapp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/186",
+      "updatedAt": "2026-12-22T18:57:01Z"
     },
     {
       "repo": "aeyakovenko/percolator-rattle",
       "track": "AnTT Port",
       "number": 9,
-      "title": "Crust: reproduce Vault Op 9 settlement accounting against the shared fixture",
+      "title": "Crust: second executable reference model for Vault and Insurance withdrawals",
       "author": "Solizardking",
       "url": "https://github.com/aeyakovenko/percolator-antt/pull/9",
-      "updatedAt": "2026-12-22T02:14:06Z"
+      "updatedAt": "2026-12-22T18:41:39Z"
     },
     {
       "repo": "SrMessiSOL/rootbit",

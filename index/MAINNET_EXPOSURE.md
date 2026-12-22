@@ -1,12 +1,12 @@
 # Solana Live Mainnet Bytecode & Q-Day Exposure Report (100 Programs)
 
-- **Synced:** `2026-12-22T13:05:00.191Z` (100% live Solana Mainnet JSON-RPC ELF64 inspection — includes closed-source programs)
+- **Synced:** `2026-12-22T22:35:20.946Z` (100% live Solana Mainnet JSON-RPC ELF64 inspection — includes closed-source programs)
 - **Immutable (`upgradeAuthority = null`):** **9 / 100** (9%)
 - **Mutable Upgrade-Key Exposure:** **91 / 100** (91%)
 - **OtterSec Verifiable Build Match:** **9 / 100** (9%)
 - **sBPF v3 Adoption:** **15 / 100** (15%)
 - **Zero Bytecode & Governance Risk Flags:** **1 / 100**
-- **Total Deployed ELF Surface:** **89.71 MiB** (**654.8 SOL** ProgramData rent)
+- **Total Deployed ELF Surface:** **89.73 MiB** (**655 SOL** ProgramData rent)
 
 ## Honest 0–5 PQC Migration Breakdown
 - **`3/5 ZERO-MIGRATION`** (immutable + zero classical crypto in ELF): **9**
@@ -27,5 +27,5 @@
 
 ## Curve-Exposed (`1/5 P1`) Live Mainnet Programs (3)
 - **SPL Token-2022** (`TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`) — 596.7 KiB · sol_curve_group_op
-- **DFlow Aggregator v4** (`DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH`) — 2737.8 KiB · sol_curve_multiscalar_mul
+- **DFlow Aggregator v4** (`DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH`) — 2766.2 KiB · sol_curve_multiscalar_mul
 - **ZeroFi AMM** (`ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY`) — 333.4 KiB · sol_curve_multiscalar_mul

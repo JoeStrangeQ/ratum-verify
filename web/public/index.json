@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-22T13:05:00.191Z",
+  "generatedAt": "2026-12-22T22:35:20.946Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -6382,16 +6382,16 @@
         "repoUrl": null,
         "commit": null
       },
-      "lastDeployedSlot": 484362714,
-      "elfBytes": 2803552,
+      "lastDeployedSlot": 484726056,
+      "elfBytes": 2832624,
       "sbpfVersion": "sBPF v3",
       "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 2717640,
-      "rodataBytes": 85392,
-      "instructionSlots": 339705,
+      "textBytes": 2746424,
+      "rodataBytes": 85680,
+      "instructionSlots": 343303,
       "relocationCount": 0,
-      "writableBytes": 85392,
-      "sha256": "5e3850aab562d3f3968d73821ad99f6faed95bc2f8df8c55724a9492064adaaa",
+      "writableBytes": 85680,
+      "sha256": "460314d7a5de0714e87bf78da4265b2ecd4828c4ef863fe10ef2e8d4aec83ae3",
       "syscallCount": 14,
       "syscalls": [
         "abort",
@@ -6445,7 +6445,7 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 85392 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 85680 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -10334,7 +10334,7 @@
       "UNFUNDED-EOA-OR-PDA": 5,
       "PROGRAM-PDA": 1
     },
-    "totalElfMiB": 89.71,
-    "totalRentSol": 654.8
+    "totalElfMiB": 89.73,
+    "totalRentSol": 655
   }
 }
