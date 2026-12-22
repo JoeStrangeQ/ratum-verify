@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-21T20:30:39.767Z",
+  "generatedAt": "2026-12-22T04:36:17.066Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -6382,16 +6382,16 @@
         "repoUrl": null,
         "commit": null
       },
-      "lastDeployedSlot": 484292893,
-      "elfBytes": 2782672,
+      "lastDeployedSlot": 484362714,
+      "elfBytes": 2803552,
       "sbpfVersion": "sBPF v3",
       "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 2697304,
-      "rodataBytes": 84848,
-      "instructionSlots": 337163,
+      "textBytes": 2717640,
+      "rodataBytes": 85392,
+      "instructionSlots": 339705,
       "relocationCount": 0,
-      "writableBytes": 84848,
-      "sha256": "2afd6aefda3e322f0d4762524a1bba3e0cea1e52595d629e6c87428889362c2b",
+      "writableBytes": 85392,
+      "sha256": "5e3850aab562d3f3968d73821ad99f6faed95bc2f8df8c55724a9492064adaaa",
       "syscallCount": 14,
       "syscalls": [
         "abort",
@@ -6445,7 +6445,7 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 84848 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 85392 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -7660,60 +7660,41 @@
         "repoUrl": null,
         "commit": null
       },
-      "lastDeployedSlot": 424701356,
-      "elfBytes": 3708888,
-      "sbpfVersion": "sBPF v0",
-      "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 3430760,
-      "rodataBytes": 49279,
-      "instructionSlots": 428845,
-      "relocationCount": 12019,
-      "writableBytes": 34736,
-      "sha256": "8dd5058dfeb9ba37273cc7d49b78be79cdf97aaa5b66e69b58be58f511454e81",
-      "syscallCount": 18,
+      "lastDeployedSlot": 484396688,
+      "elfBytes": 29920,
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Rust (LLVM)",
+      "textBytes": 27816,
+      "rodataBytes": 1584,
+      "instructionSlots": 3477,
+      "relocationCount": 0,
+      "writableBytes": 1584,
+      "sha256": "1fdbae05d56e889e0cfee5245ff5db35d83c71d00cd044dea76cc64fa2c84fcd",
+      "syscallCount": 7,
       "syscalls": [
         "abort",
-        "sol_create_program_address",
-        "sol_get_clock_sysvar",
-        "sol_get_rent_sysvar",
-        "sol_get_return_data",
         "sol_invoke_signed_rust",
-        "sol_keccak256",
         "sol_log_",
-        "sol_log_data",
-        "sol_log_pubkey",
         "sol_memcmp_",
         "sol_memcpy_",
-        "sol_memmove_",
         "sol_memset_",
-        "sol_secp256k1_recover",
-        "sol_set_return_data",
-        "sol_sha256",
         "sol_try_find_program_address"
       ],
       "surfaces": {
         "cpi": [
-          "sol_get_return_data",
-          "sol_invoke_signed_rust",
-          "sol_set_return_data"
+          "sol_invoke_signed_rust"
         ],
         "pdaAndHash": [
-          "sol_create_program_address",
-          "sol_keccak256",
-          "sol_sha256",
           "sol_try_find_program_address"
         ],
-        "sysvars": [
-          "sol_get_clock_sysvar",
-          "sol_get_rent_sysvar"
-        ],
+        "sysvars": [],
         "panic": [
           "abort"
         ],
-        "usesO1Pda": true,
+        "usesO1Pda": false,
         "usesFindPdaLoop": true,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "risks": [
@@ -7723,9 +7704,14 @@
           "reason": "Upgrade authority is System-owned (raw EOA keypair or vault PDA) — verify multisig/timelock custody"
         },
         {
+          "code": "PDA_LOOP_CU_RISK",
+          "severity": "low",
+          "reason": "Uses find_pda search loop without O(1) create_program_address — higher CU on low canonical bumps"
+        },
+        {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 34736 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 1584 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -7734,17 +7720,17 @@
         }
       ],
       "pqc": {
-        "score": 0,
+        "score": 2,
         "maxScore": 5,
-        "tier": "P0",
-        "status": "CLASSICAL-LOCKED",
-        "summary": "Hardcodes Ed25519/Secp256k1/Secp256r1 or BN254 inside the ELF — remains broken even after Solana upgrades L1 signatures to PQC.",
+        "tier": "P2",
+        "status": "UPGRADE-KEY-RISK",
+        "summary": "Bytecode delegates cleanly to native isSigner, BUT a mutable Ed25519 upgrade authority can still be compromised by a quantum adversary to replace the program.",
         "findings": [
           {
-            "kind": "syscall",
-            "name": "sol_secp256k1_recover",
-            "severity": "blocking",
-            "reason": "Invokes quantum-vulnerable classical cryptography syscall (sol_secp256k1_recover)"
+            "kind": "governance",
+            "name": "MutableUpgradeAuthority",
+            "severity": "warning",
+            "reason": "Active upgrade authority is secured by classical Ed25519 keys today; burn authority or migrate to PQC governance before Q-Day"
           }
         ]
       }
@@ -10331,13 +10317,13 @@
     "mutablePct": 91,
     "otterSecVerified": 9,
     "otterSecPct": 9,
-    "sbpfV3Count": 14,
-    "sbpfV3Pct": 14,
+    "sbpfV3Count": 15,
+    "sbpfV3Pct": 15,
     "cleanRiskCount": 1,
     "pqcCounts": {
-      "p0": 9,
+      "p0": 8,
       "p1": 3,
-      "p2": 79,
+      "p2": 80,
       "p3": 9,
       "p5": 0
     },
@@ -10348,7 +10334,7 @@
       "UNFUNDED-EOA-OR-PDA": 5,
       "PROGRAM-PDA": 1
     },
-    "totalElfMiB": 93.19,
-    "totalRentSol": 680.26
+    "totalElfMiB": 89.71,
+    "totalRentSol": 654.8
   }
 }
