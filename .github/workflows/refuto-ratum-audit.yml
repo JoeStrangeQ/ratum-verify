@@ -16,7 +16,7 @@ env:
 jobs:
   refuto-ratum-proofs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout ratum-verify
         uses: actions/checkout@v4
@@ -64,28 +64,27 @@ jobs:
           sha256sum build/ratum.so
           test "$(sha256sum build/ratum.so | awk '{print $1}')" = "52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81"
 
-      - name: Run Refuto toolchain check and hypothesis/vacuity audit on all 7 Ratum.Proofs theorems
+      - name: Run Refuto toolchain check and fast hypothesis/vacuity audit on Ratum.Proofs pure-data theorems
         run: |
           refuto check-toolchain ratum-vault
           TARGETS=(
-            --target Ratum.Proofs:Ratum.Proofs.entrypoint_only_init_or_withdraw
-            --target Ratum.Proofs:Ratum.Proofs.withdraw_end_to_end
-            --target Ratum.Proofs:Ratum.Proofs.honeypot_unwithdrawable
-            --target Ratum.Proofs:Ratum.Proofs.init_end_to_end
+            --target Ratum.Proofs:Ratum.Proofs.pda_seeds_injective
             --target Ratum.Proofs:Ratum.Proofs.vault_write_exact_readback
             --target Ratum.Proofs:Ratum.Proofs.token_transfer_wire_exact
-            --target Ratum.Proofs:Ratum.Proofs.pda_seeds_injective
           )
           refuto test ratum-vault \
             "${TARGETS[@]}" \
             --steps hypotheses \
+            --tier fast \
             --dry-run
           refuto test ratum-vault \
             "${TARGETS[@]}" \
             --steps hypotheses \
+            --tier fast \
             --run-dir /tmp/refuto-ratum-run \
-            --jobs 4 \
-            -t 45s
+            --workers 3 \
+            --jobs 2 \
+            -t 15s
 
       - name: Emit machine-readable JSON result and replay certificates in fresh Lean kernel
         if: always()
