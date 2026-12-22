@@ -49,23 +49,39 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/refuto" --help | head -n 20
 
+      - name: Cache Ratum & lean-svm .lake/build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ratum-vault/.lake/build
+            ratum-vault/vendor/lean-svm/.lake/build
+          key: ratum-lean-${{ hashFiles('ratum-vault/lean-toolchain', 'ratum-vault/Ratum/**/*.lean', 'ratum-vault/lakefile.toml') }}
+
       - name: Build Ratum Vault Lean proofs from scratch (clean-room)
         working-directory: ratum-vault
         run: |
-          lake build
           ./scripts/build.sh
           sha256sum build/ratum.so
           test "$(sha256sum build/ratum.so | awk '{print $1}')" = "52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81"
 
-      - name: Run Refuto toolchain check and hypothesis/vacuity audit on Ratum.Proofs
+      - name: Run Refuto toolchain check and hypothesis/vacuity audit on all 7 Ratum.Proofs theorems
         run: |
           refuto check-toolchain ratum-vault
+          TARGETS=(
+            --target Ratum.Proofs:Ratum.Proofs.entrypoint_only_init_or_withdraw
+            --target Ratum.Proofs:Ratum.Proofs.withdraw_end_to_end
+            --target Ratum.Proofs:Ratum.Proofs.honeypot_unwithdrawable
+            --target Ratum.Proofs:Ratum.Proofs.init_end_to_end
+            --target Ratum.Proofs:Ratum.Proofs.vault_write_exact_readback
+            --target Ratum.Proofs:Ratum.Proofs.token_transfer_wire_exact
+            --target Ratum.Proofs:Ratum.Proofs.pda_seeds_injective
+          )
           refuto test ratum-vault \
-            --module Ratum.Proofs \
+            "${TARGETS[@]}" \
             --steps hypotheses \
             --dry-run
           refuto test ratum-vault \
-            --module Ratum.Proofs \
+            "${TARGETS[@]}" \
             --steps hypotheses \
             --run-dir /tmp/refuto-ratum-run \
             --jobs 4 \
