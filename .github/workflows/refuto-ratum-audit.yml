@@ -27,12 +27,6 @@ jobs:
           repository: JoeStrangeQ/ratum
           path: ratum-vault
 
-      - name: Clone exact pinned aeyakovenko/lean-svm into vendor/lean-svm
-        run: |
-          mkdir -p ratum-vault/vendor
-          git clone https://github.com/aeyakovenko/lean-svm.git ratum-vault/vendor/lean-svm
-          git -C ratum-vault/vendor/lean-svm checkout a9bedd19074c0296814ce71275fda96564d9cdf8
-
       - name: Install bubblewrap, AppArmor profile, elan, and uv
         run: |
           sudo apt-get update
