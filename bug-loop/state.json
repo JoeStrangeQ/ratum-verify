@@ -2,25 +2,25 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-21.2",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-22T00:12:16.813Z",
+  "updatedAt": "2026-12-22T06:14:17.346Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "32966ce5d78269dcbfc8564fdeb56cb69e861f17",
+      "headSha": "36fa0c3f6e3b1b6b268a315f016d226b70f2b690",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:52.290Z",
-      "lastAction": "scanned (code_delta:20339d6->32966ce)",
+      "lastScannedAt": "2026-12-22T06:14:06.539Z",
+      "lastAction": "scanned (code_delta:32966ce->36fa0c3)",
       "lastFindingCount": 14
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
       "mode": "clone",
-      "headSha": "5a6f75ce611e7120f16e10760c28d3113e34363c",
+      "headSha": "0406e88e16dd97e9729fcdef3397a4507a78813d",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:54.565Z",
-      "lastAction": "scanned (code_delta:952e58c->5a6f75c)",
-      "lastFindingCount": 14
+      "lastScannedAt": "2026-12-22T06:14:08.499Z",
+      "lastAction": "scanned (code_delta:5a6f75c->0406e88)",
+      "lastFindingCount": 15
     },
     "SrMessiSOL/rootbit": {
       "track": "Prover · Rootbit Z3",
@@ -34,10 +34,10 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "8e31d17e5582d5c539c74a3046be2241c5675833",
+      "headSha": "13011dcb7c937c1d1ec7077887944746c028ff35",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:55.908Z",
-      "lastAction": "scanned (code_delta:431693b->8e31d17)",
+      "lastScannedAt": "2026-12-22T06:14:09.048Z",
+      "lastAction": "scanned (code_delta:8e31d17->13011dc)",
       "lastFindingCount": 0
     },
     "emberian/trjitt": {
@@ -54,7 +54,7 @@
       "mode": "clone",
       "headSha": "a4b38f550c9d491dad9927ad96decc146879ed53",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:04.720Z",
+      "lastScannedAt": "2026-12-22T06:14:11.798Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 5
     },
@@ -63,7 +63,7 @@
       "mode": "clone",
       "headSha": "beb312c7a62914079d68e7eee2c1a3e44bda7a3d",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:05.430Z",
+      "lastScannedAt": "2026-12-22T06:14:11.992Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 4
     },
@@ -81,7 +81,7 @@
       "mode": "clone",
       "headSha": "1279aa6bae211954b680e8433799b326df3a56a1",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:02.835Z",
+      "lastScannedAt": "2026-12-22T06:14:11.305Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 0
     },
@@ -90,7 +90,7 @@
       "mode": "clone",
       "headSha": "cfd75419aa8bf41ced0d051279090cb90985ef81",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:03.642Z",
+      "lastScannedAt": "2026-12-22T06:14:11.466Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 0
     },
@@ -99,7 +99,7 @@
       "mode": "clone",
       "headSha": "81f7e922a4cad340da8347a2ef244445d0cc3e26",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:10.527Z",
+      "lastScannedAt": "2026-12-22T06:14:14.179Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 4
     },
@@ -108,7 +108,7 @@
       "mode": "clone",
       "headSha": "3ca67182bc6294edf996dc13508555a80bc1fbe1",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:11.606Z",
+      "lastScannedAt": "2026-12-22T06:14:14.622Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 1
     },
@@ -117,7 +117,7 @@
       "mode": "clone",
       "headSha": "abf491d032c769bc94779b41d17cd9923527c479",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:14.267Z",
+      "lastScannedAt": "2026-12-22T06:14:16.312Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 15
     },
@@ -126,7 +126,7 @@
       "mode": "clone",
       "headSha": "d722fc16c33feadec99f7d7b01c3ac4e12e44e75",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:15.081Z",
+      "lastScannedAt": "2026-12-22T06:14:16.579Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 0
     },
@@ -135,7 +135,7 @@
       "mode": "clone",
       "headSha": "2efdde6bc558789d73844eedd43ed8755cb786c9",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:15.934Z",
+      "lastScannedAt": "2026-12-22T06:14:16.986Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 1
     },
@@ -160,10 +160,10 @@
     "anza-xyz/sbpf": {
       "track": "Core · sBPF VM",
       "mode": "clone",
-      "headSha": "8db5308bab4b1f36465d10656c39483e9d44e831",
+      "headSha": "385639026adbc7b73d037859bb26b41c080bcb28",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-21T21:23:03.834Z",
-      "lastAction": "scanned (initial_seed)",
+      "lastScannedAt": "2026-12-22T06:14:09.334Z",
+      "lastAction": "scanned (code_delta:8db5308->3856390)",
       "lastFindingCount": 0
     },
     "solana-foundation/solana-improvement-documents": {
@@ -178,10 +178,10 @@
     "anza-xyz/agave": {
       "track": "Core · Validator",
       "mode": "api-watch",
-      "headSha": "0b6de5d0ed850f96f604558d578a1c5810d58ad8",
+      "headSha": "1336c90739ae64c1abb5dcdd92bd412afb184d89",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:57.414Z",
-      "lastAction": "scanned (code_delta:b2b6b06->0b6de5d)",
+      "lastScannedAt": "2026-12-22T06:14:09.661Z",
+      "lastAction": "scanned (code_delta:0b6de5d->1336c90)",
       "lastFindingCount": 0
     },
     "firedancer-io/firedancer": {
@@ -207,7 +207,7 @@
       "mode": "clone",
       "headSha": "545b17efcbc2552e4e64127c38ef65b73de7f249",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:58.817Z",
+      "lastScannedAt": "2026-12-22T06:14:09.881Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 0
     },
@@ -216,7 +216,7 @@
       "mode": "clone",
       "headSha": "05d5c16dd241989e4b4b273e4658a971da23b680",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:59.975Z",
+      "lastScannedAt": "2026-12-22T06:14:10.317Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 10
     },
@@ -225,17 +225,17 @@
       "mode": "clone",
       "headSha": "23050008d15d60009e59f751df398b20ee801fa8",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:01.273Z",
+      "lastScannedAt": "2026-12-22T06:14:10.849Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 12
     },
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "ffb6a3d772f66403a266910c221ade933d5aafa7",
+      "headSha": "34751ffd4d376a4ef7cb34bb8e9f97a19fc5da6c",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:02.094Z",
-      "lastAction": "scanned (code_delta:4f657f7->ffb6a3d)",
+      "lastScannedAt": "2026-12-22T06:14:11.149Z",
+      "lastAction": "scanned (code_delta:ffb6a3d->34751ff)",
       "lastFindingCount": 15
     },
     "Squads-Protocol/v4": {
@@ -243,7 +243,7 @@
       "mode": "clone",
       "headSha": "8c41b259aea113d2160f2581498262e32c440dba",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:06.608Z",
+      "lastScannedAt": "2026-12-22T06:14:12.434Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 3
     },
@@ -252,7 +252,7 @@
       "mode": "clone",
       "headSha": "412225a7feb01dde9eca7bb282279b21228ae595",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:07.498Z",
+      "lastScannedAt": "2026-12-22T06:14:12.730Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 0
     },
@@ -261,7 +261,7 @@
       "mode": "clone",
       "headSha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
       "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:12:09.384Z",
+      "lastScannedAt": "2026-12-22T06:14:13.695Z",
       "lastAction": "scanned (prover_delta)",
       "lastFindingCount": 7
     },
@@ -417,7 +417,11 @@
     "Lightprotocol/light-protocol|api-watch:pr|PR#2384|fix: import sys_hash for SBPF v3 static syscalls in light-hasher",
     "wormhole-foundation/wormhole|api-watch:pr|PR#5139|svm: port the Solana core to SBPF v3",
     "wormhole-foundation/wormhole|api-watch:pr|PR#5136|feat(whitepapers): post quantum cryptography",
-    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/ExitStepQueueInstances.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals"
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/ExitStepQueueInstances.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/ExitStepToken2022.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/ExitStepWitnesses.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/Program.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals",
+    "aeyakovenko/percolator-lean|lean-surface|Percolator/Audit/ProgramInstances.lean|Human audit surface (Audit/) must not import Proofs or LeanSVM.Verify internals"
   ],
   "history": [
     {
@@ -471,38 +475,27 @@
         "prover_delta:Solizardking/Crust@8e31d17",
         "novel_findings:aeyakovenko/percolator-lean(1)"
       ]
+    },
+    {
+      "timestamp": "2026-12-22T06:14:17.346Z",
+      "scanned": 21,
+      "skipped": 12,
+      "novel": 4,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@36fa0c3",
+        "prover_delta:aeyakovenko/percolator-lean@0406e88",
+        "prover_delta:Solizardking/Crust@13011dc",
+        "prover_delta:anza-xyz/sbpf@3856390",
+        "novel_findings:aeyakovenko/percolator-lean(4)"
+      ]
     }
   ],
   "simdRadar": [
     {
-      "number": 788,
-      "title": "SIMD-0788: SHAKE256 Syscall",
-      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/788",
-      "updatedAt": "2026-12-21T20:43:23Z"
-    },
-    {
-      "number": 784,
-      "title": "SIMD-0784: Increase TxV1/TxV2 Size Limit to 12288 Bytes",
-      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/784",
-      "updatedAt": "2026-12-20T23:52:43Z"
-    },
-    {
-      "number": 782,
-      "title": "SIMD-0782: Q-Day Cutover and Two-Stage Recovery Verify",
-      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/782",
-      "updatedAt": "2026-12-21T08:54:37Z"
-    },
-    {
-      "number": 781,
-      "title": "SIMD-0781: PQ Witness Separation and Byte-Weighted Fees",
-      "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/781",
-      "updatedAt": "2026-12-20T23:52:46Z"
-    },
-    {
       "number": 772,
       "title": "SIMD 0772: Post Quantum Consensus Safety",
       "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/772",
-      "updatedAt": "2026-12-21T22:30:32Z"
+      "updatedAt": "2026-12-22T03:28:57Z"
     }
   ]
 }
