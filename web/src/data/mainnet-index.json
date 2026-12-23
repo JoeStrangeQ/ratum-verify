@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-23T12:48:22.378Z",
+  "generatedAt": "2026-12-23T22:22:33.038Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -1343,16 +1343,16 @@
       "loader": "BPFLoaderUpgradeable (v3)",
       "immutable": false,
       "upgradeAuthority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
-      "lastDeployedSlot": 468782174,
-      "elfBytes": 1428872,
-      "sbpfVersion": "sBPF v0",
+      "lastDeployedSlot": 485053726,
+      "elfBytes": 1270496,
+      "sbpfVersion": "sBPF v3",
       "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 1334376,
-      "rodataBytes": 25312,
-      "instructionSlots": 166797,
-      "relocationCount": 3636,
-      "writableBytes": 9504,
-      "sha256": "ea4e658199aba1f7d02d9db0e8ade226f99e618f96ffd66f4b7901dbafb97f58",
+      "textBytes": 1226792,
+      "rodataBytes": 43184,
+      "instructionSlots": 153349,
+      "relocationCount": 0,
+      "writableBytes": 43184,
+      "sha256": "14f791cb90dfe1d1328fe645a8f0c2edd38abb70d2570635eadf1f0d0fc80ac0",
       "syscallCount": 12,
       "syscalls": [
         "abort",
@@ -1386,7 +1386,7 @@
         "usesO1Pda": false,
         "usesFindPdaLoop": true,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "pqc": {
@@ -1430,7 +1430,7 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 9504 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 43184 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -10309,8 +10309,8 @@
     "mutablePct": 91,
     "otterSecVerified": 9,
     "otterSecPct": 9,
-    "sbpfV3Count": 17,
-    "sbpfV3Pct": 17,
+    "sbpfV3Count": 18,
+    "sbpfV3Pct": 18,
     "cleanRiskCount": 1,
     "pqcCounts": {
       "p0": 8,
@@ -10326,7 +10326,7 @@
       "UNFUNDED-EOA-OR-PDA": 5,
       "PROGRAM-PDA": 1
     },
-    "totalElfMiB": 89.16,
-    "totalRentSol": 650.78
+    "totalElfMiB": 89,
+    "totalRentSol": 649.68
   }
 }
