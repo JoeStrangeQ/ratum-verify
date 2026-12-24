@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-24T12:54:08.335Z",
+  "generatedAt": "2026-12-24T22:17:30.252Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -5569,23 +5569,24 @@
         "repoUrl": null,
         "commit": null
       },
-      "lastDeployedSlot": 100141975,
-      "elfBytes": 199592,
-      "sbpfVersion": "sBPF v0",
-      "toolchain": "Rust (LLVM)",
-      "textBytes": 179408,
-      "rodataBytes": 6146,
-      "instructionSlots": 22426,
-      "relocationCount": 593,
-      "writableBytes": 2864,
-      "sha256": "44bae35cb7e8c5bd829145fd29f7433651ea26956cef9799082074fdbd510305",
-      "syscallCount": 5,
+      "lastDeployedSlot": 485408157,
+      "elfBytes": 97024,
+      "sbpfVersion": "sBPF v3",
+      "toolchain": "Stripped sBPF v3 (Rust/LLVM)",
+      "textBytes": 90208,
+      "rodataBytes": 6296,
+      "instructionSlots": 11276,
+      "relocationCount": 0,
+      "writableBytes": 6296,
+      "sha256": "d1389975ff9a4fd22e9fb4ff783e6c63df019bad51859411ff56e5d26996cb17",
+      "syscallCount": 6,
       "syscalls": [
         "abort",
         "sol_create_program_address",
-        "sol_get_rent_sysvar",
         "sol_invoke_signed_rust",
-        "sol_log_"
+        "sol_log_",
+        "sol_memcpy_",
+        "sol_panic_"
       ],
       "surfaces": {
         "cpi": [
@@ -5594,16 +5595,15 @@
         "pdaAndHash": [
           "sol_create_program_address"
         ],
-        "sysvars": [
-          "sol_get_rent_sysvar"
-        ],
+        "sysvars": [],
         "panic": [
-          "abort"
+          "abort",
+          "sol_panic_"
         ],
         "usesO1Pda": true,
         "usesFindPdaLoop": false,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "risks": [
@@ -5615,12 +5615,12 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 2864 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 6296 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
           "severity": "low",
-          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
         }
       ],
       "pqc": {
@@ -10309,8 +10309,8 @@
     "mutablePct": 91,
     "otterSecVerified": 9,
     "otterSecPct": 9,
-    "sbpfV3Count": 18,
-    "sbpfV3Pct": 18,
+    "sbpfV3Count": 19,
+    "sbpfV3Pct": 19,
     "cleanRiskCount": 1,
     "pqcCounts": {
       "p0": 8,
@@ -10326,7 +10326,7 @@
       "UNFUNDED-EOA-OR-PDA": 5,
       "PROGRAM-PDA": 1
     },
-    "totalElfMiB": 89,
-    "totalRentSol": 649.68
+    "totalElfMiB": 88.91,
+    "totalRentSol": 648.97
   }
 }

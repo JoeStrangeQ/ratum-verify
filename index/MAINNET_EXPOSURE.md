@@ -1,12 +1,12 @@
 # Solana Live Mainnet Bytecode & Q-Day Exposure Report (100 Programs)
 
-- **Synced:** `2026-12-24T12:54:08.335Z` (100% live Solana Mainnet JSON-RPC ELF64 inspection — includes closed-source programs)
+- **Synced:** `2026-12-24T22:17:30.252Z` (100% live Solana Mainnet JSON-RPC ELF64 inspection — includes closed-source programs)
 - **Immutable (`upgradeAuthority = null`):** **9 / 100** (9%)
 - **Mutable Upgrade-Key Exposure:** **91 / 100** (91%)
 - **OtterSec Verifiable Build Match:** **9 / 100** (9%)
-- **sBPF v3 Adoption:** **18 / 100** (18%)
+- **sBPF v3 Adoption:** **19 / 100** (19%)
 - **Zero Bytecode & Governance Risk Flags:** **1 / 100**
-- **Total Deployed ELF Surface:** **89 MiB** (**649.68 SOL** ProgramData rent)
+- **Total Deployed ELF Surface:** **88.91 MiB** (**648.97 SOL** ProgramData rent)
 
 ## Honest 0–5 PQC Migration Breakdown
 - **`3/5 ZERO-MIGRATION`** (immutable + zero classical crypto in ELF): **9**

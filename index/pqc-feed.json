@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-24T16:37:39.338Z",
+  "updatedAt": "2026-12-24T22:17:35.462Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -33,10 +33,10 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-24T16:28:34Z",
-      "latestSha": "f6630f7",
-      "latestMsg": "Merge pull request #98 from 0xNyk/feat/rare-layouts",
-      "latestDate": "2026-12-24T16:28:34Z"
+      "pushedAt": "2026-12-24T22:06:41Z",
+      "latestSha": "01f8171",
+      "latestMsg": "Merge pull request #102 from 0xNyk/feat/roadmap-page",
+      "latestDate": "2026-12-24T22:06:41Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 91,
-      "pushedAt": "2026-12-24T16:36:13Z",
-      "latestSha": "1285f53",
-      "latestMsg": "Verify: accepted_all for calls signed with bare seeds; untimed_linked for timed programs",
-      "latestDate": "2026-12-24T15:50:31Z"
+      "pushedAt": "2026-12-24T22:15:40Z",
+      "latestSha": "cfc8214",
+      "latestMsg": "The audit checker counts a declared Handler as a handler (#210)",
+      "latestDate": "2026-12-24T21:52:02Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -93,10 +93,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 28,
-      "pushedAt": "2026-12-24T16:29:20Z",
-      "latestSha": "8da58b8",
-      "latestMsg": "Core: the Exit page says that everybody gets out of a dead market (#429)",
-      "latestDate": "2026-12-24T16:25:03Z"
+      "pushedAt": "2026-12-24T22:15:50Z",
+      "latestSha": "49d3210",
+      "latestMsg": "OPS.md, AUDIT.md: full round green on 9a52d72b, lines counted again (#386)",
+      "latestDate": "2026-12-24T21:51:52Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 32828,
+      "stars": 32917,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -141,7 +141,7 @@
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
       "stars": 51,
-      "pushedAt": "2026-12-24T16:01:05Z",
+      "pushedAt": "2026-12-24T16:52:40Z",
       "latestSha": "8a33acc",
       "latestMsg": "Merge pull request #59 from SrMessiSOL/web/wasm-recovery",
       "latestDate": "2026-12-24T16:01:05Z"
@@ -152,11 +152,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 26,
-      "pushedAt": "2026-12-24T16:35:55Z",
-      "latestSha": "9b56255",
-      "latestMsg": "site(crust.trade): add Bounties link and section; label Launchpad as NO-GO for mainnet (",
-      "latestDate": "2026-12-24T16:28:59Z"
+      "stars": 31,
+      "pushedAt": "2026-12-24T22:10:11Z",
+      "latestSha": "073c8a3",
+      "latestMsg": "Add receipt-backed Crust-C research landing at /c (#402)",
+      "latestDate": "2026-12-24T21:55:34Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -165,10 +165,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-24T15:40:26Z",
-      "latestSha": "966aca8",
-      "latestMsg": "Paper: it describes 5dd0de4, and says what the theorems now allow of a host's region tab",
-      "latestDate": "2026-12-24T15:40:24Z"
+      "pushedAt": "2026-12-24T22:11:08Z",
+      "latestSha": "007dc43",
+      "latestMsg": "docs: emberdancer lays a program out by the calls before its first compile",
+      "latestDate": "2026-12-24T22:11:00Z"
     },
     {
       "repo": "pae-labs/Refuto",
@@ -200,7 +200,7 @@
       "track": "Lean 4 LTL",
       "focus": "Certified Lean 4.36.0 LTL model checker with fairness hoisting & lasso counterexamples",
       "url": "https://github.com/verse-lab/Lasso",
-      "stars": 4,
+      "stars": 5,
       "pushedAt": "2026-12-10T13:03:22Z",
       "latestSha": "221eed6",
       "latestMsg": "chore: bump toolchain to Lean v4.36.0",
@@ -211,47 +211,20 @@
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 325,
-      "title": "Integrate crust-svm, crypto-notes (SIMD 0772) and percolator-crust (Round 3) research snapshots",
+      "number": 400,
+      "title": "Record accepted PQ-01 SHRINCS signer-copies bounty",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/325",
-      "updatedAt": "2026-12-24T16:36:01Z"
+      "url": "https://github.com/Solizardking/Crust/pull/400",
+      "updatedAt": "2026-12-24T22:03:28Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 328,
-      "title": "Bounty board: accept crust-svm-2 (devtino2605, crust-svm#4 / PR #16)",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/328",
-      "updatedAt": "2026-12-24T16:30:42Z"
-    },
-    {
-      "repo": "aeyakovenko/percolator-rattle",
-      "track": "AnTT Port",
-      "number": 9,
-      "title": "Crust: second executable reference model for Vault and Insurance withdrawals",
-      "author": "Solizardking",
-      "url": "https://github.com/aeyakovenko/percolator-antt/pull/9",
-      "updatedAt": "2026-12-24T16:12:46Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 320,
-      "title": "Add a wallet-free receipt mode to the GitHub Action",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/320",
-      "updatedAt": "2026-12-24T16:08:46Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1702,
-      "title": "No Thanks",
-      "author": "Hashim1999164",
-      "url": "https://github.com/anthropics/rattle/pull/1702",
-      "updatedAt": "2026-12-24T15:26:17Z"
+      "number": 399,
+      "title": "PQ-01: native Crust SHRINCS signer-state program, separate reserve and save (#339)",
+      "author": "rjrajput-web3",
+      "url": "https://github.com/Solizardking/Crust/pull/399",
+      "updatedAt": "2026-12-24T21:40:47Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -260,25 +233,70 @@
       "title": "fixed CLAUDE.md 🥀",
       "author": "not-mentally-stable",
       "url": "https://github.com/anthropics/rattle/pull/1707",
-      "updatedAt": "2026-12-24T14:12:23Z"
+      "updatedAt": "2026-12-24T21:37:48Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 310,
-      "title": "rootbit-abi-1: opt-in ABI 1.0 strict validation and rejection parity (#305 Slot B)",
-      "author": "boopy253",
-      "url": "https://github.com/Solizardking/Crust/pull/310",
-      "updatedAt": "2026-12-24T13:33:25Z"
+      "number": 398,
+      "title": "Bitcoin research: preserve pinned reference and add native Crust evidence review",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/398",
+      "updatedAt": "2026-12-24T21:15:38Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 311,
-      "title": "Run Rootbit's vault in LiteSVM with the generated clients (crust-305-3)",
-      "author": "chenyiheng162-byte",
-      "url": "https://github.com/Solizardking/Crust/pull/311",
-      "updatedAt": "2026-12-24T13:31:39Z"
+      "number": 320,
+      "title": "Add a wallet-free receipt mode to the GitHub Action",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/320",
+      "updatedAt": "2026-12-24T20:30:19Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1702,
+      "title": "No Thanks",
+      "author": "Hashim1999164",
+      "url": "https://github.com/anthropics/rattle/pull/1702",
+      "updatedAt": "2026-12-24T20:12:12Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 354,
+      "title": "svm-notes(SVMN-0007): bounded numerical equivalence note for SVMN-B05 (#336)",
+      "author": "TranDuy-eth",
+      "url": "https://github.com/Solizardking/Crust/pull/354",
+      "updatedAt": "2026-12-24T20:08:42Z"
+    },
+    {
+      "repo": "aeyakovenko/percolator-rattle",
+      "track": "AnTT Port",
+      "number": 9,
+      "title": "Crust: second executable reference model for Vault and Insurance withdrawals",
+      "author": "Solizardking",
+      "url": "https://github.com/aeyakovenko/percolator-antt/pull/9",
+      "updatedAt": "2026-12-24T17:18:53Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 249,
+      "title": "Recover the callee’s account snapshot from AfterCall",
+      "author": "solanaleanapp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/249",
+      "updatedAt": "2026-12-24T17:14:33Z"
+    },
+    {
+      "repo": "SrMessiSOL/rootbit",
+      "track": "Rootbit Z3",
+      "number": 60,
+      "title": "Explore incremental migration from Rust and Anchor to Rootbit",
+      "author": "SrMessiSOL",
+      "url": "https://github.com/SrMessiSOL/rootbit/pull/60",
+      "updatedAt": "2026-12-24T16:52:41Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
@@ -315,15 +333,6 @@
       "author": "solanaleanapp",
       "url": "https://github.com/aeyakovenko/lean-svm/pull/238",
       "updatedAt": "2026-12-24T08:51:35Z"
-    },
-    {
-      "repo": "aeyakovenko/lean-svm",
-      "track": "Lean 4 → sBPF",
-      "number": 236,
-      "title": "Exercise runs_of_transfer on a concrete SPL transfer",
-      "author": "solanaleanapp",
-      "url": "https://github.com/aeyakovenko/lean-svm/pull/236",
-      "updatedAt": "2026-12-24T05:31:40Z"
     },
     {
       "repo": "anthropics/rattle",
