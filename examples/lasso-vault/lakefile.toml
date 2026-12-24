@@ -1,0 +1,15 @@
+name = "lasso-vault"
+version = "0.1.0"
+defaultTargets = ["LassoVault", "lasso-vault"]
+
+[[require]]
+name = "Lasso"
+git = "https://github.com/verse-lab/Lasso.git"
+rev = "221eed6f68db435a6336282cb78134ffa5bc0e6b"
+
+[[lean_lib]]
+name = "LassoVault"
+
+[[lean_exe]]
+name = "lasso-vault"
+root = "Main"

@@ -1,6 +1,6 @@
-# Novel Clean-Room Finding: `anza-xyz/agave` (`1e27be5`)
+# Novel Clean-Room Finding: `anza-xyz/agave` (`f38fae5`)
 
-- **Trigger:** `code_delta:671d536->1e27be5`
+- **Trigger:** `code_delta:0b6de5d->f38fae5`
 - **Scanner Version:** `2026-12-21.2`
 - **Novel Findings:** 1
 
@@ -10,5 +10,5 @@
 
 ## Stage 2 Clean-Room Escalation Checklist
 1. Confirm no existing upstream PR already fixes these lines (`gh pr list --repo anza-xyz/agave`).
-2. Reproduce in fresh `/tmp` clone at `1e27be5fa0bd8fd3ecf37e106b5baab7d2c2c743` with upstream test suite.
+2. Reproduce in fresh `/tmp` clone at `f38fae587587ac14bff370ee8dd7155e4ebfa56b` with upstream test suite.
 3. Fork `anza-xyz/agave`, apply minimal fix + regression test, verify 100% green, open clean PR.

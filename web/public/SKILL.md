@@ -16,7 +16,7 @@ description: Clean-room audit of any Solana Mainnet/Devnet program or repo acros
    - Run with `--bug-loop ./bug-loop-out` so every failed prover emits `ISSUE.md`, `PR_TEMPLATE.md`, and a standalone `repro/` pinned to the exact upstream repo & commit SHA.
 4. **Minimal Human Audit Surface & Anti-Vacuity (`Impl/` + `Audit/` vs `Proofs/`, `lean-svm#128` + `pae-labs/Refuto`):**
    - For Lean 4 / AnTT programs, strictly isolate tiny declarative `Impl/` + human-readable `Audit/` promises (with 1-to-1 `*NV` non-vacuity existential witnesses) away from machine-checked `Proofs/`.
-   - Never import `Proofs/` or `LeanSVM.Verify.*` inside `Impl/` or `Audit/`, and reject vacuous `True` / `False ->` promises. On Linux CI (`bwrap`), run **`pae-labs/Refuto`** (`refuto test . --steps hypotheses`) to catch contradictory hypotheses via fresh Lean kernel replay, and pair executable Lean models with **`pae-labs/Diffo`** differential fuzzing.
+   - Never import `Proofs/` or `LeanSVM.Verify.*` inside `Impl/` or `Audit/`, and reject vacuous `True` / `False ->` promises. On Linux CI (`bwrap`), run **`pae-labs/Refuto`** (`refuto test . --steps hypotheses`) to catch contradictory hypotheses via fresh Lean kernel replay, pair executable Lean models with **`pae-labs/Diffo`** differential fuzzing, and certify multi-transaction temporal safety & fair liveness (timelocks, PQ recovery, anti-bricking) with **`verse-lab/Lasso`**.
 
 ## Commands
 
@@ -68,7 +68,7 @@ Agent-driven bug discovery is **probabilistic** — an agent can miss an invaria
    - **Angle 1:** Live ELF / PQC / upgrade-governance & Edgenet TxV2 / off-curve source audit.
    - **Angle 2:** Account confusion, PDA seed collisions, signer/owner/delegate/close-authority Trojan paths.
    - **Angle 3:** Arithmetic overflow, rounding bias, dust/zero-amount edge cases, CPI re-entrancy & privilege escalation.
-   - **Angle 4:** Cross-prover differential checks (`lean-svm` vs `AnTT` vs `Rootbit Z3` vs `trjitt` vs `Kani` vs `Radar` + `pae-labs/Refuto` vacuity refutation + `pae-labs/Diffo` model-vs-runtime fuzzing) — any disagreement surfaces either a program bug, a vacuous spec, or an upstream prover bug.
+   - **Angle 4:** Cross-prover differential checks (`lean-svm` vs `AnTT` vs `Rootbit Z3` vs `trjitt` vs `Kani` vs `Radar` + `pae-labs/Refuto` vacuity refutation + `pae-labs/Diffo` model-vs-runtime fuzzing + `verse-lab/Lasso` multi-tx LTL liveness) — any disagreement surfaces either a program bug, a vacuous spec, a liveness deadlock, or an upstream prover bug.
    - **Angle 5:** Re-sync canonical upstream prover `main` checkouts (`git pull --ff-only`) and re-mine when a new prover commit or newer LLM model drops.
 4. **Zero-hallucination gate:** Only promote a surfaced hypothesis into `MINING_LOG.md` or `--bug-loop` PR packets after reproducing it cleanly from scratch (`0 sorry`, failing test, or minimal standalone repro).
 

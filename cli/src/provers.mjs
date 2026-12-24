@@ -89,6 +89,12 @@ export const UPSTREAM_PROVERS = {
     branch: 'main',
     installHint: 'cargo install --locked diffo-cli',
   },
+  'lasso-ltl': {
+    name: 'Lasso (Certified Lean 4 LTL Model Checker)',
+    repo: 'verse-lab/Lasso',
+    branch: 'main',
+    installHint: 'https://github.com/verse-lab/Lasso (Lean 4.36.0)',
+  },
 };
 
 function which(bin) {
@@ -454,6 +460,20 @@ export function runLocalProvers(repoDir, elfPath = null) {
         upstreamRev: detectGitRevFromBin(diffoBin),
         reproPath: path.join(absDir, 'diffo.toml'),
         ...runCmd(diffoBin, ['--version'], absDir, 15000),
+      });
+    }
+
+    const lakeManifestPath = path.join(absDir, 'lakefile.toml');
+    const usesLasso =
+      fs.existsSync(lakeManifestPath) &&
+      /verse-lab\/Lasso|name\s*=\s*"Lasso"/.test(fs.readFileSync(lakeManifestPath, 'utf8'));
+    if (usesLasso && lakeBin) {
+      results.push({
+        checker: 'lasso-ltl-temporal',
+        upstreamRepo: UPSTREAM_PROVERS['lasso-ltl'].repo,
+        version: detectVersion(lakeBin),
+        reproPath: absDir,
+        ...runCmd(lakeBin, ['build'], absDir, 180000),
       });
     }
   }

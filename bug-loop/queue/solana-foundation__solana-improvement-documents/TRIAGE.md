@@ -1,6 +1,6 @@
 # Novel Clean-Room Finding: `solana-foundation/solana-improvement-documents` (`eeeeb96`)
 
-- **Trigger:** `code_delta:5000a47->eeeeb96`
+- **Trigger:** `code_delta:a435124->eeeeb96`
 - **Scanner Version:** `2026-12-21.2`
 - **Novel Findings:** 1
 

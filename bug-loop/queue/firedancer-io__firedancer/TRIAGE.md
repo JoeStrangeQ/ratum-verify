@@ -1,6 +1,6 @@
-# Novel Clean-Room Finding: `firedancer-io/firedancer` (`c27b667`)
+# Novel Clean-Room Finding: `firedancer-io/firedancer` (`b03ce70`)
 
-- **Trigger:** `code_delta:606260d->c27b667`
+- **Trigger:** `code_delta:606260d->b03ce70`
 - **Scanner Version:** `2026-12-21.2`
 - **Novel Findings:** 1
 
@@ -10,5 +10,5 @@
 
 ## Stage 2 Clean-Room Escalation Checklist
 1. Confirm no existing upstream PR already fixes these lines (`gh pr list --repo firedancer-io/firedancer`).
-2. Reproduce in fresh `/tmp` clone at `c27b667c4ae9792cba41065d0f7b7768fd730629` with upstream test suite.
+2. Reproduce in fresh `/tmp` clone at `b03ce7034dc0b8cecc1f86bdd8795fc956990780` with upstream test suite.
 3. Fork `firedancer-io/firedancer`, apply minimal fix + regression test, verify 100% green, open clean PR.

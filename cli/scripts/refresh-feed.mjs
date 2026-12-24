@@ -23,6 +23,7 @@ export const TRACKED_REPOS = [
   { repo: 'emberian/trjitt', figure: 'emberian', track: 'sBPF JIT', focus: 'Universally verified sBPF v3 ELF loader + dual-ISA JIT' },
   { repo: 'pae-labs/Refuto', figure: 'pae-labs', track: 'Lean Spec Refuter', focus: 'Kernel-checked vacuity & misformalization refuter for Lean 4 proofs (0 false alarms)' },
   { repo: 'pae-labs/Diffo', figure: 'pae-labs', track: 'Lean Diff Fuzz', focus: 'LibAFL differential fuzzing of executable Lean 4 models vs Rust/C/sBPF runtimes' },
+  { repo: 'verse-lab/Lasso', figure: 'VERSE Lab (NUS)', track: 'Lean 4 LTL', focus: 'Certified Lean 4.36.0 LTL model checker with fairness hoisting & lasso counterexamples' },
 ];
 
 const headers = { 'User-Agent': 'ratum-verify-feed' };
