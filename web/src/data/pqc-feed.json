@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-23T22:22:38.263Z",
+  "updatedAt": "2026-12-24T03:52:53.988Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -32,11 +32,11 @@
       "track": "PQC / TxV2",
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
-      "stars": 2,
-      "pushedAt": "2026-12-23T20:14:28Z",
-      "latestSha": "3301309",
-      "latestMsg": "Merge pull request #77 from 0xNyk/fix/bench-lock",
-      "latestDate": "2026-12-23T20:14:28Z"
+      "stars": 1,
+      "pushedAt": "2026-12-24T02:59:01Z",
+      "latestSha": "ed5d8fa",
+      "latestMsg": "Merge pull request #90 from 0xNyk/feat/nozomi-go",
+      "latestDate": "2026-12-24T02:59:01Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 91,
-      "pushedAt": "2026-12-23T22:21:37Z",
-      "latestSha": "93aa682",
-      "latestMsg": "OfferCall: every reader says whether all markets are passed and which keys are checked; ",
-      "latestDate": "2026-12-23T22:09:39Z"
+      "pushedAt": "2026-12-24T03:22:08Z",
+      "latestSha": "f855aa1",
+      "latestMsg": "Verify: title of CalleeAnswersTransfer (lean-svm#235)",
+      "latestDate": "2026-12-24T03:18:26Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -93,10 +93,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 28,
-      "pushedAt": "2026-12-23T22:20:36Z",
-      "latestSha": "cf9940c",
-      "latestMsg": "EwmaOracle: the size and hash of the new program",
-      "latestDate": "2026-12-23T21:24:15Z"
+      "pushedAt": "2026-12-24T03:49:59Z",
+      "latestSha": "e2d03e8",
+      "latestMsg": "OPS.md: the Incentives lines",
+      "latestDate": "2026-12-24T02:28:18Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 32368,
+      "stars": 32507,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -141,10 +141,10 @@
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
       "stars": 51,
-      "pushedAt": "2026-12-23T02:44:09Z",
-      "latestSha": "fdb0087",
-      "latestMsg": "Merge pull request #37 from SrMessiSOL/ci/signatures-only",
-      "latestDate": "2026-12-23T02:44:09Z"
+      "pushedAt": "2026-12-24T01:55:29Z",
+      "latestSha": "0b50ba0",
+      "latestMsg": "Merge pull request #47 from SrMessiSOL/web/vault-clock",
+      "latestDate": "2026-12-24T01:55:29Z"
     },
     {
       "repo": "Solizardking/Crust",
@@ -152,11 +152,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 6,
-      "pushedAt": "2026-12-23T22:09:38Z",
-      "latestSha": "1a268b3",
-      "latestMsg": "Merge pull request #242 from Solizardking/clawd/web3-experimental-adapter",
-      "latestDate": "2026-12-23T22:09:38Z"
+      "stars": 13,
+      "pushedAt": "2026-12-24T03:52:26Z",
+      "latestSha": "f2ca4eb",
+      "latestMsg": "feat(lean): add checked-u64 codegen with interpreter trap semantics (#302)",
+      "latestDate": "2026-12-24T03:52:25Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -165,10 +165,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-23T22:22:21Z",
-      "latestSha": "5333465",
-      "latestMsg": "Import Token-2022 specification and guard witnesses in the root module",
-      "latestDate": "2026-12-23T22:21:40Z"
+      "pushedAt": "2026-12-24T03:45:39Z",
+      "latestSha": "9e50658",
+      "latestMsg": "Synthesized traces of single calls: a program that another one calls, with all that it c",
+      "latestDate": "2026-12-24T03:45:37Z"
     },
     {
       "repo": "pae-labs/Refuto",
@@ -197,13 +197,22 @@
   ],
   "openPrs": [
     {
+      "repo": "aeyakovenko/percolator-lean",
+      "track": "Lean 4 DSL",
+      "number": 416,
+      "title": "Incentives: past epoch pools stay within the rate of that epoch (#414)",
+      "author": "aeyakovenko",
+      "url": "https://github.com/aeyakovenko/percolator-lean/pull/416",
+      "updatedAt": "2026-12-24T03:38:22Z"
+    },
+    {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
       "number": 1702,
       "title": "No Thanks",
       "author": "Hashim1999164",
       "url": "https://github.com/anthropics/rattle/pull/1702",
-      "updatedAt": "2026-12-23T22:08:17Z"
+      "updatedAt": "2026-12-24T02:53:06Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -212,7 +221,7 @@
       "title": "fixed CLAUDE.md 🥀",
       "author": "not-mentally-stable",
       "url": "https://github.com/anthropics/rattle/pull/1707",
-      "updatedAt": "2026-12-23T21:27:23Z"
+      "updatedAt": "2026-12-24T02:34:25Z"
     },
     {
       "repo": "aeyakovenko/percolator-rattle",
@@ -221,7 +230,25 @@
       "title": "Crust: second executable reference model for Vault and Insurance withdrawals",
       "author": "Solizardking",
       "url": "https://github.com/aeyakovenko/percolator-antt/pull/9",
-      "updatedAt": "2026-12-23T18:56:40Z"
+      "updatedAt": "2026-12-24T01:05:16Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 260,
+      "title": "Bump stream-json from 1.9.1 to removed in /scripts/bounty-payout in the npm_and_yarn group across 1 ",
+      "author": "dependabot[bot]",
+      "url": "https://github.com/Solizardking/Crust/pull/260",
+      "updatedAt": "2026-12-23T23:29:50Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 255,
+      "title": "Refresh the launchpad proof receipt",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/255",
+      "updatedAt": "2026-12-23T23:25:31Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
