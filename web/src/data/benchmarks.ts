@@ -196,6 +196,15 @@ export interface BugFinding {
 
 export const BUG_FINDINGS: BugFinding[] = [
   {
+    id: 'helium-i1415',
+    segment: 'Program Logic',
+    target: 'helium/helium-program-library',
+    status: 'Reported',
+    ref: 'Issue #1415',
+    url: 'https://github.com/helium/helium-program-library/issues/1415',
+    summary: 'Unguarded slicing in lazy-distributor check_ed25519_data panics on short/cross-ix Ed25519 payloads (+3/3 Cargo tests patch)',
+  },
+  {
     id: 'rb-pr29',
     segment: 'PQC / Crypto',
     target: 'SrMessiSOL/rootbit',

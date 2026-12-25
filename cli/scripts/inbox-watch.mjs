@@ -21,6 +21,7 @@ export const TRACKED_UPSTREAM_ITEMS = [
   { repo: 'pae-labs/Refuto', number: 1, kind: 'issue' },
   { repo: 'jito-foundation/restaking', number: 284, kind: 'issue' },
   { repo: 'helium/helium-program-library', number: 1412, kind: 'issue' },
+  { repo: 'helium/helium-program-library', number: 1415, kind: 'issue' },
 ];
 
 const headers = { 'User-Agent': 'ratum-inbox-watcher' };

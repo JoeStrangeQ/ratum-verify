@@ -1,6 +1,6 @@
 {
   "schema": "ratum-inbox/v1",
-  "updatedAt": "2026-12-25T18:37:59.313Z",
+  "updatedAt": "2026-12-25T18:51:18.066Z",
   "items": {
     "SrMessiSOL/rootbit#29": {
       "key": "SrMessiSOL/rootbit#29",
@@ -10,12 +10,12 @@
       "title": "feat(devnet): support configurable --max-tx-size (TxV2/SIMD-0784) and --rpc",
       "state": "open",
       "merged": false,
-      "comments": 2,
-      "updatedAt": "2026-12-22T23:15:58Z",
+      "comments": 3,
+      "updatedAt": "2026-12-25T18:49:47Z",
       "url": "https://github.com/SrMessiSOL/rootbit/pull/29",
-      "latestCommentAuthor": "SrMessiSOL",
-      "latestCommentAt": "2026-12-22T23:15:58Z",
-      "latestCommentSnippet": "Thanks, @JoeStrangeQ. We’re keeping this open for review. I independently checked our current Devnet behavior at 0, 1, 1,231, 1,232, 1,233 a"
+      "latestCommentAuthor": "JoeStrangeQ",
+      "latestCommentAt": "2026-12-25T18:49:47Z",
+      "latestCommentSnippet": "Thanks for the detailed review, @SrMessiSOL! Updated in `6ef8a99` (rebased on `main` and SSH-signed): 1. **Refreshed bundle & manifest:** Ra"
     },
     "igneous-labs/sanctum-spl-stake-pool#2": {
       "key": "igneous-labs/sanctum-spl-stake-pool#2",
@@ -73,6 +73,21 @@
       "comments": 0,
       "updatedAt": "2026-12-21T17:29:07Z",
       "url": "https://github.com/helium/helium-program-library/issues/1412",
+      "latestCommentAuthor": null,
+      "latestCommentAt": null,
+      "latestCommentSnippet": null
+    },
+    "helium/helium-program-library#1415": {
+      "key": "helium/helium-program-library#1415",
+      "repo": "helium/helium-program-library",
+      "number": 1415,
+      "kind": "issue",
+      "title": "bug(lazy-distributor): unguarded slicing in check_ed25519_data panics on short or cross-instruction Ed25519 payloads",
+      "state": "open",
+      "merged": false,
+      "comments": 0,
+      "updatedAt": "2026-12-25T18:50:52Z",
+      "url": "https://github.com/helium/helium-program-library/issues/1415",
       "latestCommentAuthor": null,
       "latestCommentAt": null,
       "latestCommentSnippet": null
