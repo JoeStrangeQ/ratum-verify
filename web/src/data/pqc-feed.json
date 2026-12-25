@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-25T03:38:25.291Z",
+  "updatedAt": "2026-12-25T12:45:29.445Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -8,7 +8,7 @@
       "track": "PQC Signing",
       "focus": "ML-DSA-44, Falcon-512, Winternitz & XMSS offline signing on Solana",
       "url": "https://github.com/blueshift-gg/vector",
-      "stars": 71,
+      "stars": 72,
       "pushedAt": "2026-12-24T12:15:37Z",
       "latestSha": "cff2daf",
       "latestMsg": "ci: resume partial IDL buffer writes via update-buffer (#58)",
@@ -33,7 +33,7 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-25T01:14:31Z",
+      "pushedAt": "2026-12-25T05:26:40Z",
       "latestSha": "fdf85de",
       "latestMsg": "Merge pull request #105 from 0xNyk/feat/fee-sdk-passes",
       "latestDate": "2026-12-25T01:14:30Z"
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 91,
-      "pushedAt": "2026-12-25T03:26:29Z",
-      "latestSha": "51dc9fe",
-      "latestMsg": "Compiler, Verify: drop simp arguments that the gate reports as unused (#181, #182)",
-      "latestDate": "2026-12-25T03:14:12Z"
+      "pushedAt": "2026-12-25T12:45:15Z",
+      "latestSha": "bd4544e",
+      "latestMsg": "Tests: refused programs are expected to be refused, the scaling test measures CPU time",
+      "latestDate": "2026-12-25T12:45:08Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -93,10 +93,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 28,
-      "pushedAt": "2026-12-25T03:37:48Z",
-      "latestSha": "8899f20",
-      "latestMsg": "Audit/Keepers: what a list of refreshes is, plain doc comments (#425)",
-      "latestDate": "2026-12-25T02:46:15Z"
+      "pushedAt": "2026-12-25T12:45:10Z",
+      "latestSha": "0513d53",
+      "latestMsg": "Incentives: the entries are apart from the code to read, #impl_check passes",
+      "latestDate": "2026-12-25T12:11:45Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 33004,
+      "stars": 33137,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -152,11 +152,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 35,
-      "pushedAt": "2026-12-25T03:23:27Z",
-      "latestSha": "a079316",
-      "latestMsg": "verify: record specification provenance in artifact receipts (#458)",
-      "latestDate": "2026-12-25T03:23:27Z"
+      "stars": 47,
+      "pushedAt": "2026-12-25T05:59:46Z",
+      "latestSha": "70cb54b",
+      "latestMsg": "Merge pull request #477 from Solizardking/clawd/i18n-readme-resync",
+      "latestDate": "2026-12-25T05:14:57Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -165,10 +165,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-25T03:34:44Z",
-      "latestSha": "d6f7cd4",
-      "latestMsg": "fission: callee register results, unread arguments, durable nonces, and gone accounts",
-      "latestDate": "2026-12-25T03:34:07Z"
+      "pushedAt": "2026-12-25T04:11:40Z",
+      "latestSha": "5be8e7b",
+      "latestMsg": "decompile: fast-frame callee scratch, single-pass copy relocation, and per-thread run sc",
+      "latestDate": "2026-12-25T04:11:39Z"
     },
     {
       "repo": "pae-labs/Refuto",
@@ -200,7 +200,7 @@
       "track": "Lean 4 LTL",
       "focus": "Certified Lean 4.36.0 LTL model checker with fairness hoisting & lasso counterexamples",
       "url": "https://github.com/verse-lab/Lasso",
-      "stars": 6,
+      "stars": 7,
       "pushedAt": "2026-12-10T13:03:22Z",
       "latestSha": "221eed6",
       "latestMsg": "chore: bump toolchain to Lean v4.36.0",
@@ -211,65 +211,83 @@
     {
       "repo": "anthropics/rattle",
       "track": "AnTT / Rattle",
-      "number": 1707,
-      "title": "fixed CLAUDE.md 🥀",
-      "author": "not-mentally-stable",
-      "url": "https://github.com/anthropics/rattle/pull/1707",
-      "updatedAt": "2026-12-25T03:15:35Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
       "number": 1702,
       "title": "No Thanks",
       "author": "Hashim1999164",
       "url": "https://github.com/anthropics/rattle/pull/1702",
-      "updatedAt": "2026-12-25T03:11:05Z"
+      "updatedAt": "2026-12-25T12:01:32Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1707,
+      "title": "fixed CLAUDE.md 🥀",
+      "author": "not-mentally-stable",
+      "url": "https://github.com/anthropics/rattle/pull/1707",
+      "updatedAt": "2026-12-25T10:58:53Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 440,
-      "title": "MB-03: liquidity share pricing fairness model (#420)",
-      "author": "Rahulboss7788",
-      "url": "https://github.com/Solizardking/Crust/pull/440",
-      "updatedAt": "2026-12-25T02:53:24Z"
+      "number": 486,
+      "title": "evidence(reruns): add RERUN-03 report (EV-0006, EV-0034, EV-0035)",
+      "author": "dog-bean",
+      "url": "https://github.com/Solizardking/Crust/pull/486",
+      "updatedAt": "2026-12-25T10:02:47Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1705,
+      "title": "Improved with COBOL",
+      "author": "Casdmo",
+      "url": "https://github.com/anthropics/rattle/pull/1705",
+      "updatedAt": "2026-12-25T07:28:38Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 446,
-      "title": "MB-01: native Crust rescue refund program, four broken variants (#418)",
-      "author": "rjrajput-web3",
-      "url": "https://github.com/Solizardking/Crust/pull/446",
-      "updatedAt": "2026-12-25T02:49:00Z"
+      "number": 484,
+      "title": "MB-02: compiled settle_position LiteSVM test against independent ledger (#419)",
+      "author": "Sa7cez",
+      "url": "https://github.com/Solizardking/Crust/pull/484",
+      "updatedAt": "2026-12-25T06:40:39Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 437,
-      "title": "MB-04: classify missed scheduler runs and rescue timing for Lever",
-      "author": "oppo2357",
-      "url": "https://github.com/Solizardking/Crust/pull/437",
-      "updatedAt": "2026-12-25T02:44:46Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 454,
-      "title": "Draft: Crust Quantum Olympics research inventory",
+      "number": 482,
+      "title": "Draft: consolidate Crust modules, packages and native linker",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/454",
-      "updatedAt": "2026-12-25T02:40:26Z"
+      "url": "https://github.com/Solizardking/Crust/pull/482",
+      "updatedAt": "2026-12-25T05:59:47Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 436,
-      "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
-      "author": "kevkaseeker-source",
-      "url": "https://github.com/Solizardking/Crust/pull/436",
-      "updatedAt": "2026-12-25T01:06:03Z"
+      "number": 481,
+      "title": "antigravity",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/481",
+      "updatedAt": "2026-12-25T05:53:54Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 480,
+      "title": "CC-01: prove a saturating fee split in Crust-C",
+      "author": "chenyiheng162-byte",
+      "url": "https://github.com/Solizardking/Crust/pull/480",
+      "updatedAt": "2026-12-25T05:53:28Z"
+    },
+    {
+      "repo": "0xNyk/solana-pq-readiness",
+      "track": "PQC / TxV2",
+      "number": 106,
+      "title": "Update repositories whose results changed",
+      "author": "github-actions[bot]",
+      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/106",
+      "updatedAt": "2026-12-25T05:28:27Z"
     },
     {
       "repo": "SrMessiSOL/rootbit",
@@ -333,15 +351,6 @@
       "author": "Fahad-Dezloper",
       "url": "https://github.com/blueshift-gg/sbpf/pull/227",
       "updatedAt": "2026-12-23T16:29:23Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1705,
-      "title": "Improved with COBOL",
-      "author": "Casdmo",
-      "url": "https://github.com/anthropics/rattle/pull/1705",
-      "updatedAt": "2026-12-23T14:15:53Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
