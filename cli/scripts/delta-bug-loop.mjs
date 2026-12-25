@@ -25,6 +25,7 @@ import {
 } from '../src/delta-loop.mjs';
 import { auditPqSource } from '../src/pq-source.mjs';
 import { auditLeanHygiene, auditLeanSurface, auditSupplyChain } from '../src/provers.mjs';
+import { auditSolanaSecurity } from '../src/solana-security.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -170,6 +171,11 @@ function scanCleanClone(repo) {
       findings.push({ checker: 'supply-chain', file: f.file, line: f.line, reason: f.reason });
     }
 
+    const sec = auditSolanaSecurity(tmp);
+    for (const f of sec.findings) {
+      findings.push({ checker: `rust-sec:${f.code}`, file: f.file, line: f.line, snippet: f.snippet, reason: f.reason, fix: f.fix });
+    }
+
     if (fs.existsSync(path.join(tmp, 'lakefile.toml')) || fs.existsSync(path.join(tmp, 'lakefile.lean'))) {
       const lh = auditLeanHygiene(tmp);
       for (const f of lh.findings.slice(0, 10)) {
@@ -227,12 +233,14 @@ for (const entry of WATCHED_REPOS) {
   if (!head) continue;
   const headSha = head.sha;
 
+  // Keep Stage 1 strictly zero-clone on unchanged SHAs: prover updates emit Stage 2
+  // triggers without forcing redundant Stage 1 re-clones of unchanged Rust/TS repos.
   const decision = evaluateRepoDelta({
     repo: entry.repo,
     headSha,
     prevEntry: state.repos[entry.repo],
     scannerVersion: SCANNER_VERSION,
-    proverDelta: !entry.isProver && entry.mode === 'clone' && anyProverChanged,
+    proverDelta: false,
     modelDelta,
   });
 

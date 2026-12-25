@@ -1,22 +1,19 @@
 # Novel Clean-Room Finding: `igneous-labs/sanctum-spl-stake-pool` (`81f7e92`)
 
-- **Trigger:** `initial_seed`
-- **Scanner Version:** `2026-12-21.1`
-- **Novel Findings:** 4
+- **Trigger:** `scanner_delta:2026-12-21.2->2026-12-25.1`
+- **Scanner Version:** `2026-12-25.1`
+- **Novel Findings:** 3
 
 ## Evidence
-1. **`[pq:off_curve]`** `stake-pool/js/src/index.ts:212` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `const associatedAddress = getAssociatedTokenAddressSync(poolMint, authorizedPubkey);`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-2. **`[pq:off_curve]`** `stake-pool/js/src/index.ts:304` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `const associatedAddress = getAssociatedTokenAddressSync(stakePool.poolMint, from);`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-3. **`[pq:off_curve]`** `stake-pool/js/src/index.ts:360` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `poolTokenAccount = getAssociatedTokenAddressSync(stakePool.account.data.poolMint, tokenOwner);`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-4. **`[pq:txv2_config]`** `stake-pool/program/tests/helpers/mod.rs:2067` — Relies on legacy ComputeBudgetProgram instruction (silently pays 0 priority fee inside Edgenet TxV2)
-   - Snippet: `ComputeBudgetInstruction::set_compute_unit_limit(compute_unit_limit),`
-   - Suggested Fix: Emit native TxV2 header priority-fee & CU config (TransactionV2.setConfig) for PQ transactions; legacy ComputeBudgetProgram pays 0 priority fee inside TxV2.
+1. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `associated-token-account/program/src/processor.rs:46` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `AssociatedTokenAccountInstruction::try_from_slice(input)`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
+2. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `libraries/math/src/processor.rs:59` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let instruction = MathInstruction::try_from_slice(input).unwrap();`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
+3. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `stake-pool/program/src/processor.rs:3844` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let instruction = StakePoolInstruction::try_from_slice(input)?;`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
 
 ## Stage 2 Clean-Room Escalation Checklist
 1. Confirm no existing upstream PR already fixes these lines (`gh pr list --repo igneous-labs/sanctum-spl-stake-pool`).

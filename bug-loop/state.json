@@ -1,313 +1,313 @@
 {
   "schema": "ratum-delta-loop/v1",
-  "scannerVersion": "2026-12-21.2",
+  "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-25T05:28:22.021Z",
+  "updatedAt": "2026-12-25T18:18:57.928Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "b9a13f751c8845757462a0cb00cacdb56a36931d",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:03.566Z",
-      "lastAction": "scanned (code_delta:1285f53->b9a13f7)",
+      "headSha": "f047c161334af741aa8dfb2774ae2573debe4f36",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:22.541Z",
+      "lastAction": "scanned (code_delta:b9a13f7->f047c16)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
       "mode": "clone",
-      "headSha": "208e1925c19acc8afd9b2aabe46b0555911b3853",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:04.806Z",
-      "lastAction": "scanned (code_delta:51f9680->208e192)",
-      "lastFindingCount": 21
+      "headSha": "be0d1cf19944400a5a65f2b4c35a42710aba029c",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:24.146Z",
+      "lastAction": "scanned (code_delta:208e192->be0d1cf)",
+      "lastFindingCount": 20
     },
     "SrMessiSOL/rootbit": {
       "track": "Prover · Rootbit Z3",
       "mode": "clone",
-      "headSha": "8a33accdb242aab72a2aae4d046e4ac0c8204e70",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:37:59.366Z",
-      "lastAction": "scanned (code_delta:ec5fd4d->8a33acc)",
+      "headSha": "45fe002802fb2c5547db69d6f93f18e4f617a40f",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:27.994Z",
+      "lastAction": "scanned (code_delta:8a33acc->45fe002)",
       "lastFindingCount": 1
     },
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "70cb54b6d86a9ab56465de844a9b5a422a8e7ef7",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:06.797Z",
-      "lastAction": "scanned (code_delta:4056fca->70cb54b)",
+      "headSha": "6818c828e1e6347bf6e3413c36441f176ad51578",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:30.852Z",
+      "lastAction": "scanned (code_delta:70cb54b->6818c82)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "5be8e7b101ebaf72f5ec48ccb932b7c25f0d3c1f",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:09.634Z",
-      "lastAction": "scanned (code_delta:938390e->5be8e7b)",
-      "lastFindingCount": 8
+      "headSha": "45c342b91596373399e366563e0076fd211a937f",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:33.816Z",
+      "lastAction": "scanned (code_delta:5be8e7b->45c342b)",
+      "lastFindingCount": 10
     },
     "blueshift-gg/vector": {
       "track": "PQC Signing",
       "mode": "clone",
       "headSha": "cff2dafd3b62e667faf0a6778f31b81dee22d11d",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:14.103Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:45.721Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 5
     },
     "blueshift-gg/solana-winternitz-vault": {
       "track": "PQC Vault",
       "mode": "clone",
       "headSha": "beb312c7a62914079d68e7eee2c1a3e44bda7a3d",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:14.613Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:46.408Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 4
     },
     "blueshift-gg/sbpf": {
       "track": "Core · sBPF ASM",
       "mode": "clone",
       "headSha": "c8bd5202d6e2981b1f8e42bc6bac287306b22ed3",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:08.547Z",
-      "lastAction": "scanned (code_delta:66c9cff->c8bd520)",
-      "lastFindingCount": 1
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:36.996Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 2
     },
     "0xNyk/solana-pq-recovery-vault": {
       "track": "PQC Vault",
       "mode": "clone",
       "headSha": "1279aa6bae211954b680e8433799b326df3a56a1",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:13.137Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:44.260Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "0xNyk/solana-pq-oracle-quorum": {
       "track": "PQC Oracle",
       "mode": "clone",
       "headSha": "cfd75419aa8bf41ced0d051279090cb90985ef81",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:13.547Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:44.937Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "igneous-labs/sanctum-spl-stake-pool": {
       "track": "LST Protocol",
       "mode": "clone",
       "headSha": "81f7e922a4cad340da8347a2ef244445d0cc3e26",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:17.813Z",
-      "lastAction": "scanned (prover_delta)",
-      "lastFindingCount": 4
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:52.581Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 7
     },
     "jito-foundation/restaking": {
       "track": "Restaking",
       "mode": "clone",
       "headSha": "3ca67182bc6294edf996dc13508555a80bc1fbe1",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:18.376Z",
-      "lastAction": "scanned (prover_delta)",
-      "lastFindingCount": 1
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:53.617Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 3
     },
     "helium/helium-program-library": {
       "track": "DePIN",
       "mode": "clone",
       "headSha": "abf491d032c769bc94779b41d17cd9923527c479",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:20.148Z",
-      "lastAction": "scanned (prover_delta)",
-      "lastFindingCount": 15
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:55.828Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 21
     },
     "Ellipsis-Labs/phoenix-sdk": {
       "track": "DEX SDK",
       "mode": "clone",
       "headSha": "d722fc16c33feadec99f7d7b01c3ac4e12e44e75",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:20.944Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:56.602Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "marinade-finance/marinade-ts-sdk": {
       "track": "LST SDK",
       "mode": "clone",
       "headSha": "2efdde6bc558789d73844eedd43ed8755cb786c9",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:21.712Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:57.474Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 1
     },
     "aeyakovenko/percolator-antt": {
       "track": "Prover · AnTT/Rattle",
       "mode": "clone",
       "headSha": "1c1f9414541822e4005f729cf5f044ca0394d94e",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-21T21:22:55.117Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:25.115Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "emberian/dregg": {
       "track": "Prover · Dregg",
       "mode": "api-watch",
       "headSha": "83908efd5970337cf33cb9bbc33970d1c408fad0",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-21T21:23:02.790Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:34.286Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 1
     },
     "anza-xyz/sbpf": {
       "track": "Core · sBPF VM",
       "mode": "clone",
       "headSha": "a8f6c341b47d7e1ea8561fd6323d61d97c729c53",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:07.623Z",
-      "lastAction": "scanned (code_delta:8db5308->a8f6c34)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:36.057Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "solana-foundation/solana-improvement-documents": {
       "track": "Core · SIMDs",
       "mode": "api-watch",
       "headSha": "eeeeb966deb9169b19a81cb03368b981b8d1cb31",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:09.129Z",
-      "lastAction": "scanned (code_delta:a435124->eeeeb96)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:37.580Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 1
     },
     "anza-xyz/agave": {
       "track": "Core · Validator",
       "mode": "api-watch",
       "headSha": "f38fae587587ac14bff370ee8dd7155e4ebfa56b",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:09.649Z",
-      "lastAction": "scanned (code_delta:0b6de5d->f38fae5)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:38.122Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 1
     },
     "firedancer-io/firedancer": {
       "track": "Core · Validator C",
       "mode": "api-watch",
       "headSha": "4f0b9cee92f3d68f9efb16cd107e62779ecf6da6",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:09.953Z",
-      "lastAction": "scanned (code_delta:b03ce70->4f0b9ce)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:38.480Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 1
     },
     "anza-xyz/kit": {
       "track": "Core · Kit v2 SDK",
       "mode": "api-watch",
       "headSha": "68a76502621c7a18106eef1395e23440fef681d2",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:10.659Z",
-      "lastAction": "scanned (code_delta:f905808->68a7650)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:38.917Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 2
     },
     "anza-xyz/pinocchio": {
       "track": "Core · Pinocchio",
       "mode": "clone",
       "headSha": "545b17efcbc2552e4e64127c38ef65b73de7f249",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:10.608Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:39.844Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "anza-xyz/solana-sdk": {
       "track": "Core · Rust SDK",
       "mode": "clone",
       "headSha": "939e8246440cd3ea9544f4df40f06d1f6dfa9ea9",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:11.169Z",
-      "lastAction": "scanned (prover_delta)",
-      "lastFindingCount": 10
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:40.992Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 15
     },
     "solana-program/token-2022": {
       "track": "Core · SPL Token-2022",
       "mode": "clone",
       "headSha": "23050008d15d60009e59f751df398b20ee801fa8",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:12.102Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:42.164Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 12
     },
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
       "headSha": "fdf85de01ab6ad03460d3478c0a679732503115b",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:12.839Z",
-      "lastAction": "scanned (code_delta:8c07720->fdf85de)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:43.564Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
       "track": "Multisig",
       "mode": "clone",
       "headSha": "8c41b259aea113d2160f2581498262e32c440dba",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:15.590Z",
-      "lastAction": "scanned (prover_delta)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:47.718Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 3
     },
     "Kamino-Finance/klend": {
       "track": "Lending",
       "mode": "clone",
       "headSha": "412225a7feb01dde9eca7bb282279b21228ae595",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:16.123Z",
-      "lastAction": "scanned (prover_delta)",
-      "lastFindingCount": 0
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:48.571Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 1
     },
     "orca-so/whirlpools": {
       "track": "DEX CLMM",
       "mode": "clone",
       "headSha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-25T05:28:17.235Z",
-      "lastAction": "scanned (prover_delta)",
-      "lastFindingCount": 7
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:50.232Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastFindingCount": 12
     },
     "Lightprotocol/light-protocol": {
       "track": "ZK Compression",
       "mode": "api-watch",
       "headSha": "bec7b830250126e1f6a2993872599f45af6e0aa0",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-21T21:23:19.930Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:50.895Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 1
     },
     "wormhole-foundation/wormhole": {
       "track": "Bridge",
       "mode": "api-watch",
       "headSha": "6c77a63b2cbc16b645f5a4398df3299392755b1f",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-21T21:23:21.032Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:51.614Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 2
     },
     "pae-labs/Refuto": {
       "track": "Prover · Lean Refuter",
       "mode": "api-watch",
       "headSha": "9dc763badfea1d962d331778aef183c69902e806",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:06.155Z",
-      "lastAction": "scanned (code_delta:7fa4b50->9dc763b)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:34.542Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "pae-labs/Diffo": {
       "track": "Prover · Lean Diff Fuzz",
       "mode": "api-watch",
       "headSha": "4dcbcbe86367ace8f575f39401f8c4570bd5d693",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-22T00:11:56.436Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:34.796Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 0
     },
     "verse-lab/Lasso": {
       "track": "Prover · Lean LTL",
       "mode": "api-watch",
       "headSha": "221eed6f68db435a6336282cb78134ffa5bc0e6b",
-      "scannerVersion": "2026-12-21.2",
-      "lastScannedAt": "2026-12-24T16:38:06.548Z",
-      "lastAction": "scanned (initial_seed)",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-25T18:18:35.206Z",
+      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 2
     }
   },
@@ -474,7 +474,30 @@
     "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Svm/CheckerImplTest.lean|Lean hygiene violation: implemented_by",
     "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Svm/CheckerReplacedFixtures/Impl.lean|Lean hygiene violation: implemented_by",
     "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Svm/CheckerReplacedFixtures/Impl.lean|Lean hygiene violation: unsafe",
-    "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Svm/CheckerReplacedFixtures/Program.lean|Lean hygiene violation: implemented_by"
+    "aeyakovenko/lean-svm|lean-hygiene|LeanSVM/Svm/CheckerReplacedFixtures/Program.lean|Lean hygiene violation: implemented_by",
+    "emberian/trjitt|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|scripts/block-replay/main.rs|\"sol_secp256k1_recover\",",
+    "emberian/trjitt|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|scripts/validator-bench/chain-replay/main.rs|\"sol_secp256k1_recover\",",
+    "blueshift-gg/sbpf|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|crates/common/src/syscalls.rs|\"sol_secp256k1_recover\",",
+    "anza-xyz/solana-sdk|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|define-syscall/src/definitions.rs|fn sol_secp256k1_recover(hash: *const u8, recovery_id: u64, signature: *const u8, result: *mut u8) -> u64;",
+    "anza-xyz/solana-sdk|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|program/src/syscalls/definitions.rs|note = \"Use `solana_secp256k1_recover::sol_secp256k1_recover` instead\"",
+    "anza-xyz/solana-sdk|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|program/src/syscalls/definitions.rs|pub use solana_secp256k1_recover::sol_secp256k1_recover;",
+    "anza-xyz/solana-sdk|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|secp256k1-recover/src/lib.rs|pub use solana_define_syscall::definitions::sol_secp256k1_recover;",
+    "anza-xyz/solana-sdk|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|secp256k1-recover/src/lib.rs|sol_secp256k1_recover(",
+    "Kamino-Finance/klend|rust-sec:ANCHOR_INIT_IF_NEEDED|programs/klend/src/handlers/handler_enqueue_to_withdraw.rs|#[account(init_if_needed,",
+    "orca-so/whirlpools|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|programs/whirlpool/src/pinocchio/instructions/decrease_liquidity.rs|let data = crate::instruction::DecreaseLiquidity::try_from_slice(&data[8..])?;",
+    "orca-so/whirlpools|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|programs/whirlpool/src/pinocchio/instructions/decrease_liquidity_v2.rs|let data = crate::instruction::DecreaseLiquidityV2::try_from_slice(&data[8..])?;",
+    "orca-so/whirlpools|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|programs/whirlpool/src/pinocchio/instructions/increase_liquidity.rs|let data = crate::instruction::IncreaseLiquidity::try_from_slice(&data[8..])?;",
+    "orca-so/whirlpools|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|programs/whirlpool/src/pinocchio/instructions/increase_liquidity_by_token_amounts_v2.rs|let data = crate::instruction::IncreaseLiquidityByTokenAmountsV2::try_from_slice(&data[8..])?;",
+    "orca-so/whirlpools|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|programs/whirlpool/src/pinocchio/instructions/increase_liquidity_v2.rs|let data = crate::instruction::IncreaseLiquidityV2::try_from_slice(&data[8..])?;",
+    "igneous-labs/sanctum-spl-stake-pool|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|associated-token-account/program/src/processor.rs|AssociatedTokenAccountInstruction::try_from_slice(input)",
+    "igneous-labs/sanctum-spl-stake-pool|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|libraries/math/src/processor.rs|let instruction = MathInstruction::try_from_slice(input).unwrap();",
+    "igneous-labs/sanctum-spl-stake-pool|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|stake-pool/program/src/processor.rs|let instruction = StakePoolInstruction::try_from_slice(input)?;",
+    "jito-foundation/restaking|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|restaking_program/src/lib.rs|let instruction = RestakingInstruction::try_from_slice(instruction_data)?;",
+    "jito-foundation/restaking|rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK|vault_program/src/lib.rs|let instruction = VaultInstruction::try_from_slice(instruction_data)?;",
+    "helium/helium-program-library|rust-sec:ANCHOR_INIT_IF_NEEDED|programs/data-credits/src/instructions/burn/common.rs|init_if_needed,",
+    "helium/helium-program-library|rust-sec:ANCHOR_INIT_IF_NEEDED|programs/data-credits/src/instructions/change_delegated_sub_dao_v0.rs|init_if_needed,",
+    "helium/helium-program-library|rust-sec:ANCHOR_INIT_IF_NEEDED|programs/data-credits/src/instructions/delegate_data_credits_v0.rs|init_if_needed,",
+    "helium/helium-program-library|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|programs/lazy-distributor/src/ed25519.rs|solana_program::{ed25519_program::ID as ED25519_ID, instruction::Instruction},"
   ],
   "history": [
     {
@@ -578,6 +601,27 @@
         "prover_delta:emberian/trjitt@5be8e7b",
         "novel_findings:aeyakovenko/lean-svm(8)"
       ]
+    },
+    {
+      "timestamp": "2026-12-25T18:18:57.928Z",
+      "scanned": 34,
+      "skipped": 0,
+      "novel": 23,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@f047c16",
+        "prover_delta:aeyakovenko/percolator-lean@be0d1cf",
+        "prover_delta:SrMessiSOL/rootbit@45fe002",
+        "prover_delta:Solizardking/Crust@6818c82",
+        "prover_delta:emberian/trjitt@45c342b",
+        "novel_findings:emberian/trjitt(2)",
+        "novel_findings:blueshift-gg/sbpf(1)",
+        "novel_findings:anza-xyz/solana-sdk(5)",
+        "novel_findings:Kamino-Finance/klend(1)",
+        "novel_findings:orca-so/whirlpools(5)",
+        "novel_findings:igneous-labs/sanctum-spl-stake-pool(3)",
+        "novel_findings:jito-foundation/restaking(2)",
+        "novel_findings:helium/helium-program-library(4)"
+      ]
     }
   ],
   "simdRadar": [
@@ -585,7 +629,7 @@
       "number": 791,
       "title": "SIMD-0791: Increase TxV1 and TxV2 Size Limit to 12 KiB",
       "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/791",
-      "updatedAt": "2026-12-25T04:07:22Z"
+      "updatedAt": "2026-12-25T06:27:37Z"
     }
   ]
 }

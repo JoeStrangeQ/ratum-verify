@@ -47,6 +47,7 @@ const CHECK_SPECS = [
     patterns: [
       {
         re: /\b(?:PACKET_DATA_SIZE|MAX_TRANSACTION_SIZE|MAX_TX_SIZE|maxTxSize|TX_SIZE_LIMIT|FD_TXN_MTU|MAX_RAW_TX)\b[^\n]{0,40}\b(?:1232|1280)\b|(?:packet|tx|transaction|mtu|wire|serialized|message|size|bytes)[^\n]{0,36}\b1232\b|\b1232\b[^\n]{0,36}(?:packet|tx|transaction|mtu|wire|serialized|message|size|bytes)/i,
+        check: (line) => !/\(\s*o\s*:=\s*1232\s*\)/.test(line),
         reason: 'Hardcodes legacy 1,232-byte packet cap (blocks 3,962+ B ML-DSA-44 TxV2 transactions)',
       },
     ],

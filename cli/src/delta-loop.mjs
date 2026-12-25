@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const DELTA_STATE_SCHEMA = 'ratum-delta-loop/v1';
-export const SCANNER_VERSION = '2026-12-21.2';
+export const SCANNER_VERSION = '2026-12-25.1';
 
 export function makeDefaultDeltaState(modelGeneration = 'frontier-2026-q4') {
   return {

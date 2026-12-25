@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, auditLeanSurface, auditPqSource, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditLeanSurface, auditPqSource, auditSolanaSecurity, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -323,6 +323,30 @@ test('Stage 1 + Stage 2 delta bug-loop skips unchanged SHAs and escalates only o
     assert.ok(outPath && fs.existsSync(outPath));
     const md = fs.readFileSync(outPath, 'utf8');
     assert.ok(md.includes('org/repo') && md.includes('pq:wire_1232') && md.includes('Stage 2 Clean-Room Escalation Checklist'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('auditSolanaSecurity catches init_if_needed, classical precompile lock-in, and raw AccountInfo deserialization without owner check', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-rust-sec-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'src'));
+    fs.writeFileSync(
+      path.join(tmp, 'src/lib.rs'),
+      [
+        '#[account(init_if_needed, payer = user, space = 64)]',
+        'pub fn verify(acc: &AccountInfo) {',
+        '  let _id = ed25519_program::ID;',
+        '  let _v = Vault::try_from_slice(&acc.data.borrow());',
+        '}',
+      ].join('\n'),
+    );
+    const res = auditSolanaSecurity(tmp);
+    assert.equal(res.status, 'failed');
+    assert.ok(res.findings.some((f) => f.code === 'ANCHOR_INIT_IF_NEEDED'));
+    assert.ok(res.findings.some((f) => f.code === 'ONCHAIN_CLASSICAL_CRYPTO_LOCKIN'));
+    assert.ok(res.findings.some((f) => f.code === 'RAW_DESER_WITHOUT_OWNER_CHECK'));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

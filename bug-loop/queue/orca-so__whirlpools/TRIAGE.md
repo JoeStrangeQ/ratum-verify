@@ -1,31 +1,25 @@
 # Novel Clean-Room Finding: `orca-so/whirlpools` (`044d082`)
 
-- **Trigger:** `initial_seed`
-- **Scanner Version:** `2026-12-21.2`
-- **Novel Findings:** 7
+- **Trigger:** `scanner_delta:2026-12-21.2->2026-12-25.1`
+- **Scanner Version:** `2026-12-25.1`
+- **Novel Findings:** 5
 
 ## Evidence
-1. **`[pq:off_curve]`** `legacy-sdk/common/src/web3/token-util.ts:193` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `const tempAccount = getAssociatedTokenAddressSync(NATIVE_MINT, owner);`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-2. **`[pq:off_curve]`** `legacy-sdk/common/tests/web3/ata-util.test.ts:437` — Explicitly rejects off-curve owners via TokenOwnerOffCurveError
-   - Snippet: `expect(e.name).toMatch("TokenOwnerOffCurveError");`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-3. **`[pq:off_curve]`** `legacy-sdk/whirlpool/tests/sdk/whirlpools/client-impl/whirlpool-impl-collectFeesAndRewardsForPositions.test.ts:214` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `const ataA = getAssociatedTokenAddressSync(mintA, ctx.wallet.publicKey);`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-4. **`[pq:off_curve]`** `legacy-sdk/whirlpool/tests/sdk/whirlpools/client-impl/whirlpool-impl-collectFeesAndRewardsForPositions.test.ts:215` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `const ataB = getAssociatedTokenAddressSync(mintB, ctx.wallet.publicKey);`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-5. **`[pq:off_curve]`** `legacy-sdk/whirlpool/tests/sdk/whirlpools/utils/ata-creation-method.test.ts:118` — getAssociatedTokenAddress call without allowOwnerOffCurve = true
-   - Snippet: `assert.ok(ata.equals(getAssociatedTokenAddressSync(mint, owner)));`
-   - Suggested Fix: Allow off-curve PDA / ML-DSA-44 owners (pass allowOwnerOffCurve = true to getAssociatedTokenAddress and remove !isOnCurve rejections).
-6. **`[pq:wire_1232]`** `legacy-sdk/common/src/web3/transactions/constants.ts:4` — Hardcodes legacy 1,232-byte packet cap (blocks 3,962+ B ML-DSA-44 TxV2 transactions)
-   - Snippet: `export const TX_SIZE_LIMIT = PACKET_DATA_SIZE; // 1232`
-   - Suggested Fix: Make max transaction size version-aware: keep 1,232 B only for legacy/v0 and allow 8,192 B for Edgenet TxV2 ML-DSA-44 transactions.
-7. **`[pq:wire_1232]`** `legacy-sdk/common/tests/web3/transactions/constants.test.ts:6` — Hardcodes legacy 1,232-byte packet cap (blocks 3,962+ B ML-DSA-44 TxV2 transactions)
-   - Snippet: `expect(TX_SIZE_LIMIT).toEqual(1232);`
-   - Suggested Fix: Make max transaction size version-aware: keep 1,232 B only for legacy/v0 and allow 8,192 B for Edgenet TxV2 ML-DSA-44 transactions.
+1. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `programs/whirlpool/src/pinocchio/instructions/decrease_liquidity.rs:33` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let data = crate::instruction::DecreaseLiquidity::try_from_slice(&data[8..])?;`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
+2. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `programs/whirlpool/src/pinocchio/instructions/decrease_liquidity_v2.rs:40` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let data = crate::instruction::DecreaseLiquidityV2::try_from_slice(&data[8..])?;`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
+3. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `programs/whirlpool/src/pinocchio/instructions/increase_liquidity.rs:33` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let data = crate::instruction::IncreaseLiquidity::try_from_slice(&data[8..])?;`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
+4. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `programs/whirlpool/src/pinocchio/instructions/increase_liquidity_by_token_amounts_v2.rs:44` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let data = crate::instruction::IncreaseLiquidityByTokenAmountsV2::try_from_slice(&data[8..])?;`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
+5. **`[rust-sec:RAW_DESER_WITHOUT_OWNER_CHECK]`** `programs/whirlpool/src/pinocchio/instructions/increase_liquidity_v2.rs:39` — Deserializing raw AccountInfo bytes via try_from_slice without visible nearby .owner check
+   - Snippet: `let data = crate::instruction::IncreaseLiquidityV2::try_from_slice(&data[8..])?;`
+   - Suggested Fix: Verify account.owner == program_id (or expected SPL program ID) before deserializing raw account data.
 
 ## Stage 2 Clean-Room Escalation Checklist
 1. Confirm no existing upstream PR already fixes these lines (`gh pr list --repo orca-so/whirlpools`).

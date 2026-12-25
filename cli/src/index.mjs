@@ -11,6 +11,7 @@ export { analyzeElf, detectSbpfVersion, sha256Hex } from './elf.mjs';
 export { BENCH_SCHEMA, estimateProgramDataRentSol, formatBenchmarkTable, runBenchmarkSuite } from './bench.mjs';
 export { ALLOWED_PROVENANCE, validateBenchSubmission } from './validate-bench.mjs';
 export { auditPqSource } from './pq-source.mjs';
+export { auditSolanaSecurity } from './solana-security.mjs';
 export { computeMeteredScorecard } from './scorecard.mjs';
 export { formatMiningLogMarkdown, MINING_ANGLES, runBugMiningLoop } from './mine.mjs';
 export {

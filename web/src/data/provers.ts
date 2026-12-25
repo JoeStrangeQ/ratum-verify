@@ -208,7 +208,7 @@ export const PROVER_STACKS: ProverStackEntry[] = [
     pqcNote: 'Proves timelock anti-bricking & PQ recovery lockout (WOTS+/SIMD-0782) across infinite traces',
     cliAdapter: 'lake build && lake exe lasso-vault (examples/lasso-vault)',
     ratumStatus: 'PASSED',
-    ratumDetail: '7/7 temporal checks passed in ≤1 ms each (3–7 product states + live lasso exploit trace; 0 sorry)',
+    ratumDetail: '13/13 checks across 4 Solana archetypes (Vault, PQ Recovery, Multisig, Lending) in ≤1 ms + 2 exploit traces',
   },
   {
     id: 'certora-scp',

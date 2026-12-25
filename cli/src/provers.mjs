@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { auditPqSource } from './pq-source.mjs';
+import { auditSolanaSecurity } from './solana-security.mjs';
 
 /**
  * Canonical upstream repositories for every supported Solana prover/compiler.
@@ -358,9 +359,11 @@ export function runLocalProvers(repoDir, elfPath = null) {
   const results = [];
   const absDir = path.resolve(repoDir);
 
-  // Always run zero-dep supply-chain manifest audit + Edgenet TxV2 / Off-Curve source audit
+  // Always run zero-dep supply-chain manifest audit + Edgenet TxV2 / Off-Curve source audit + Solana Rust security audit
   results.push(auditSupplyChain(absDir));
   results.push(auditPqSource(absDir));
+  const rustSec = auditSolanaSecurity(absDir);
+  if (rustSec.filesScanned > 0) results.push(rustSec);
 
   const hasCargo = fs.existsSync(path.join(absDir, 'Cargo.toml'));
   if (hasCargo) {

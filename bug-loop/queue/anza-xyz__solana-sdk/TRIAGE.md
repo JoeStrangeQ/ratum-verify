@@ -1,39 +1,27 @@
-# Novel Clean-Room Finding: `anza-xyz/solana-sdk` (`05d5c16`)
+# Novel Clean-Room Finding: `anza-xyz/solana-sdk` (`939e824`)
 
-- **Trigger:** `initial_seed`
-- **Scanner Version:** `2026-12-21.2`
-- **Novel Findings:** 9
+- **Trigger:** `scanner_delta:2026-12-21.2->2026-12-25.1`
+- **Scanner Version:** `2026-12-25.1`
+- **Novel Findings:** 5
 
 ## Evidence
-1. **`[pq:wire_1232]`** `packet/src/lib.rs:39` — Hardcodes legacy 1,232-byte packet cap (blocks 3,962+ B ML-DSA-44 TxV2 transactions)
-   - Snippet: `static_assertions::const_assert_eq!(PACKET_DATA_SIZE, 1232);`
-   - Suggested Fix: Make max transaction size version-aware: keep 1,232 B only for legacy/v0 and allow 8,192 B for Edgenet TxV2 ML-DSA-44 transactions.
-2. **`[pq:wire_1232]`** `packet/src/lib.rs:44` — Hardcodes legacy 1,232-byte packet cap (blocks 3,962+ B ML-DSA-44 TxV2 transactions)
-   - Snippet: `pub const PACKET_DATA_SIZE: usize = 1280 - 40 - 8;`
-   - Suggested Fix: Make max transaction size version-aware: keep 1,232 B only for legacy/v0 and allow 8,192 B for Edgenet TxV2 ML-DSA-44 transactions.
-3. **`[pq:wire_1232]`** `sdk-wasm-js/tests/transaction.mjs:13` — Hardcodes legacy 1,232-byte packet cap (blocks 3,962+ B ML-DSA-44 TxV2 transactions)
-   - Snippet: `const MAX_TRANSACTION_SIZE = 1232;`
-   - Suggested Fix: Make max transaction size version-aware: keep 1,232 B only for legacy/v0 and allow 8,192 B for Edgenet TxV2 ML-DSA-44 transactions.
-4. **`[pq:txv2_config]`** `compute-budget-interface/src/lib.rs:93` — Relies on legacy ComputeBudgetProgram instruction (silently pays 0 priority fee inside Edgenet TxV2)
-   - Snippet: `let ix = ComputeBudgetInstruction::set_compute_unit_limit(257);`
-   - Suggested Fix: Emit native TxV2 header priority-fee & CU config (TransactionV2.setConfig) for PQ transactions; legacy ComputeBudgetProgram pays 0 priority fee inside TxV2.
-5. **`[pq:txv2_config]`** `compute-budget-interface/src/lib.rs:95` — Relies on legacy ComputeBudgetProgram instruction (silently pays 0 priority fee inside Edgenet TxV2)
-   - Snippet: `let ix = ComputeBudgetInstruction::set_compute_unit_price(u64::MAX);`
-   - Suggested Fix: Emit native TxV2 header priority-fee & CU config (TransactionV2.setConfig) for PQ transactions; legacy ComputeBudgetProgram pays 0 priority fee inside TxV2.
-6. **`[pq:crypto_64b]`** `ed25519-program/src/lib.rs:54` — Hardcodes 64-byte Ed25519 signature check or direct Ed25519 program coupling
-   - Snippet: `program_id: solana_sdk_ids::ed25519_program::id(),`
-   - Suggested Fix: Abstract signature verification behind a scheme-aware interface accepting 2,420 B ML-DSA-44 or hash-based WOTS+ signatures alongside 64 B Ed25519.
-7. **`[pq:crypto_64b]`** `message/src/sanitized.rs:14` — Hardcodes 64-byte Ed25519 signature check or direct Ed25519 program coupling
-   - Snippet: `solana_sdk_ids::{ed25519_program, secp256k1_program, secp256r1_program},`
-   - Suggested Fix: Abstract signature verification behind a scheme-aware interface accepting 2,420 B ML-DSA-44 or hash-based WOTS+ signatures alongside 64 B Ed25519.
-8. **`[pq:crypto_64b]`** `message/src/sanitized.rs:328` — Hardcodes 64-byte Ed25519 signature check or direct Ed25519 program coupling
-   - Snippet: `} else if ed25519_program::check_id(program_id) {`
-   - Suggested Fix: Abstract signature verification behind a scheme-aware interface accepting 2,420 B ML-DSA-44 or hash-based WOTS+ signatures alongside 64 B Ed25519.
-9. **`[pq:crypto_64b]`** `message/src/sanitized.rs:563` — Hardcodes 64-byte Ed25519 signature check or direct Ed25519 program coupling
-   - Snippet: `ed25519_program::id(),`
-   - Suggested Fix: Abstract signature verification behind a scheme-aware interface accepting 2,420 B ML-DSA-44 or hash-based WOTS+ signatures alongside 64 B Ed25519.
+1. **`[rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN]`** `define-syscall/src/definitions.rs:13` — On-chain Rust source couples directly to classical Ed25519/Secp256k1/BN128 precompile or syscall (Q-Day lock-in)
+   - Snippet: `fn sol_secp256k1_recover(hash: *const u8, recovery_id: u64, signature: *const u8, result: *mut u8) -> u64;`
+   - Suggested Fix: Delegate authority checks to native AccountInfo.is_signer / PDAs or abstract behind a scheme-agnostic PQ verifier (WOTS+/ML-DSA).
+2. **`[rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN]`** `program/src/syscalls/definitions.rs:35` — On-chain Rust source couples directly to classical Ed25519/Secp256k1/BN128 precompile or syscall (Q-Day lock-in)
+   - Snippet: `note = "Use `solana_secp256k1_recover::sol_secp256k1_recover` instead"`
+   - Suggested Fix: Delegate authority checks to native AccountInfo.is_signer / PDAs or abstract behind a scheme-agnostic PQ verifier (WOTS+/ML-DSA).
+3. **`[rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN]`** `program/src/syscalls/definitions.rs:37` — On-chain Rust source couples directly to classical Ed25519/Secp256k1/BN128 precompile or syscall (Q-Day lock-in)
+   - Snippet: `pub use solana_secp256k1_recover::sol_secp256k1_recover;`
+   - Suggested Fix: Delegate authority checks to native AccountInfo.is_signer / PDAs or abstract behind a scheme-agnostic PQ verifier (WOTS+/ML-DSA).
+4. **`[rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN]`** `secp256k1-recover/src/lib.rs:98` — On-chain Rust source couples directly to classical Ed25519/Secp256k1/BN128 precompile or syscall (Q-Day lock-in)
+   - Snippet: `pub use solana_define_syscall::definitions::sol_secp256k1_recover;`
+   - Suggested Fix: Delegate authority checks to native AccountInfo.is_signer / PDAs or abstract behind a scheme-agnostic PQ verifier (WOTS+/ML-DSA).
+5. **`[rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN]`** `secp256k1-recover/src/lib.rs:420` — On-chain Rust source couples directly to classical Ed25519/Secp256k1/BN128 precompile or syscall (Q-Day lock-in)
+   - Snippet: `sol_secp256k1_recover(`
+   - Suggested Fix: Delegate authority checks to native AccountInfo.is_signer / PDAs or abstract behind a scheme-agnostic PQ verifier (WOTS+/ML-DSA).
 
 ## Stage 2 Clean-Room Escalation Checklist
 1. Confirm no existing upstream PR already fixes these lines (`gh pr list --repo anza-xyz/solana-sdk`).
-2. Reproduce in fresh `/tmp` clone at `05d5c16dd241989e4b4b273e4658a971da23b680` with upstream test suite.
+2. Reproduce in fresh `/tmp` clone at `939e8246440cd3ea9544f4df40f06d1f6dfa9ea9` with upstream test suite.
 3. Fork `anza-xyz/solana-sdk`, apply minimal fix + regression test, verify 100% green, open clean PR.
