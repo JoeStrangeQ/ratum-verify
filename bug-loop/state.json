@@ -2,7 +2,7 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-25T18:18:57.928Z",
+  "updatedAt": "2026-12-25T18:34:55.741Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
@@ -25,28 +25,28 @@
     "SrMessiSOL/rootbit": {
       "track": "Prover · Rootbit Z3",
       "mode": "clone",
-      "headSha": "45fe002802fb2c5547db69d6f93f18e4f617a40f",
+      "headSha": "33beeb1484de37458a46e2345209eb7670a93912",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:27.994Z",
-      "lastAction": "scanned (code_delta:8a33acc->45fe002)",
+      "lastScannedAt": "2026-12-25T18:34:49.841Z",
+      "lastAction": "scanned (code_delta:45fe002->33beeb1)",
       "lastFindingCount": 1
     },
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "6818c828e1e6347bf6e3413c36441f176ad51578",
+      "headSha": "f0f74ecd9f39f7bb2b7eb82e73f9c0f404c31685",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:30.852Z",
-      "lastAction": "scanned (code_delta:70cb54b->6818c82)",
+      "lastScannedAt": "2026-12-25T18:34:51.830Z",
+      "lastAction": "scanned (code_delta:6818c82->f0f74ec)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "45c342b91596373399e366563e0076fd211a937f",
+      "headSha": "23db81b8f38840d2f9876b0b3349210945d74bcd",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:33.816Z",
-      "lastAction": "scanned (code_delta:5be8e7b->45c342b)",
+      "lastScannedAt": "2026-12-25T18:34:55.362Z",
+      "lastAction": "scanned (code_delta:45c342b->23db81b)",
       "lastFindingCount": 10
     },
     "blueshift-gg/vector": {
@@ -621,6 +621,17 @@
         "novel_findings:igneous-labs/sanctum-spl-stake-pool(3)",
         "novel_findings:jito-foundation/restaking(2)",
         "novel_findings:helium/helium-program-library(4)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-25T18:34:55.741Z",
+      "scanned": 3,
+      "skipped": 31,
+      "novel": 0,
+      "triggers": [
+        "prover_delta:SrMessiSOL/rootbit@33beeb1",
+        "prover_delta:Solizardking/Crust@f0f74ec",
+        "prover_delta:emberian/trjitt@23db81b"
       ]
     }
   ],

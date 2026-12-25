@@ -1,10 +1,10 @@
 # Ratum Autonomous Delta Bug-Loop Status
 
-- **Updated:** `2026-12-25T18:18:57.928Z`
+- **Updated:** `2026-12-25T18:34:55.741Z`
 - **Scanner Version:** `2026-12-25.1`
 - **Model Generation:** `frontier-2026-q4`
-- **Last Run:** Checked **34** repos · **34 scanned** · **0 skipped (unchanged SHA)** · **23 novel findings**
-- **Stage 2 Escalation Triggers:** `prover_delta:aeyakovenko/lean-svm@f047c16`, `prover_delta:aeyakovenko/percolator-lean@be0d1cf`, `prover_delta:SrMessiSOL/rootbit@45fe002`, `prover_delta:Solizardking/Crust@6818c82`, `prover_delta:emberian/trjitt@45c342b`, `novel_findings:emberian/trjitt(2)`, `novel_findings:blueshift-gg/sbpf(1)`, `novel_findings:anza-xyz/solana-sdk(5)`, `novel_findings:Kamino-Finance/klend(1)`, `novel_findings:orca-so/whirlpools(5)`, `novel_findings:igneous-labs/sanctum-spl-stake-pool(3)`, `novel_findings:jito-foundation/restaking(2)`, `novel_findings:helium/helium-program-library(4)`
+- **Last Run:** Checked **34** repos · **3 scanned** · **31 skipped (unchanged SHA)** · **0 novel findings**
+- **Stage 2 Escalation Triggers:** `prover_delta:SrMessiSOL/rootbit@33beeb1`, `prover_delta:Solizardking/Crust@f0f74ec`, `prover_delta:emberian/trjitt@23db81b`
 
 ## Live PQ / TxV2 / Crypto SIMD Radar (1 open PRs)
 | SIMD PR | Title | Updated |
@@ -30,7 +30,7 @@
 | [`blueshift-gg/vector`](https://github.com/blueshift-gg/vector) | PQC Signing | `clone` | `cff2daf` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 5 |
 | [`Ellipsis-Labs/phoenix-sdk`](https://github.com/Ellipsis-Labs/phoenix-sdk) | DEX SDK | `clone` | `d722fc1` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 0 |
 | [`emberian/dregg`](https://github.com/emberian/dregg) | Prover · Dregg | `api-watch` | `83908ef` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 1 |
-| [`emberian/trjitt`](https://github.com/emberian/trjitt) | Prover · sBPF JIT | `clone` | `45c342b` | `scanned (code_delta:5be8e7b->45c342b)` | 10 |
+| [`emberian/trjitt`](https://github.com/emberian/trjitt) | Prover · sBPF JIT | `clone` | `23db81b` | `scanned (code_delta:45c342b->23db81b)` | 10 |
 | [`firedancer-io/firedancer`](https://github.com/firedancer-io/firedancer) | Core · Validator C | `api-watch` | `4f0b9ce` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 1 |
 | [`helium/helium-program-library`](https://github.com/helium/helium-program-library) | DePIN | `clone` | `abf491d` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 21 |
 | [`igneous-labs/sanctum-spl-stake-pool`](https://github.com/igneous-labs/sanctum-spl-stake-pool) | LST Protocol | `clone` | `81f7e92` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 7 |
@@ -43,8 +43,8 @@
 | [`pae-labs/Refuto`](https://github.com/pae-labs/Refuto) | Prover · Lean Refuter | `api-watch` | `9dc763b` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 0 |
 | [`solana-foundation/solana-improvement-documents`](https://github.com/solana-foundation/solana-improvement-documents) | Core · SIMDs | `api-watch` | `eeeeb96` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 1 |
 | [`solana-program/token-2022`](https://github.com/solana-program/token-2022) | Core · SPL Token-2022 | `clone` | `2305000` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 12 |
-| [`Solizardking/Crust`](https://github.com/Solizardking/Crust) | Prover · CRUST | `clone` | `6818c82` | `scanned (code_delta:70cb54b->6818c82)` | 5 |
+| [`Solizardking/Crust`](https://github.com/Solizardking/Crust) | Prover · CRUST | `clone` | `f0f74ec` | `scanned (code_delta:6818c82->f0f74ec)` | 5 |
 | [`Squads-Protocol/v4`](https://github.com/Squads-Protocol/v4) | Multisig | `clone` | `8c41b25` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 3 |
-| [`SrMessiSOL/rootbit`](https://github.com/SrMessiSOL/rootbit) | Prover · Rootbit Z3 | `clone` | `45fe002` | `scanned (code_delta:8a33acc->45fe002)` | 1 |
+| [`SrMessiSOL/rootbit`](https://github.com/SrMessiSOL/rootbit) | Prover · Rootbit Z3 | `clone` | `33beeb1` | `scanned (code_delta:45fe002->33beeb1)` | 1 |
 | [`verse-lab/Lasso`](https://github.com/verse-lab/Lasso) | Prover · Lean LTL | `api-watch` | `221eed6` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 2 |
 | [`wormhole-foundation/wormhole`](https://github.com/wormhole-foundation/wormhole) | Bridge | `api-watch` | `6c77a63` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 2 |
