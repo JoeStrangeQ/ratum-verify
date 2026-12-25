@@ -208,10 +208,10 @@ export const BUG_FINDINGS: BugFinding[] = [
     id: 'refuto-i1',
     segment: 'Compiler / Verifier',
     target: 'pae-labs/Refuto',
-    status: 'Reported',
-    ref: 'Issue #1',
+    status: 'Fixed (PR)',
+    ref: 'Issue #1 (Fixed)',
     url: 'https://github.com/pae-labs/Refuto/issues/1',
-    summary: 'Mechanical hypotheses search ran 16m+ past -t 45s budget on 255-module lean-svm SvmState theorem (clean-room CI repro)',
+    summary: 'Confirmed & fixed upstream (9dc763b): -t timeout was ignored by Step 1 hypotheses.run (fell back to 900s FILE_TIMEOUT on SvmState)',
   },
   {
     id: 'sanctum-pr2',

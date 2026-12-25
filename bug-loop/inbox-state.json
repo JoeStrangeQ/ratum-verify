@@ -1,0 +1,81 @@
+{
+  "schema": "ratum-inbox/v1",
+  "updatedAt": "2026-12-25T18:37:59.313Z",
+  "items": {
+    "SrMessiSOL/rootbit#29": {
+      "key": "SrMessiSOL/rootbit#29",
+      "repo": "SrMessiSOL/rootbit",
+      "number": 29,
+      "kind": "pr",
+      "title": "feat(devnet): support configurable --max-tx-size (TxV2/SIMD-0784) and --rpc",
+      "state": "open",
+      "merged": false,
+      "comments": 2,
+      "updatedAt": "2026-12-22T23:15:58Z",
+      "url": "https://github.com/SrMessiSOL/rootbit/pull/29",
+      "latestCommentAuthor": "SrMessiSOL",
+      "latestCommentAt": "2026-12-22T23:15:58Z",
+      "latestCommentSnippet": "Thanks, @JoeStrangeQ. We’re keeping this open for review. I independently checked our current Devnet behavior at 0, 1, 1,231, 1,232, 1,233 a"
+    },
+    "igneous-labs/sanctum-spl-stake-pool#2": {
+      "key": "igneous-labs/sanctum-spl-stake-pool#2",
+      "repo": "igneous-labs/sanctum-spl-stake-pool",
+      "number": 2,
+      "kind": "pr",
+      "title": "fix(js): allow off-curve PDA and PQ owners in stake-pool ATA derivations",
+      "state": "open",
+      "merged": false,
+      "comments": 0,
+      "updatedAt": "2026-12-21T17:27:16Z",
+      "url": "https://github.com/igneous-labs/sanctum-spl-stake-pool/pull/2",
+      "latestCommentAuthor": null,
+      "latestCommentAt": null,
+      "latestCommentSnippet": null
+    },
+    "pae-labs/Refuto#1": {
+      "key": "pae-labs/Refuto#1",
+      "repo": "pae-labs/Refuto",
+      "number": 1,
+      "kind": "issue",
+      "title": "Mechanical hypotheses search exceeds -t 45s budget (16m+ hang) on large systems Lean 4 project (lean-svm SvmState)",
+      "state": "closed",
+      "merged": false,
+      "comments": 1,
+      "updatedAt": "2026-12-23T03:41:38Z",
+      "url": "https://github.com/pae-labs/Refuto/issues/1",
+      "latestCommentAuthor": "EYH0602",
+      "latestCommentAt": "2026-12-23T02:46:00Z",
+      "latestCommentSnippet": "Thanks for the detailed reproducer and CI run — you spotted a real gap. In the current version of refuto, -t / --max-total-time only caps th"
+    },
+    "jito-foundation/restaking#284": {
+      "key": "jito-foundation/restaking#284",
+      "repo": "jito-foundation/restaking",
+      "number": 284,
+      "kind": "issue",
+      "title": "feat(cranker): make max serialized transaction size configurable for TxV2 (currently hardcoded 1232 B)",
+      "state": "open",
+      "merged": false,
+      "comments": 0,
+      "updatedAt": "2026-12-21T17:30:54Z",
+      "url": "https://github.com/jito-foundation/restaking/issues/284",
+      "latestCommentAuthor": null,
+      "latestCommentAt": null,
+      "latestCommentSnippet": null
+    },
+    "helium/helium-program-library#1412": {
+      "key": "helium/helium-program-library#1412",
+      "repo": "helium/helium-program-library",
+      "number": 1412,
+      "kind": "issue",
+      "title": "bug(helium-admin-cli): swap-carrier-stake & swap-maker-stake throw TokenOwnerOffCurveError on PDA owners",
+      "state": "open",
+      "merged": false,
+      "comments": 0,
+      "updatedAt": "2026-12-21T17:29:07Z",
+      "url": "https://github.com/helium/helium-program-library/issues/1412",
+      "latestCommentAuthor": null,
+      "latestCommentAt": null,
+      "latestCommentSnippet": null
+    }
+  }
+}

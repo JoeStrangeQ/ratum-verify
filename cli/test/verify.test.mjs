@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, auditLeanSurface, auditPqSource, auditSolanaSecurity, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, runBenchmarkSuite, runBugMiningLoop, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditLeanSurface, auditPqSource, auditSolanaSecurity, canSpendTokens, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, makeDefaultBudgetState, recordTokenSpend, runBenchmarkSuite, runBugMiningLoop, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
 
@@ -350,4 +350,21 @@ test('auditSolanaSecurity catches init_if_needed, classical precompile lock-in, 
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('Token budget governor enforces strict 25% monthly quota ceiling and per-run cap', () => {
+  let state = makeDefaultBudgetState('2026-12-25T00:00:00Z', 1_000_000);
+  assert.equal(state.capTokens, 250_000); // strict 1/4 ceiling
+
+  // Allowed within 25% cap & per-run cap
+  assert.equal(canSpendTokens(state, 150_000).allowed, true);
+  state = recordTokenSpend(state, { tokens: 150_000, action: 'stage2-triage', repos: ['SrMessiSOL/rootbit'] });
+
+  // Spending another 120,000 would exceed 250,000 (25% monthly cap) -> blocked!
+  const blocked = canSpendTokens(state, 120_000);
+  assert.equal(blocked.allowed, false);
+  assert.ok(blocked.reason.includes('monthly_quarter_cap_exceeded'));
+
+  // Remaining 100,000 still allowed
+  assert.equal(canSpendTokens(state, 100_000).allowed, true);
 });

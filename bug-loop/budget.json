@@ -1,0 +1,11 @@
+{
+  "schema": "ratum-token-budget/v1",
+  "month": "2026-12",
+  "monthlyQuotaTokens": 40000000,
+  "maxMonthlyShare": 0.25,
+  "capTokens": 10000000,
+  "perRunCapTokens": 250000,
+  "usedTokens": 0,
+  "updatedAt": "2026-12-25T18:37:56.690Z",
+  "runs": []
+}

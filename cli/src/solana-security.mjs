@@ -75,7 +75,7 @@ export function auditSolanaSecurity(repoDir) {
         });
       }
 
-      if (/\btry_from_slice\s*\(/.test(line)) {
+      if (/\btry_from_slice\s*\([^)]*(?:\.data\b|borrow\s*\()/.test(line)) {
         const windowText = lines.slice(Math.max(0, i - 10), Math.min(lines.length, i + 4)).join('\n');
         if (/\bAccountInfo\b/.test(windowText) && !/\.owner\b|check_program|owner_check/i.test(windowText)) {
           findings.push({

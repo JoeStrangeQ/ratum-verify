@@ -15,6 +15,16 @@ export { auditSolanaSecurity } from './solana-security.mjs';
 export { computeMeteredScorecard } from './scorecard.mjs';
 export { formatMiningLogMarkdown, MINING_ANGLES, runBugMiningLoop } from './mine.mjs';
 export {
+  BUDGET_SCHEMA,
+  canSpendTokens,
+  DEFAULT_MONTHLY_QUOTA_TOKENS,
+  DEFAULT_PER_RUN_CAP_TOKENS,
+  loadBudgetState,
+  makeDefaultBudgetState,
+  MAX_MONTHLY_QUOTA_SHARE,
+  recordTokenSpend,
+} from './budget.mjs';
+export {
   DELTA_STATE_SCHEMA,
   evaluateRepoDelta,
   filterNovelFindings,

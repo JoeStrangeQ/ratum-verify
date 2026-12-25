@@ -1,0 +1,49 @@
+name: Maintainer Inbox Watcher (Zero-Token)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  inbox-watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ratum-verify
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Poll upstream PRs & Issues for maintainer replies (0 LLM tokens)
+        id: inbox
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node cli/scripts/inbox-watch.mjs
+
+      - name: Commit inbox state only on real maintainer activity
+        run: |
+          if [ -n "$(git status --porcelain bug-loop/)" ]; then
+            git config user.name "ratum-verify-bot"
+            git config user.email "bot@ratum.xyz"
+            git add bug-loop/
+            git commit -m "chore(inbox): upstream maintainer activity (events=${{ steps.inbox.outputs.events }})"
+            git push
+          else
+            echo "No maintainer inbox changes; nothing to commit."
+          fi
+
+      - name: Open internal alert issue ONLY on new maintainer replies or closures
+        if: steps.inbox.outputs.events != '0' && steps.inbox.outputs.events != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "Maintainer Inbox: ${{ steps.inbox.outputs.events }} upstream update(s)" \
+            --body-file bug-loop/INBOX.md
