@@ -2,15 +2,15 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-26T13:06:58.593Z",
+  "updatedAt": "2026-12-26T17:33:51.339Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "ed5020d31357355dad911e184286966e60f18d63",
+      "headSha": "3ce73c7a6f935718a5ca13a790f1253f76ecec12",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T13:06:45.998Z",
-      "lastAction": "scanned (code_delta:9a524fb->ed5020d)",
+      "lastScannedAt": "2026-12-26T17:33:44.288Z",
+      "lastAction": "scanned (code_delta:ed5020d->3ce73c7)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
@@ -34,20 +34,20 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "9762865ab25727ce53bec62769f642ddc1e3ad1a",
+      "headSha": "3c7cf77bf01ce0b139534828e0066d93ffc541a8",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T13:06:51.546Z",
-      "lastAction": "scanned (code_delta:435e923->9762865)",
+      "lastScannedAt": "2026-12-26T17:33:46.230Z",
+      "lastAction": "scanned (code_delta:9762865->3c7cf77)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "bc95752a92e5c0cb11e0d7bc1db97c718c96b931",
+      "headSha": "c8d25d7fe6ced875deef57faf749d463b2840919",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T13:06:54.890Z",
-      "lastAction": "scanned (code_delta:3f3078f->bc95752)",
-      "lastFindingCount": 13
+      "lastScannedAt": "2026-12-26T17:33:50.120Z",
+      "lastAction": "scanned (code_delta:bc95752->c8d25d7)",
+      "lastFindingCount": 14
     },
     "blueshift-gg/vector": {
       "track": "PQC Signing",
@@ -232,10 +232,10 @@
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "78b471932ae2313822871b3caf4e63c9a50c162c",
+      "headSha": "753975311d402aa492cdc1ce99fe52ec3cdb0dbf",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T13:06:56.988Z",
-      "lastAction": "scanned (code_delta:7d9a476->78b4719)",
+      "lastScannedAt": "2026-12-26T17:33:50.930Z",
+      "lastAction": "scanned (code_delta:78b4719->7539753)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
@@ -511,7 +511,8 @@
     "emberian/trjitt|pq:txv2_config|scripts/complected-defi-race/generator/src/traffic.rs|ComputeBudgetInstruction::set_compute_unit_limit(units),",
     "emberian/trjitt|pq:txv2_config|scripts/complected-defi-race/generator/src/traffic.rs|ComputeBudgetInstruction::set_compute_unit_price(1_000 + self.price),",
     "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|compute_budget, config, ed25519_program, feature, incinerator, loader_v4, native_loader,",
-    "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|ed25519_program::id(),"
+    "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|ed25519_program::id(),",
+    "emberian/trjitt|lean-hygiene|Trjitt/EnvAudit.lean|Lean hygiene violation: implemented_by"
   ],
   "history": [
     {
@@ -676,6 +677,18 @@
         "prover_delta:emberian/trjitt@bc95752",
         "prover_delta:pae-labs/Diffo@61790c6",
         "novel_findings:emberian/trjitt(2)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-26T17:33:51.339Z",
+      "scanned": 4,
+      "skipped": 31,
+      "novel": 1,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@3ce73c7",
+        "prover_delta:Solizardking/Crust@3c7cf77",
+        "prover_delta:emberian/trjitt@c8d25d7",
+        "novel_findings:emberian/trjitt(1)"
       ]
     }
   ],

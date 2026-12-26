@@ -1,10 +1,10 @@
 # Ratum Autonomous Delta Bug-Loop Status
 
-- **Updated:** `2026-12-26T13:06:58.593Z`
+- **Updated:** `2026-12-26T17:33:51.339Z`
 - **Scanner Version:** `2026-12-25.1`
 - **Model Generation:** `frontier-2026-q4`
-- **Last Run:** Checked **35** repos · **8 scanned** · **27 skipped (unchanged SHA)** · **2 novel findings**
-- **Stage 2 Escalation Triggers:** `prover_delta:aeyakovenko/lean-svm@ed5020d`, `prover_delta:aeyakovenko/percolator-lean@8504f03`, `prover_delta:Solizardking/Crust@9762865`, `prover_delta:emberian/trjitt@bc95752`, `prover_delta:pae-labs/Diffo@61790c6`, `novel_findings:emberian/trjitt(2)`
+- **Last Run:** Checked **35** repos · **4 scanned** · **31 skipped (unchanged SHA)** · **1 novel findings**
+- **Stage 2 Escalation Triggers:** `prover_delta:aeyakovenko/lean-svm@3ce73c7`, `prover_delta:Solizardking/Crust@3c7cf77`, `prover_delta:emberian/trjitt@c8d25d7`, `novel_findings:emberian/trjitt(1)`
 
 ## Live PQ / TxV2 / Crypto SIMD Radar (1 open PRs)
 | SIMD PR | Title | Updated |
@@ -15,9 +15,9 @@
 | Repo | Track | Mode | Pinned SHA | Last Action | Findings |
 | :--- | :--- | :--- | :--- | :--- | ---: |
 | [`0xNyk/solana-pq-oracle-quorum`](https://github.com/0xNyk/solana-pq-oracle-quorum) | PQC Oracle | `clone` | `748e1fb` | `scanned (code_delta:cfd7541->748e1fb)` | 0 |
-| [`0xNyk/solana-pq-readiness`](https://github.com/0xNyk/solana-pq-readiness) | PQC Index | `clone` | `78b4719` | `scanned (code_delta:7d9a476->78b4719)` | 14 |
+| [`0xNyk/solana-pq-readiness`](https://github.com/0xNyk/solana-pq-readiness) | PQC Index | `clone` | `7539753` | `scanned (code_delta:78b4719->7539753)` | 14 |
 | [`0xNyk/solana-pq-recovery-vault`](https://github.com/0xNyk/solana-pq-recovery-vault) | PQC Vault | `clone` | `1279aa6` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 0 |
-| [`aeyakovenko/lean-svm`](https://github.com/aeyakovenko/lean-svm) | Prover · Lean 4 | `clone` | `ed5020d` | `scanned (code_delta:9a524fb->ed5020d)` | 25 |
+| [`aeyakovenko/lean-svm`](https://github.com/aeyakovenko/lean-svm) | Prover · Lean 4 | `clone` | `3ce73c7` | `scanned (code_delta:ed5020d->3ce73c7)` | 25 |
 | [`aeyakovenko/lean-svm-jit`](https://github.com/aeyakovenko/lean-svm-jit) | Prover · Lean JIT | `api-watch` | `15ff460` | `scanned (initial_seed)` | 0 |
 | [`aeyakovenko/percolator-antt`](https://github.com/aeyakovenko/percolator-antt) | Prover · AnTT/Rattle | `clone` | `1c1f941` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 0 |
 | [`aeyakovenko/percolator-lean`](https://github.com/aeyakovenko/percolator-lean) | Prover · Lean DSL | `clone` | `8504f03` | `scanned (code_delta:ee48b34->8504f03)` | 20 |
@@ -31,7 +31,7 @@
 | [`blueshift-gg/vector`](https://github.com/blueshift-gg/vector) | PQC Signing | `clone` | `cff2daf` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 5 |
 | [`Ellipsis-Labs/phoenix-sdk`](https://github.com/Ellipsis-Labs/phoenix-sdk) | DEX SDK | `clone` | `d722fc1` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 0 |
 | [`emberian/dregg`](https://github.com/emberian/dregg) | Prover · Dregg | `api-watch` | `83908ef` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 1 |
-| [`emberian/trjitt`](https://github.com/emberian/trjitt) | Prover · sBPF JIT | `clone` | `bc95752` | `scanned (code_delta:3f3078f->bc95752)` | 13 |
+| [`emberian/trjitt`](https://github.com/emberian/trjitt) | Prover · sBPF JIT | `clone` | `c8d25d7` | `scanned (code_delta:bc95752->c8d25d7)` | 14 |
 | [`firedancer-io/firedancer`](https://github.com/firedancer-io/firedancer) | Core · Validator C | `api-watch` | `4f0b9ce` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 1 |
 | [`helium/helium-program-library`](https://github.com/helium/helium-program-library) | DePIN | `clone` | `abf491d` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 21 |
 | [`igneous-labs/sanctum-spl-stake-pool`](https://github.com/igneous-labs/sanctum-spl-stake-pool) | LST Protocol | `clone` | `81f7e92` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 7 |
@@ -44,7 +44,7 @@
 | [`pae-labs/Refuto`](https://github.com/pae-labs/Refuto) | Prover · Lean Refuter | `api-watch` | `5abbb99` | `scanned (code_delta:9dc763b->5abbb99)` | 0 |
 | [`solana-foundation/solana-improvement-documents`](https://github.com/solana-foundation/solana-improvement-documents) | Core · SIMDs | `api-watch` | `eeeeb96` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 1 |
 | [`solana-program/token-2022`](https://github.com/solana-program/token-2022) | Core · SPL Token-2022 | `clone` | `2305000` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 12 |
-| [`Solizardking/Crust`](https://github.com/Solizardking/Crust) | Prover · CRUST | `clone` | `9762865` | `scanned (code_delta:435e923->9762865)` | 5 |
+| [`Solizardking/Crust`](https://github.com/Solizardking/Crust) | Prover · CRUST | `clone` | `3c7cf77` | `scanned (code_delta:9762865->3c7cf77)` | 5 |
 | [`Squads-Protocol/v4`](https://github.com/Squads-Protocol/v4) | Multisig | `clone` | `8c41b25` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 3 |
 | [`SrMessiSOL/rootbit`](https://github.com/SrMessiSOL/rootbit) | Prover · Rootbit Z3 | `clone` | `edb5bdb` | `scanned (code_delta:33beeb1->edb5bdb)` | 1 |
 | [`verse-lab/Lasso`](https://github.com/verse-lab/Lasso) | Prover · Lean LTL | `api-watch` | `221eed6` | `scanned (scanner_delta:2026-12-21.2->2026-12-25.1)` | 2 |
