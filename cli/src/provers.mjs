@@ -96,6 +96,12 @@ export const UPSTREAM_PROVERS = {
     branch: 'main',
     installHint: 'https://github.com/verse-lab/Lasso (Lean 4.36.0)',
   },
+  'lean-svm-jit': {
+    name: 'lean-svm-jit (Verified sBPF → x86-64 JIT)',
+    repo: 'aeyakovenko/lean-svm-jit',
+    branch: 'main',
+    installHint: 'https://github.com/aeyakovenko/lean-svm-jit',
+  },
 };
 
 function which(bin) {

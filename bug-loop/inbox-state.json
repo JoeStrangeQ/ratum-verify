@@ -1,6 +1,6 @@
 {
   "schema": "ratum-inbox/v1",
-  "updatedAt": "2026-12-25T18:51:18.066Z",
+  "updatedAt": "2026-12-26T13:06:30.596Z",
   "items": {
     "SrMessiSOL/rootbit#29": {
       "key": "SrMessiSOL/rootbit#29",
@@ -11,7 +11,7 @@
       "state": "open",
       "merged": false,
       "comments": 3,
-      "updatedAt": "2026-12-25T18:49:47Z",
+      "updatedAt": "2026-12-25T18:52:12Z",
       "url": "https://github.com/SrMessiSOL/rootbit/pull/29",
       "latestCommentAuthor": "JoeStrangeQ",
       "latestCommentAt": "2026-12-25T18:49:47Z",
@@ -31,6 +31,51 @@
       "latestCommentAuthor": null,
       "latestCommentAt": null,
       "latestCommentSnippet": null
+    },
+    "kaylum54/lean-directory#154": {
+      "key": "kaylum54/lean-directory#154",
+      "repo": "kaylum54/lean-directory",
+      "number": 154,
+      "kind": "pr",
+      "title": "bounty b-024: A load after a store to the same writable address returns the stored value",
+      "state": "open",
+      "merged": false,
+      "comments": 0,
+      "updatedAt": "2026-12-18T10:09:04Z",
+      "url": "https://github.com/kaylum54/lean-directory/pull/154",
+      "latestCommentAuthor": null,
+      "latestCommentAt": null,
+      "latestCommentSnippet": null
+    },
+    "kaylum54/lean-directory#167": {
+      "key": "kaylum54/lean-directory#167",
+      "repo": "kaylum54/lean-directory",
+      "number": 167,
+      "kind": "pr",
+      "title": "bounty b-022: Geppetto close moves all lamports to recipient and assigns the account to System",
+      "state": "open",
+      "merged": false,
+      "comments": 0,
+      "updatedAt": "2026-12-18T10:12:24Z",
+      "url": "https://github.com/kaylum54/lean-directory/pull/167",
+      "latestCommentAuthor": null,
+      "latestCommentAt": null,
+      "latestCommentSnippet": null
+    },
+    "solana-foundation/pay-skills#402": {
+      "key": "solana-foundation/pay-skills#402",
+      "repo": "solana-foundation/pay-skills",
+      "number": 402,
+      "kind": "pr",
+      "title": "Add ratum/vault — formally verified Lean 4 Solana SPL Token vault API",
+      "state": "open",
+      "merged": false,
+      "comments": 1,
+      "updatedAt": "2026-12-14T13:50:34Z",
+      "url": "https://github.com/solana-foundation/pay-skills/pull/402",
+      "latestCommentAuthor": "greptile-apps[bot]",
+      "latestCommentAt": "2026-12-14T13:46:30Z",
+      "latestCommentSnippet": "<!-- greptile_summary --> <h2>Confidence Score: 5/5<a href=\"https://app.greptile.com/api/retrigger?id=141890361&amp;sig=87220723b701b3fa7b46"
     },
     "pae-labs/Refuto#1": {
       "key": "pae-labs/Refuto#1",

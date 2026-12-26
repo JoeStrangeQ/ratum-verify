@@ -39,6 +39,7 @@ const MODEL_GENERATION = process.env.RATUM_MODEL_GEN || 'frontier-2026-q4';
 export const WATCHED_REPOS = [
   // Upstream Provers, Compilers & VMs (changes here trigger Stage 2 prover_delta)
   { repo: 'aeyakovenko/lean-svm', track: 'Prover · Lean 4', isProver: true, mode: 'clone' },
+  { repo: 'aeyakovenko/lean-svm-jit', track: 'Prover · Lean JIT', isProver: true, mode: 'api-watch' },
   { repo: 'aeyakovenko/percolator-lean', track: 'Prover · Lean DSL', isProver: true, mode: 'clone' },
   { repo: 'aeyakovenko/percolator-antt', track: 'Prover · AnTT/Rattle', isProver: true, mode: 'clone' },
   { repo: 'SrMessiSOL/rootbit', track: 'Prover · Rootbit Z3', isProver: true, mode: 'clone' },

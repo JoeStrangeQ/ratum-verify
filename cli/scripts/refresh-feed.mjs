@@ -14,6 +14,7 @@ export const TRACKED_REPOS = [
   { repo: '0xNyk/solana-pq-oracle-quorum', figure: '0xNyk / Vardek', track: 'PQC Oracle', focus: '38.5 KiB Pinocchio sBPF v3 WOTS+ Pyth 3-of-5 & Wormhole 13-of-19 quorum verifier' },
   { repo: 'blueshift-gg/sbpf', figure: 'Blueshift', track: 'sBPF Assembly', focus: 'Direct sBPF assembly toolchain for ultra-minimal Solana programs' },
   { repo: 'aeyakovenko/lean-svm', figure: 'Anatoly Yakovenko', track: 'Lean 4 → sBPF', focus: 'Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker' },
+  { repo: 'aeyakovenko/lean-svm-jit', figure: 'Anatoly Yakovenko', track: 'sBPF JIT', focus: 'Formally verified sBPF v0..v3 → x86-64 JIT & drop-in LiteSVM (6.32× faster lazy setup)' },
   { repo: 'aeyakovenko/percolator-lean', figure: 'Anatoly Yakovenko', track: 'Lean 4 DSL', focus: '21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)' },
   { repo: 'aeyakovenko/svm-antt', figure: 'Anatoly Yakovenko', track: 'AnTT / Rattle', focus: 'Solana VM runtime model in Anthropic AnTT (0 axioms)' },
   { repo: 'aeyakovenko/percolator-rattle', figure: 'Anatoly Yakovenko', track: 'AnTT Port', focus: 'Percolator protocol specs & proofs ported to AnTT/Rattle' },

@@ -2,24 +2,24 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-26T05:25:15.716Z",
+  "updatedAt": "2026-12-26T13:06:58.593Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "9a524fb78f01c434ec8b195b10e2be323e9a07a7",
+      "headSha": "ed5020d31357355dad911e184286966e60f18d63",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:05.945Z",
-      "lastAction": "scanned (code_delta:f047c16->9a524fb)",
+      "lastScannedAt": "2026-12-26T13:06:45.998Z",
+      "lastAction": "scanned (code_delta:9a524fb->ed5020d)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
       "mode": "clone",
-      "headSha": "ee48b342a56fba69bccc097796d760dab2cc11b0",
+      "headSha": "8504f03c9fceba94c1f2bf6dcb0d2b74b3236329",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:07.109Z",
-      "lastAction": "scanned (code_delta:be0d1cf->ee48b34)",
+      "lastScannedAt": "2026-12-26T13:06:47.943Z",
+      "lastAction": "scanned (code_delta:ee48b34->8504f03)",
       "lastFindingCount": 20
     },
     "SrMessiSOL/rootbit": {
@@ -34,20 +34,20 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "435e923f802b0230e2e444aaf88d1861d2700d56",
+      "headSha": "9762865ab25727ce53bec62769f642ddc1e3ad1a",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:10.934Z",
-      "lastAction": "scanned (code_delta:f0f74ec->435e923)",
+      "lastScannedAt": "2026-12-26T13:06:51.546Z",
+      "lastAction": "scanned (code_delta:435e923->9762865)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "3f3078f51cc128099fe233e8b4b7bf3edb024348",
+      "headSha": "bc95752a92e5c0cb11e0d7bc1db97c718c96b931",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:13.957Z",
-      "lastAction": "scanned (code_delta:23db81b->3f3078f)",
-      "lastFindingCount": 11
+      "lastScannedAt": "2026-12-26T13:06:54.890Z",
+      "lastAction": "scanned (code_delta:3f3078f->bc95752)",
+      "lastFindingCount": 13
     },
     "blueshift-gg/vector": {
       "track": "PQC Signing",
@@ -88,10 +88,10 @@
     "0xNyk/solana-pq-oracle-quorum": {
       "track": "PQC Oracle",
       "mode": "clone",
-      "headSha": "cfd75419aa8bf41ced0d051279090cb90985ef81",
+      "headSha": "748e1fba9991380715a4dfc1c9a213a4299e4be5",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:44.937Z",
-      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastScannedAt": "2026-12-26T13:06:57.936Z",
+      "lastAction": "scanned (code_delta:cfd7541->748e1fb)",
       "lastFindingCount": 0
     },
     "igneous-labs/sanctum-spl-stake-pool": {
@@ -232,10 +232,10 @@
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "7d9a47640facb04d62d4885aafd349479523d4af",
+      "headSha": "78b471932ae2313822871b3caf4e63c9a50c162c",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:15.396Z",
-      "lastAction": "scanned (code_delta:fdf85de->7d9a476)",
+      "lastScannedAt": "2026-12-26T13:06:56.988Z",
+      "lastAction": "scanned (code_delta:7d9a476->78b4719)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
@@ -295,10 +295,10 @@
     "pae-labs/Diffo": {
       "track": "Prover · Lean Diff Fuzz",
       "mode": "api-watch",
-      "headSha": "4dcbcbe86367ace8f575f39401f8c4570bd5d693",
+      "headSha": "61790c6a2c8bbafec586601c7db180fe6f3feaac",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:34.796Z",
-      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastScannedAt": "2026-12-26T13:06:55.164Z",
+      "lastAction": "scanned (code_delta:4dcbcbe->61790c6)",
       "lastFindingCount": 0
     },
     "verse-lab/Lasso": {
@@ -309,6 +309,15 @@
       "lastScannedAt": "2026-12-25T18:18:35.206Z",
       "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
       "lastFindingCount": 2
+    },
+    "aeyakovenko/lean-svm-jit": {
+      "track": "Prover · Lean JIT",
+      "mode": "api-watch",
+      "headSha": "15ff46043dc962812f140345b05a1354a4ba759e",
+      "scannerVersion": "2026-12-25.1",
+      "lastScannedAt": "2026-12-26T13:06:46.428Z",
+      "lastAction": "scanned (initial_seed)",
+      "lastFindingCount": 0
     }
   },
   "seenFingerprints": [
@@ -500,7 +509,9 @@
     "helium/helium-program-library|rust-sec:ONCHAIN_CLASSICAL_CRYPTO_LOCKIN|programs/lazy-distributor/src/ed25519.rs|solana_program::{ed25519_program::ID as ED25519_ID, instruction::Instruction},",
     "emberian/trjitt|pq:wire_1232|scripts/complected-defi-race/verify_receipts.py|assert len(t.wire) <= 1232, f\"{where}: longer than a packet\"",
     "emberian/trjitt|pq:txv2_config|scripts/complected-defi-race/generator/src/traffic.rs|ComputeBudgetInstruction::set_compute_unit_limit(units),",
-    "emberian/trjitt|pq:txv2_config|scripts/complected-defi-race/generator/src/traffic.rs|ComputeBudgetInstruction::set_compute_unit_price(1_000 + self.price),"
+    "emberian/trjitt|pq:txv2_config|scripts/complected-defi-race/generator/src/traffic.rs|ComputeBudgetInstruction::set_compute_unit_price(1_000 + self.price),",
+    "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|compute_budget, config, ed25519_program, feature, incinerator, loader_v4, native_loader,",
+    "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|ed25519_program::id(),"
   ],
   "history": [
     {
@@ -651,6 +662,20 @@
         "prover_delta:pae-labs/Refuto@5abbb99",
         "prover_delta:blueshift-gg/sbpf@881451e",
         "novel_findings:emberian/trjitt(3)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-26T13:06:58.593Z",
+      "scanned": 8,
+      "skipped": 27,
+      "novel": 2,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@ed5020d",
+        "prover_delta:aeyakovenko/percolator-lean@8504f03",
+        "prover_delta:Solizardking/Crust@9762865",
+        "prover_delta:emberian/trjitt@bc95752",
+        "prover_delta:pae-labs/Diffo@61790c6",
+        "novel_findings:emberian/trjitt(2)"
       ]
     }
   ],

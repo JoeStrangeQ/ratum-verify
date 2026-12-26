@@ -18,6 +18,9 @@ const INBOX_MD_PATH = path.join(BUG_LOOP_DIR, 'INBOX.md');
 export const TRACKED_UPSTREAM_ITEMS = [
   { repo: 'SrMessiSOL/rootbit', number: 29, kind: 'pr' },
   { repo: 'igneous-labs/sanctum-spl-stake-pool', number: 2, kind: 'pr' },
+  { repo: 'kaylum54/lean-directory', number: 154, kind: 'pr' },
+  { repo: 'kaylum54/lean-directory', number: 167, kind: 'pr' },
+  { repo: 'solana-foundation/pay-skills', number: 402, kind: 'pr' },
   { repo: 'pae-labs/Refuto', number: 1, kind: 'issue' },
   { repo: 'jito-foundation/restaking', number: 284, kind: 'issue' },
   { repo: 'helium/helium-program-library', number: 1412, kind: 'issue' },
