@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-25T22:16:20.616Z",
+  "updatedAt": "2026-12-26T03:36:39.828Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -33,10 +33,10 @@
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
       "url": "https://github.com/0xNyk/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-25T22:08:01Z",
-      "latestSha": "2037966",
-      "latestMsg": "Bump actions/checkout from 6.1.0 to 7.0.1 (#124)",
-      "latestDate": "2026-12-25T22:07:54Z"
+      "pushedAt": "2026-12-26T03:31:17Z",
+      "latestSha": "be9d609",
+      "latestMsg": "Merge pull request #151 from 0xNyk/feat/visual-flows",
+      "latestDate": "2026-12-26T03:31:17Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 91,
-      "pushedAt": "2026-12-25T22:16:06Z",
-      "latestSha": "b7159e5",
-      "latestMsg": "AllocationCursor: one source cursor field (lean-svm#173)",
-      "latestDate": "2026-12-25T21:15:40Z"
+      "pushedAt": "2026-12-26T03:23:57Z",
+      "latestSha": "890a4b3",
+      "latestMsg": "Compiler: the forward dataflow check reads the reached blocks as bits in the kernel (lea",
+      "latestDate": "2026-12-26T02:14:04Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -93,10 +93,10 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 28,
-      "pushedAt": "2026-12-25T20:51:44Z",
-      "latestSha": "20aab80",
-      "latestMsg": "Pin lean-svm f047c161: ok includes Solana's acceptance of what an instruction leaves",
-      "latestDate": "2026-12-25T20:49:00Z"
+      "pushedAt": "2026-12-26T01:51:28Z",
+      "latestSha": "787bb3c",
+      "latestMsg": "Pin lean-svm 21e3ec19: the writeback keeps the lamports of nested calls",
+      "latestDate": "2026-12-26T01:50:09Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -128,7 +128,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 33242,
+      "stars": 33288,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -152,11 +152,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 62,
-      "pushedAt": "2026-12-25T22:16:16Z",
-      "latestSha": "6e16d59",
-      "latestMsg": "Merge pull request #629 from Solizardking/clawd/cc04-activation-2026-12-25",
-      "latestDate": "2026-12-25T22:16:16Z"
+      "stars": 68,
+      "pushedAt": "2026-12-26T00:55:53Z",
+      "latestSha": "b41bf74",
+      "latestMsg": "Bounty board: eight Pump, Jupiter, Meteora and Raydium research slots (#656)",
+      "latestDate": "2026-12-26T00:13:09Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -165,10 +165,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-25T22:13:35Z",
-      "latestSha": "c6e5f93",
-      "latestMsg": "docs: unify terminology and update architecture claims to current HEAD",
-      "latestDate": "2026-12-25T22:13:34Z"
+      "pushedAt": "2026-12-25T23:29:23Z",
+      "latestSha": "e7fd87e",
+      "latestMsg": "scripts: add check_cross_repo_abi.py for trjitt/emberdancer C ABI parity",
+      "latestDate": "2026-12-25T23:29:21Z"
     },
     {
       "repo": "pae-labs/Refuto",
@@ -177,10 +177,10 @@
       "focus": "Kernel-checked vacuity & misformalization refuter for Lean 4 proofs (0 false alarms)",
       "url": "https://github.com/pae-labs/Refuto",
       "stars": 17,
-      "pushedAt": "2026-12-25T20:38:57Z",
-      "latestSha": "9dc763b",
-      "latestMsg": "test: keep git maintenance out of the wheel test's project (#5)",
-      "latestDate": "2026-12-23T04:18:07Z"
+      "pushedAt": "2026-12-26T00:06:53Z",
+      "latestSha": "5abbb99",
+      "latestMsg": "fix(replay): verify mechanical certificate frames and kernel types against rebuilt goals",
+      "latestDate": "2026-12-26T00:06:52Z"
     },
     {
       "repo": "pae-labs/Diffo",
@@ -211,29 +211,20 @@
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 628,
-      "title": "docs: add Hindi (hi) translation of README and quickstart (in-house)",
-      "author": "8bitsats",
-      "url": "https://github.com/Solizardking/Crust/pull/628",
-      "updatedAt": "2026-12-25T22:15:50Z"
+      "number": 661,
+      "title": "docs: add reproducible Crust client onboarding evidence",
+      "author": "satoshi891102",
+      "url": "https://github.com/Solizardking/Crust/pull/661",
+      "updatedAt": "2026-12-26T03:25:06Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 627,
-      "title": "docs: add zh-CN translation of the quickstart and five-minute guides (in-house)",
-      "author": "8bitsats",
-      "url": "https://github.com/Solizardking/Crust/pull/627",
-      "updatedAt": "2026-12-25T22:14:44Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 626,
-      "title": "STK-01: independent replay of the synthetic stake model with boundary fixtures",
-      "author": "truckmanacompany-stack",
-      "url": "https://github.com/Solizardking/Crust/pull/626",
-      "updatedAt": "2026-12-25T22:10:41Z"
+      "number": 660,
+      "title": "CA-01: translate 196 of 1,337 TheAlgorithms/Rust functions to Crust automatically",
+      "author": "chenyiheng162-byte",
+      "url": "https://github.com/Solizardking/Crust/pull/660",
+      "updatedAt": "2026-12-26T02:52:47Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -242,70 +233,34 @@
       "title": "No Thanks",
       "author": "Hashim1999164",
       "url": "https://github.com/anthropics/rattle/pull/1702",
-      "updatedAt": "2026-12-25T22:06:18Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 128,
-      "title": "Bump typescript from 5.9.3 to 7.1.2",
-      "author": "dependabot[bot]",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/128",
-      "updatedAt": "2026-12-25T21:45:20Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 127,
-      "title": "Bump @noble/post-quantum from 0.4.1 to 0.8.1",
-      "author": "dependabot[bot]",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/127",
-      "updatedAt": "2026-12-25T21:42:46Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 126,
-      "title": "Bump @noble/curves from 1.9.7 to 2.5.2",
-      "author": "dependabot[bot]",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/126",
-      "updatedAt": "2026-12-25T21:42:36Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 125,
-      "title": "Bump @noble/hashes from 1.8.2 to 2.5.1",
-      "author": "dependabot[bot]",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/125",
-      "updatedAt": "2026-12-25T21:42:19Z"
+      "updatedAt": "2026-12-26T02:38:39Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 622,
-      "title": "MPL-01: inert registration-field schema (Crust native, offline synthetic)",
-      "author": "EL2244",
-      "url": "https://github.com/Solizardking/Crust/pull/622",
-      "updatedAt": "2026-12-25T21:19:22Z"
+      "number": 659,
+      "title": "BTC-R3 inert header representation round-trip evidence",
+      "author": "creasylol",
+      "url": "https://github.com/Solizardking/Crust/pull/659",
+      "updatedAt": "2026-12-26T02:25:18Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 620,
-      "title": "CA-05: translate 17 ryu integer helpers to Crust and compare them with Rust",
-      "author": "kevkaseeker-source",
-      "url": "https://github.com/Solizardking/Crust/pull/620",
-      "updatedAt": "2026-12-25T21:13:54Z"
+      "number": 658,
+      "title": "Research: native bounded JSON integer and SHA-256 word primitives",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/658",
+      "updatedAt": "2026-12-26T00:47:31Z"
     },
     {
-      "repo": "pae-labs/Refuto",
-      "track": "Lean Spec Refuter",
-      "number": 7,
-      "title": "fix(replay): verify mechanical certificate frames and kernel types against rebuilt goals",
-      "author": "EYH0602",
-      "url": "https://github.com/pae-labs/Refuto/pull/7",
-      "updatedAt": "2026-12-25T20:38:59Z"
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 657,
+      "title": "Crustium Nano: first Chromium-free offline renderer and SVM preview model",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/657",
+      "updatedAt": "2026-12-26T00:38:50Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -314,7 +269,7 @@
       "title": "fixed CLAUDE.md 🥀",
       "author": "not-mentally-stable",
       "url": "https://github.com/anthropics/rattle/pull/1707",
-      "updatedAt": "2026-12-25T20:37:21Z"
+      "updatedAt": "2026-12-25T22:19:52Z"
     },
     {
       "repo": "SrMessiSOL/rootbit",
