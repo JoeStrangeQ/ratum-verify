@@ -2,15 +2,15 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-26T17:33:51.339Z",
+  "updatedAt": "2026-12-27T05:12:06.734Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "3ce73c7a6f935718a5ca13a790f1253f76ecec12",
+      "headSha": "a7d72d084c0b8cf25203b760559d4c8c485a5043",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T17:33:44.288Z",
-      "lastAction": "scanned (code_delta:ed5020d->3ce73c7)",
+      "lastScannedAt": "2026-12-27T05:11:59.020Z",
+      "lastAction": "scanned (code_delta:3ce73c7->a7d72d0)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
@@ -34,20 +34,20 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "3c7cf77bf01ce0b139534828e0066d93ffc541a8",
+      "headSha": "eeb1c2c4c627f724b46b9ed574010952c4f938fa",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T17:33:46.230Z",
-      "lastAction": "scanned (code_delta:9762865->3c7cf77)",
+      "lastScannedAt": "2026-12-27T05:12:00.918Z",
+      "lastAction": "scanned (code_delta:3c7cf77->eeb1c2c)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "c8d25d7fe6ced875deef57faf749d463b2840919",
+      "headSha": "60f8e76fb49f2a428615a8aafa5f17914f391848",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T17:33:50.120Z",
-      "lastAction": "scanned (code_delta:bc95752->c8d25d7)",
-      "lastFindingCount": 14
+      "lastScannedAt": "2026-12-27T05:12:05.520Z",
+      "lastAction": "scanned (code_delta:c8d25d7->60f8e76)",
+      "lastFindingCount": 18
     },
     "blueshift-gg/vector": {
       "track": "PQC Signing",
@@ -232,10 +232,10 @@
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "753975311d402aa492cdc1ce99fe52ec3cdb0dbf",
+      "headSha": "d4daba8e8304515b3914f77537b6753072439210",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T17:33:50.930Z",
-      "lastAction": "scanned (code_delta:78b4719->7539753)",
+      "lastScannedAt": "2026-12-27T05:12:06.376Z",
+      "lastAction": "scanned (code_delta:7539753->d4daba8)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
@@ -313,10 +313,10 @@
     "aeyakovenko/lean-svm-jit": {
       "track": "Prover · Lean JIT",
       "mode": "api-watch",
-      "headSha": "15ff46043dc962812f140345b05a1354a4ba759e",
+      "headSha": "1e990a401ed007862235244849d52fef482a143a",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T13:06:46.428Z",
-      "lastAction": "scanned (initial_seed)",
+      "lastScannedAt": "2026-12-27T05:11:59.161Z",
+      "lastAction": "scanned (code_delta:15ff460->1e990a4)",
       "lastFindingCount": 0
     }
   },
@@ -512,7 +512,9 @@
     "emberian/trjitt|pq:txv2_config|scripts/complected-defi-race/generator/src/traffic.rs|ComputeBudgetInstruction::set_compute_unit_price(1_000 + self.price),",
     "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|compute_budget, config, ed25519_program, feature, incinerator, loader_v4, native_loader,",
     "emberian/trjitt|pq:crypto_64b|scripts/complected-defi-race/generator/src/parent.rs|ed25519_program::id(),",
-    "emberian/trjitt|lean-hygiene|Trjitt/EnvAudit.lean|Lean hygiene violation: implemented_by"
+    "emberian/trjitt|lean-hygiene|Trjitt/EnvAudit.lean|Lean hygiene violation: implemented_by",
+    "aeyakovenko/lean-svm|pq:wire_1232|LeanSVM/Verify/MessageLayer.lean|/-- A transaction that Agave accepts: Agave's message-sanitization, Ed25519 verification, packe…",
+    "emberian/trjitt|lean-hygiene|tests/KindTrainingSentinel.lean|Lean hygiene violation: admit"
   ],
   "history": [
     {
@@ -688,6 +690,20 @@
         "prover_delta:aeyakovenko/lean-svm@3ce73c7",
         "prover_delta:Solizardking/Crust@3c7cf77",
         "prover_delta:emberian/trjitt@c8d25d7",
+        "novel_findings:emberian/trjitt(1)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-27T05:12:06.734Z",
+      "scanned": 5,
+      "skipped": 30,
+      "novel": 2,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@a7d72d0",
+        "prover_delta:aeyakovenko/lean-svm-jit@1e990a4",
+        "prover_delta:Solizardking/Crust@eeb1c2c",
+        "prover_delta:emberian/trjitt@60f8e76",
+        "novel_findings:aeyakovenko/lean-svm(1)",
         "novel_findings:emberian/trjitt(1)"
       ]
     }
