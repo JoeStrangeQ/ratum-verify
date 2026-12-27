@@ -2,7 +2,7 @@ name: Autonomous Delta Bug-Loop Watchdog
 
 on:
   schedule:
-    - cron: '0 */12 * * *'
+    - cron: '0 5 * * 1'
   workflow_dispatch:
     inputs:
       model_generation:
@@ -45,11 +45,14 @@ jobs:
             echo "No delta state changes; nothing to commit."
           fi
 
-      - name: Open internal triage issue ONLY on novel findings (never auto-spam upstream)
+      - name: Report new matches in one triage issue (opened once, then commented on)
         if: steps.loop.outputs.novel != '0' && steps.loop.outputs.novel != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue create \
-            --title "Bug-Loop Triage: ${{ steps.loop.outputs.novel }} novel finding(s) across ${{ steps.loop.outputs.scanned }} changed repo(s)" \
-            --body-file bug-loop/QUEUE.md
+          issue="$(gh issue list --state open --search 'Bug-Loop Triage in:title' --json number --jq '.[0].number // empty')"
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file bug-loop/QUEUE.md
+          else
+            gh issue create --title "Bug-Loop Triage" --body-file bug-loop/QUEUE.md
+          fi

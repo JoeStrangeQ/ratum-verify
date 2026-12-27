@@ -1,10 +1,9 @@
-name: Benchmark Arena Clean-Room Gate
+name: Tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
-    paths:
-      - 'benchmarks/**'
-      - 'cli/**'
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:

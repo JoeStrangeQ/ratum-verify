@@ -7,7 +7,6 @@ import {
   formatBenchmarkTable,
   formatBugReportMarkdown,
   runBenchmarkSuite,
-  runBugMiningLoop,
   validateBenchSubmission,
   writeUpstreamBugPackets,
 } from '../src/index.mjs';
@@ -20,24 +19,27 @@ Usage:
   ratum-verify pqc   <PROGRAM_ID | file.so> [options]
   ratum-verify bench <PROGRAM_ID | file.so> [more targets...] [options]
   ratum-verify validate-bench <file.json> [--verify-chain]
-  ratum-verify mine  <PROGRAM_ID | repo_dir> --rounds <N> --out <dir> [options]
 
 Options:
   --rpc <URL>         Solana JSON-RPC URL (default: Mainnet)
   --devnet            Use Solana Devnet RPC
   --local <file.so>   Compare live on-chain ELF SHA-256 against a local build
   --passport <file>   Write machine-readable JSON passport to file
-  --out <file|dir>    Output file (bench) or persistent mining directory (mine)
-  --rounds <N>        Bounded rounds for opt-in continuous bug-mining (default: 3, max: 100)
-  --interval <sec>    Seconds between mining rounds (default: 0)
+  --out <file>        Output file (bench)
+  --strict            Exit with code 2 when the verdict is NOT RUN
   --label <name>      Optional display label for bench target (repeatable)
   --cu <number>       Attach measured Agave/Mollusk CU for first bench target
   --ix <name>         Optional instruction label for --cu (e.g. withdraw)
   --verify-chain      Verify live Mainnet ELF SHA-256 parity during validate-bench
-  --report <file.md>  Write upstream compiler/program findings Markdown report
-  --bug-loop <dir>    Emit structured upstream ISSUE.md + PR_TEMPLATE.md + repro/ packets per failed prover
+  --report <file.md>  Write a Markdown report
+  --bug-loop <dir>    Write draft issue and PR files for each failed proof tool
   --json              Output raw JSON to stdout
   -h, --help          Show this help
+
+Verdicts:
+  PASS     something was verified, and nothing failed
+  FAIL     a check ran and found a problem (exit code 1)
+  NOT RUN  nothing was verified, or a check the project needs did not run
 `);
 }
 
@@ -51,8 +53,7 @@ function parseArgs(argv) {
     local: null,
     passport: null,
     out: null,
-    rounds: 3,
-    interval: 0,
+    strict: false,
     cu: null,
     ix: null,
     verifyChain: false,
@@ -79,10 +80,8 @@ function parseArgs(argv) {
       args.passport = argv[++i];
     } else if (a === '--out' && argv[i + 1]) {
       args.out = argv[++i];
-    } else if (a === '--rounds' && argv[i + 1]) {
-      args.rounds = Number(argv[++i]);
-    } else if (a === '--interval' && argv[i + 1]) {
-      args.interval = Number(argv[++i]);
+    } else if (a === '--strict') {
+      args.strict = true;
     } else if (a === '--label' && argv[i + 1]) {
       args.labels.push(argv[++i]);
     } else if (a === '--cu' && argv[i + 1]) {
@@ -104,8 +103,24 @@ function parseArgs(argv) {
 }
 
 function printHuman(p) {
-  console.log(`\n=== RATUM VERIFY PASSPORT (${p.verdict}) ===`);
-  console.log(`Target: ${p.target}`);
+  const count = (st) => p.provers.filter((r) => r.kind !== 'advisory' && r.status === st).length;
+  console.log(`\n${p.verdict}  ${p.target}`);
+  console.log(`${count('passed')} passed, ${count('failed')} failed, ${count('not-run')} not run\n`);
+  for (const r of p.provers.filter((x) => x.kind !== 'advisory')) {
+    console.log(`  ${r.status.replace('-', ' ').toUpperCase().padEnd(8)} ${r.checker}${r.reason ? `: ${r.reason}` : ''}`);
+    for (const f of (r.findings || []).slice(0, 5)) console.log(`             ${f.file}:${f.line} ${f.reason || f.pattern}`);
+  }
+  const review = p.provers.filter((x) => x.kind === 'advisory' && x.status === 'failed');
+  if (review.length > 0) {
+    console.log('\nWorth a look (not confirmed bugs, and not part of the verdict):');
+    for (const r of review) {
+      console.log(`  ${r.checker}: ${r.reason || `${r.findings?.length ?? 1} match(es)`}`);
+      for (const f of (r.findings || []).slice(0, 5)) console.log(`    ${f.file}:${f.line} ${f.reason}`);
+    }
+  }
+  const idle = p.provers.filter((x) => x.kind === 'advisory' && x.status === 'not-run');
+  if (idle.length > 0) console.log(`\nOptional scans not run: ${idle.map((r) => r.checker).join(', ')}`);
+  console.log('');
   if (p.onChain) {
     const c = p.onChain;
     console.log(`Loader: ${c.loader}`);
@@ -123,9 +138,6 @@ function printHuman(p) {
     console.log(`SHA-256: ${e.sha256}`);
     console.log(`Syscalls (${e.syscallCount}): ${e.syscalls.join(', ') || 'none'}`);
   }
-  if (p.parity) {
-    console.log(`On-Chain ↔ Local SHA-256 Parity: ${p.parity.sha256Match ? 'EXACT MATCH ✓' : 'MISMATCH ✗'}`);
-  }
   if (p.pqc) {
     console.log(`PQC Migration Readiness: ${p.pqc.score}/${p.pqc.maxScore} (${p.pqc.tier} · ${p.pqc.status})`);
     console.log(`  ${p.pqc.summary}`);
@@ -135,19 +147,11 @@ function printHuman(p) {
   }
   if (p.scorecard) {
     const sc = p.scorecard;
-    const denom = sc.sourceAudited ? sc.totalMax : sc.onChainMax;
-    const scoreVal = sc.sourceAudited ? sc.earned : sc.onChainEarned;
-    console.log(`Metered Dual-Layer Score: ${scoreVal}/${denom}${sc.sourceAudited ? ' (classical max 90/100; 10 pts reserved for live PQC)' : ' on-chain (run on repo for +30 source TxV2/PQ pts)'}`);
+    console.log(`Readiness score: ${sc.earned}/${sc.measurableMax} measured points (${100 - sc.measurableMax} of 100 not measured)`);
     for (const m of sc.meters) {
       const pts = m.status === 'UNSCANNED' ? `—/${m.maxPoints}` : `${m.points}/${m.maxPoints}`;
       console.log(`  - [${m.status.padEnd(9)}] ${m.label.padEnd(32)} ${pts.padStart(6)}  ${m.summary}`);
       if (m.fix) console.log(`      Fix: ${m.fix}`);
-    }
-  }
-  if (p.provers.length > 0) {
-    console.log(`Provers (${p.provers.length}):`);
-    for (const r of p.provers) {
-      console.log(`  - ${r.checker}: ${r.status.toUpperCase()}${r.reason ? ` (${r.reason})` : ''}`);
     }
   }
   console.log('');
@@ -160,28 +164,6 @@ if (args.help || !args.cmd || !args.target) {
 }
 
 try {
-  if (args.cmd === 'mine') {
-    if (!args.json) {
-      console.log('⚠️  OPT-IN CONTINUOUS BUG-MINING MODE: All local CPU & agent LLM token costs run on YOUR account.');
-      console.log(`    Bounded to ${args.rounds} round(s) · persistent log: ${args.out || './bug-mining-out'}\n`);
-    }
-    const res = await runBugMiningLoop({
-      target: args.target,
-      outDir: args.out || './bug-mining-out',
-      rounds: args.rounds,
-      intervalMs: Math.max(0, Number(args.interval || 0)) * 1000,
-      rpcUrl: args.rpc,
-      localElfPath: args.local,
-    });
-    if (args.json) {
-      console.log(JSON.stringify(res, null, 2));
-    } else {
-      console.log(`Completed ${res.newRoundSummaries.length} round(s) (total: ${res.totalRoundsCompleted}) · unique findings: ${res.uniqueFindingsTracked}`);
-      console.log(`Persistent log -> ${res.logMdPath}`);
-    }
-    process.exit(0);
-  }
-
   if (args.cmd === 'validate-bench') {
     const raw = JSON.parse(fs.readFileSync(args.target, 'utf8'));
     const res = await validateBenchSubmission(raw, {
@@ -220,6 +202,8 @@ try {
     process.exit(0);
   }
 
+  if (args.cmd !== 'check' && args.cmd !== 'pqc') throw new Error(`unknown command: ${args.cmd}`);
+
   const passport = await buildPassport({
     target: args.target,
     rpcUrl: args.rpc,
@@ -246,7 +230,7 @@ try {
   } else {
     printHuman(passport);
   }
-  process.exit(passport.verdict === 'FAIL' ? 1 : 0);
+  process.exit(passport.verdict === 'FAIL' ? 1 : args.strict && passport.verdict === 'NOT RUN' ? 2 : 0);
 } catch (err) {
   console.error(`ratum-verify error: ${err.message}`);
   process.exit(1);

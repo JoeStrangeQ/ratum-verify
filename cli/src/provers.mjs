@@ -1,108 +1,39 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { auditPqSource } from './pq-source.mjs';
 import { auditSolanaSecurity } from './solana-security.mjs';
 
-/**
- * Canonical upstream repositories for every supported Solana prover/compiler.
- * Ratum Verify ALWAYS runs against upstream `main` (never stale forks) so
- * developers verify on current toolchains and bug reports hit live upstream HEAD.
- */
+/** External tools this CLI can run, and the repository each one comes from. */
 export const UPSTREAM_PROVERS = {
-  'lean4-lake-build': {
-    name: 'Lean 4 / lean-svm',
-    repo: 'aeyakovenko/lean-svm',
-    branch: 'main',
-    installHint: 'https://github.com/aeyakovenko/lean-svm',
-  },
-  'antt-rattle': {
-    name: 'AnTT / Rattle',
-    repo: 'anthropics/rattle',
-    companionRepo: 'aeyakovenko/svm-antt',
-    branch: 'main',
-    installHint: 'https://github.com/anthropics/rattle',
-  },
-  'rootbit-z3': {
-    name: 'Rootbit',
-    repo: 'SrMessiSOL/rootbit',
-    branch: 'main',
-    installHint: 'https://github.com/SrMessiSOL/rootbit',
-  },
-  'trjitt-sbpf-jit': {
-    name: 'trjitt',
-    repo: 'emberian/trjitt',
-    branch: 'main',
-    installHint: 'https://github.com/emberian/trjitt',
-  },
-  'crust': {
-    name: 'CRUST',
-    repo: 'Solizardking/Crust',
-    branch: 'main',
-    installHint: 'https://github.com/Solizardking/Crust',
-  },
-  'kani': {
-    name: 'Kani (Rust BMC)',
-    repo: 'model-checking/kani',
-    branch: 'main',
-    installHint: 'https://github.com/model-checking/kani',
-  },
-  'verus': {
-    name: 'Verus (Rust SMT)',
-    repo: 'verus-lang/verus',
-    branch: 'main',
-    installHint: 'https://github.com/verus-lang/verus',
-  },
-  'aeneas': {
-    name: 'Aeneas (Rust → Lean 4)',
-    repo: 'AeneasVerif/aeneas',
-    branch: 'main',
-    installHint: 'https://github.com/AeneasVerif/aeneas',
-  },
-  'coq-of-rust': {
-    name: 'Formal Land coq-of-rust',
-    repo: 'formal-land/coq-of-rust',
-    branch: 'main',
-    installHint: 'https://github.com/formal-land/coq-of-rust',
-  },
-  'radar': {
-    name: 'Auditware Radar',
-    repo: 'Auditware/radar',
-    branch: 'main',
-    installHint: 'https://github.com/Auditware/radar',
-  },
-  'trident': {
-    name: 'Ackee Trident Fuzzer',
-    repo: 'Ackee-Blockchain/trident',
-    branch: 'master',
-    installHint: 'https://github.com/Ackee-Blockchain/trident',
-  },
-  'refuto': {
-    name: 'Refuto (Lean 4 Spec & Vacuity Refuter)',
-    repo: 'pae-labs/Refuto',
-    branch: 'main',
-    installHint: 'uv tool install --python 3.14 refuto (Linux + bubblewrap)',
-  },
-  'diffo': {
-    name: 'Diffo (Lean 4 ↔ Runtime Diff Fuzzer)',
-    repo: 'pae-labs/Diffo',
-    branch: 'main',
-    installHint: 'cargo install --locked diffo-cli',
-  },
-  'lasso-ltl': {
-    name: 'Lasso (Certified Lean 4 LTL Model Checker)',
-    repo: 'verse-lab/Lasso',
-    branch: 'main',
-    installHint: 'https://github.com/verse-lab/Lasso (Lean 4.36.0)',
-  },
-  'lean-svm-jit': {
-    name: 'lean-svm-jit (Verified sBPF → x86-64 JIT)',
-    repo: 'aeyakovenko/lean-svm-jit',
-    branch: 'main',
-    installHint: 'https://github.com/aeyakovenko/lean-svm-jit',
-  },
+  lean: { name: 'Lean 4', repo: 'leanprover/lean4' },
+  antt: { name: 'AnTT / Rattle', repo: 'anthropics/rattle' },
+  rootbit: { name: 'Rootbit', repo: 'SrMessiSOL/rootbit' },
+  kani: { name: 'Kani', repo: 'model-checking/kani' },
+  trjitt: { name: 'trjitt', repo: 'emberian/trjitt' },
+  refuto: { name: 'Refuto', repo: 'pae-labs/Refuto' },
+  diffo: { name: 'Diffo', repo: 'pae-labs/Diffo' },
+  radar: { name: 'Radar', repo: 'Auditware/radar' },
+  cargoAudit: { name: 'cargo-audit', repo: 'rustsec/rustsec' },
 };
+
+/*
+ * Every check returns one of three statuses:
+ *   passed   the check ran to the end and found no problem
+ *   failed   the check ran to the end and found a problem
+ *   not-run  the check did not run, or stopped before giving an answer
+ *
+ * `kind` says how much a result means:
+ *   verify    proves or compares something; a PASS verdict needs at least one of these
+ *   hygiene   a plain fact about the source, e.g. it contains `sorry`
+ *   advisory  a pattern match or known-issue list for a person to review; never decides the verdict
+ *
+ * `required: true` on a not-run check means the project depends on it, so the verdict is NOT RUN.
+ */
+const notRun = (checker, kind, upstreamRepo, reason, required = false) => ({
+  checker, kind, upstreamRepo, status: 'not-run', reason, required,
+});
 
 function which(bin) {
   try {
@@ -146,23 +77,32 @@ function detectGitRevFromBin(binPath) {
   return null;
 }
 
-function runCmd(bin, args, cwd, timeoutMs = 120000) {
+/**
+ * Run a tool. Timeouts, missing binaries and kills are `not-run`: the tool gave no answer.
+ * `inconclusive` matches output of runs that stopped before checking anything.
+ */
+export function runCmd(bin, args, cwd, timeoutMs = 120000, { inconclusive = null, failOn = null } = {}) {
   const start = Date.now();
-  try {
-    const stdout = execFileSync(bin, args, {
-      cwd,
-      encoding: 'utf8',
-      timeout: timeoutMs,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    return { status: 'passed', durationMs: Date.now() - start, output: stdout.trim().slice(-600) };
-  } catch (err) {
-    return {
-      status: 'failed',
-      durationMs: Date.now() - start,
-      output: ((err.stdout || '') + '\n' + (err.stderr || err.message || '')).trim().slice(-600),
-    };
+  const r = spawnSync(bin, args, {
+    cwd,
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const full = `${r.stdout || ''}\n${r.stderr || ''}`.trim();
+  const base = { durationMs: Date.now() - start, output: full.slice(-600) };
+  if (r.error?.code === 'ETIMEDOUT') {
+    return { ...base, status: 'not-run', reason: `no answer after ${Math.round(timeoutMs / 1000)}s` };
   }
+  if (r.error) return { ...base, status: 'not-run', reason: `could not run: ${r.error.message}` };
+  if (r.signal) return { ...base, status: 'not-run', reason: `stopped by ${r.signal}` };
+  const failLine = failOn && full.split('\n').find((l) => failOn.test(l));
+  if (failLine) return { ...base, status: 'failed', reason: failLine.trim().slice(0, 200) };
+  if (r.status === 0) return { ...base, status: 'passed' };
+  const why = inconclusive && full.split('\n').find((l) => inconclusive.test(l));
+  if (why) return { ...base, status: 'not-run', reason: `stopped early: ${why.trim().slice(0, 200)}` };
+  return { ...base, status: 'failed' };
 }
 
 function walkLeanFiles(repoDir) {
@@ -190,6 +130,7 @@ export function auditLeanHygiene(repoDir) {
     { name: 'axiom', re: /^\s*axiom\s+/ },
     { name: 'unsafe', re: /^\s*unsafe\s+/ },
     { name: 'implemented_by', re: /@\[implemented_by/ },
+    { name: 'native_decide', re: /\bnative_decide\b/ },
   ];
 
   for (const file of files) {
@@ -219,8 +160,9 @@ export function auditLeanHygiene(repoDir) {
 
   return {
     checker: 'lean-hygiene',
-    upstreamRepo: 'aeyakovenko/lean-svm',
-    status: findings.length === 0 ? 'passed' : 'failed',
+    kind: 'hygiene',
+    status: files.length === 0 ? 'not-run' : findings.length === 0 ? 'passed' : 'failed',
+    ...(files.length === 0 ? { reason: 'no .lean files found' } : {}),
     filesScanned: files.length,
     findings,
   };
@@ -295,7 +237,7 @@ export function auditLeanSurface(repoDir) {
 
   return {
     checker: 'lean-audit-surface',
-    upstreamRepo: 'aeyakovenko/lean-svm',
+    kind: 'hygiene',
     status: findings.length === 0 ? 'passed' : 'failed',
     filesScanned: files.length,
     metrics: {
@@ -313,16 +255,16 @@ export function auditLeanSurface(repoDir) {
 }
 
 /**
- * Auto-detect proof stacks in `repoDir` and run every installed upstream prover,
- * pinning each result to its exact upstream repo, binary version, and git commit SHA.
- */
-/**
  * Zero-dependency supply-chain audit for Solana repos (Cargo.toml / lakefile.toml):
  * flags unpinned git dependencies (missing rev/tag) and custom build.rs scripts.
  */
 export function auditSupplyChain(repoDir) {
   const findings = [];
   const absDir = path.resolve(repoDir);
+  const manifests = ['Cargo.toml', 'lakefile.toml'].filter((m) => fs.existsSync(path.join(absDir, m)));
+  if (manifests.length === 0) {
+    return { ...notRun('supply-chain-audit', 'hygiene', undefined, 'no Cargo.toml or lakefile.toml in the target folder'), findings };
+  }
 
   for (const manifest of ['Cargo.toml', 'lakefile.toml']) {
     const p = path.join(absDir, manifest);
@@ -355,217 +297,144 @@ export function auditSupplyChain(repoDir) {
 
   return {
     checker: 'supply-chain-audit',
-    upstreamRepo: 'JoeStrangeQ/ratum-verify',
+    kind: 'hygiene',
     status: findings.some((f) => f.code === 'UNPINNED_GIT_DEP') ? 'failed' : 'passed',
     findings,
   };
 }
 
+/** Run a tool and attach its name, version and commit to the result. */
+function runTool(checker, kind, tool, bin, args, cwd, timeoutMs, opts = {}) {
+  return {
+    checker,
+    kind,
+    upstreamRepo: UPSTREAM_PROVERS[tool].repo,
+    version: detectVersion(bin),
+    upstreamRev: detectGitRevFromBin(bin),
+    reproPath: opts.reproPath || cwd,
+    ...runCmd(bin, args, cwd, timeoutMs, opts),
+  };
+}
+
+function hasKaniProofs(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.') || e.name === 'target' || e.name === 'node_modules') continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory() ? hasKaniProofs(full) : e.name.endsWith('.rs') && /#\[kani::proof/.test(fs.readFileSync(full, 'utf8'))) return true;
+  }
+  return false;
+}
+
+/** Find the proof tools `repoDir` uses, run the installed ones, and report the rest as not-run. */
 export function runLocalProvers(repoDir, elfPath = null) {
-  const results = [];
-  const absDir = path.resolve(repoDir);
+  const dir = path.resolve(repoDir);
+  const has = (f) => fs.existsSync(path.join(dir, f));
+  const repo = (tool) => UPSTREAM_PROVERS[tool].repo;
+  const results = [auditSupplyChain(dir), auditPqSource(dir)];
 
-  // Always run zero-dep supply-chain manifest audit + Edgenet TxV2 / Off-Curve source audit + Solana Rust security audit
-  results.push(auditSupplyChain(absDir));
-  results.push(auditPqSource(absDir));
-  const rustSec = auditSolanaSecurity(absDir);
-  if (rustSec.filesScanned > 0) results.push(rustSec);
+  if (has('Cargo.toml')) {
+    results.push(auditSolanaSecurity(dir));
 
-  const hasCargo = fs.existsSync(path.join(absDir, 'Cargo.toml'));
-  if (hasCargo) {
-    const radarBin = process.env.RADAR_BIN || which('radar');
-    if (radarBin) {
-      results.push({
-        checker: 'radar-static-audit',
-        upstreamRepo: UPSTREAM_PROVERS.radar.repo,
-        version: detectVersion(radarBin),
-        upstreamRev: detectGitRevFromBin(radarBin),
-        reproPath: absDir,
-        ...runCmd(radarBin, ['-p', absDir], absDir, 120000),
+    const radar = process.env.RADAR_BIN || which('radar');
+    results.push(radar
+      ? runTool('radar', 'advisory', 'radar', radar, ['-p', dir], dir, 120000)
+      : notRun('radar', 'advisory', repo('radar'), 'radar is not installed'));
+
+    if (!which('cargo-audit')) results.push(notRun('cargo-audit', 'advisory', repo('cargoAudit'), 'cargo-audit is not installed'));
+    else if (!has('Cargo.lock')) results.push(notRun('cargo-audit', 'advisory', repo('cargoAudit'), 'no Cargo.lock'));
+    else {
+      const res = runTool('cargo-audit', 'advisory', 'cargoAudit', 'cargo', ['audit'], dir, 60000, {
+        inconclusive: /couldn't fetch|failed to (?:fetch|load|open|parse)|error loading/i,
       });
+      const n = res.status === 'failed' && res.output.match(/(\d+) vulnerabilit/);
+      results.push(n ? { ...res, reason: `${n[1]} known advisories in Cargo.lock, which can include test-only dependencies` } : res);
     }
-    const kaniBin = which('cargo-kani');
-    if (kaniBin) {
-      results.push({
-        checker: 'kani-rust-bmc',
-        upstreamRepo: UPSTREAM_PROVERS.kani.repo,
-        version: detectVersion(kaniBin),
-        reproPath: absDir,
-        ...runCmd('cargo', ['kani'], absDir, 180000),
-      });
-    }
-    const auditBin = which('cargo-audit');
-    if (auditBin) {
-      results.push({
-        checker: 'cargo-audit',
-        upstreamRepo: 'rustsec/rustsec',
-        version: detectVersion(auditBin),
-        reproPath: path.join(absDir, 'Cargo.lock'),
-        ...runCmd('cargo', ['audit'], absDir, 60000),
-      });
+
+    if (hasKaniProofs(dir)) {
+      results.push(which('cargo-kani')
+        ? runTool('kani', 'verify', 'kani', 'cargo', ['kani'], dir, 180000, {
+            inconclusive: /Failed to execute cargo|could not compile|requires rustc/i,
+          })
+        : notRun('kani', 'verify', repo('kani'), 'the project has Kani proofs, but cargo-kani is not installed', true));
     }
   }
 
-  const hasLean = fs.existsSync(path.join(absDir, 'lakefile.toml')) || fs.existsSync(path.join(absDir, 'lakefile.lean'));
-  if (hasLean) {
-    results.push(auditLeanHygiene(absDir));
-    const surface = auditLeanSurface(absDir);
+  if (has('lakefile.toml') || has('lakefile.lean')) {
+    results.push(auditLeanHygiene(dir));
+    const surface = auditLeanSurface(dir);
     if (surface) results.push(surface);
-    const lakeBin = which('lake');
-    if (lakeBin) {
-      results.push({
-        checker: 'lean4-lake-build',
-        upstreamRepo: UPSTREAM_PROVERS['lean4-lake-build'].repo,
-        version: detectVersion(lakeBin),
-        upstreamRev: detectGitRevFromBin(lakeBin),
-        reproPath: absDir,
-        ...runCmd(lakeBin, ['build'], absDir, 180000),
-      });
+
+    const lake = which('lake');
+    results.push(lake
+      ? runTool('lean-build', 'verify', 'lean', lake, ['build'], dir, 180000, { failOn: /declaration uses [`']?sorry/ })
+      : notRun('lean-build', 'verify', repo('lean'), 'lake is not installed', true));
+
+    const refuto = process.env.REFUTO_BIN || which('refuto');
+    if (refuto && process.platform === 'linux') {
+      const runDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-refuto-')), 'run');
+      results.push(runTool('refuto', 'verify', 'refuto', refuto,
+        ['test', dir, '--steps', 'hypotheses', '--run-dir', runDir, '--jobs', '2', '-t', '30s'], dir, 180000));
+      fs.rmSync(path.dirname(runDir), { recursive: true, force: true });
     } else {
-      results.push({
-        checker: 'lean4-lake-build',
-        upstreamRepo: UPSTREAM_PROVERS['lean4-lake-build'].repo,
-        status: 'skipped',
-        reason: 'lake not in PATH (install upstream lean4/lean-svm)',
-      });
+      results.push(notRun('refuto', 'verify', repo('refuto'),
+        process.platform === 'linux' ? 'refuto is not installed' : 'refuto only runs on Linux'));
     }
 
-    const refutoBin = process.env.REFUTO_BIN || which('refuto');
-    if (refutoBin && process.platform === 'linux') {
-      const refutoRunDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-refuto-'));
-      fs.rmSync(refutoRunDir, { recursive: true, force: true });
-      results.push({
-        checker: 'refuto-lean-vacuity',
-        upstreamRepo: UPSTREAM_PROVERS.refuto.repo,
-        version: detectVersion(refutoBin),
-        upstreamRev: detectGitRevFromBin(refutoBin),
-        reproPath: absDir,
-        ...runCmd(
-          refutoBin,
-          ['test', absDir, '--steps', 'hypotheses', '--run-dir', refutoRunDir, '--jobs', '2', '-t', '30s'],
-          absDir,
-          180000,
-        ),
-      });
-      fs.rmSync(refutoRunDir, { recursive: true, force: true });
-    } else {
-      results.push({
-        checker: 'refuto-lean-vacuity',
-        upstreamRepo: UPSTREAM_PROVERS.refuto.repo,
-        status: 'skipped',
-        reason:
-          process.platform === 'linux'
-            ? 'refuto not in PATH (install via: uv tool install --python 3.14 refuto)'
-            : 'refuto requires Linux + bubblewrap (runs in GitHub Actions refuto-ratum-audit.yml)',
-      });
-    }
-
-    const diffoBin = process.env.DIFFO_BIN || which('diffo');
-    if (diffoBin && fs.existsSync(path.join(absDir, 'diffo.toml'))) {
-      results.push({
-        checker: 'diffo-lean-differential',
-        upstreamRepo: UPSTREAM_PROVERS.diffo.repo,
-        version: detectVersion(diffoBin),
-        upstreamRev: detectGitRevFromBin(diffoBin),
-        reproPath: path.join(absDir, 'diffo.toml'),
-        ...runCmd(diffoBin, ['--version'], absDir, 15000),
-      });
-    }
-
-    const lakeManifestPath = path.join(absDir, 'lakefile.toml');
-    const usesLasso =
-      fs.existsSync(lakeManifestPath) &&
-      /verse-lab\/Lasso|name\s*=\s*"Lasso"/.test(fs.readFileSync(lakeManifestPath, 'utf8'));
-    if (usesLasso && lakeBin) {
-      results.push({
-        checker: 'lasso-ltl-temporal',
-        upstreamRepo: UPSTREAM_PROVERS['lasso-ltl'].repo,
-        version: detectVersion(lakeBin),
-        reproPath: absDir,
-        ...runCmd(lakeBin, ['build'], absDir, 180000),
-      });
+    if (has('diffo.toml')) {
+      results.push(notRun('diffo', 'verify', repo('diffo'),
+        'needs a unit name from your project; run it yourself: diffo run --target . --unit <unit> --mode random --count 10000 --output runs/diffo', true));
     }
   }
 
-  const hasAntt = fs.existsSync(path.join(absDir, 'antt-project.json'));
-  if (hasAntt) {
-    const anttBin = process.env.ANTT_BIN || which('antt');
-    if (anttBin) {
-      results.push({
-        checker: 'antt-rattle',
-        upstreamRepo: UPSTREAM_PROVERS['antt-rattle'].repo,
-        version: detectVersion(anttBin),
-        upstreamRev: detectGitRevFromBin(anttBin),
-        reproPath: path.join(absDir, 'src'),
-        ...runCmd(anttBin, ['check', '--no-cache', 'src'], absDir, 120000),
-      });
-    } else {
-      results.push({
-        checker: 'antt-rattle',
-        upstreamRepo: UPSTREAM_PROVERS['antt-rattle'].repo,
-        status: 'skipped',
-        reason: 'antt not in PATH (set ANTT_BIN to upstream anthropics/rattle build)',
-      });
-    }
+  if (has('antt-project.json')) {
+    const antt = process.env.ANTT_BIN || which('antt');
+    results.push(antt
+      ? runTool('antt', 'verify', 'antt', antt, ['check', '--no-cache', 'src'], dir, 120000)
+      : notRun('antt', 'verify', repo('antt'), 'antt is not installed (or set ANTT_BIN)', true));
   }
 
-  const rootFiles = fs.readdirSync(absDir).filter((f) => f.endsWith('.root'));
+  const rootFiles = fs.readdirSync(dir).filter((f) => f.endsWith('.root'));
   if (rootFiles.length > 0) {
-    const rbBin = process.env.ROOTBIT_BIN || which('rootbit');
-    if (rbBin) {
-      const rbVer = detectVersion(rbBin);
-      const rbRev = detectGitRevFromBin(rbBin);
-      for (const rf of rootFiles) {
-        results.push({
-          checker: `rootbit-z3:${rf}`,
-          upstreamRepo: UPSTREAM_PROVERS['rootbit-z3'].repo,
-          version: rbVer,
-          upstreamRev: rbRev,
-          reproPath: path.join(absDir, rf),
-          ...runCmd(rbBin, ['verify', rf], absDir, 60000),
-        });
-      }
-    } else {
-      results.push({
-        checker: 'rootbit-z3',
-        upstreamRepo: UPSTREAM_PROVERS['rootbit-z3'].repo,
-        status: 'skipped',
-        reason: 'rootbit not in PATH (set ROOTBIT_BIN to upstream SrMessiSOL/rootbit)',
-      });
+    const rootbit = process.env.ROOTBIT_BIN || which('rootbit');
+    if (!rootbit) results.push(notRun('rootbit', 'verify', repo('rootbit'), 'rootbit is not installed (or set ROOTBIT_BIN)', true));
+    else for (const f of rootFiles) {
+      results.push(runTool(`rootbit:${f}`, 'verify', 'rootbit', rootbit, ['verify', f], dir, 60000, {
+        reproPath: path.join(dir, f),
+        inconclusive: /"status"\s*:\s*"inconclusive"/i,
+      }));
     }
   }
 
   if (elfPath && fs.existsSync(elfPath)) {
-    const trjittBin = process.env.TRJITT_BIN || which('trjitt');
-    if (trjittBin) {
-      results.push({
-        checker: 'trjitt-sbpf-jit',
-        upstreamRepo: UPSTREAM_PROVERS['trjitt-sbpf-jit'].repo,
-        version: detectVersion(trjittBin),
-        upstreamRev: detectGitRevFromBin(trjittBin),
-        reproPath: elfPath,
-        ...runCmd(trjittBin, ['bench-mainnet', '--exec', '--full', elfPath], absDir, 60000),
-      });
-    } else {
-      results.push({
-        checker: 'trjitt-sbpf-jit',
-        upstreamRepo: UPSTREAM_PROVERS['trjitt-sbpf-jit'].repo,
-        status: 'skipped',
-        reason: 'trjitt not in PATH (set TRJITT_BIN to upstream emberian/trjitt)',
-      });
-    }
+    const trjitt = process.env.TRJITT_BIN || which('trjitt');
+    results.push(trjitt
+      ? runTool('trjitt', 'hygiene', 'trjitt', trjitt, ['bench-mainnet', '--exec', '--full', elfPath], dir, 60000, { reproPath: elfPath })
+      : notRun('trjitt', 'hygiene', repo('trjitt'), 'trjitt is not installed (or set TRJITT_BIN)'));
   }
 
   return results;
 }
 
 /**
- * Emit structured, maintainer-ready upstream PR & Issue packets for every
- * failed prover check so developers & AI agents can close the Bug Loop cleanly.
+ * Turn check results into one verdict.
+ *   FAIL     a verify or hygiene check failed
+ *   NOT RUN  a required check did not run, or nothing was verified
+ *   PASS     at least one verify check passed, and no required check is missing
+ */
+export function computeVerdict(checks) {
+  const decisive = checks.filter((c) => c.kind !== 'advisory');
+  if (decisive.some((c) => c.status === 'failed')) return 'FAIL';
+  if (decisive.some((c) => c.status === 'not-run' && c.required)) return 'NOT RUN';
+  return decisive.some((c) => c.kind === 'verify' && c.status === 'passed') ? 'PASS' : 'NOT RUN';
+}
+
+/**
+ * Write draft issue and PR files for each failed external proof tool. A failure is usually
+ * a problem in the checked program, so the drafts ask for that to be ruled out first.
  */
 export function writeUpstreamBugPackets(outDir, passport) {
   const created = [];
-  const failures = (passport.provers || []).filter((p) => p.status === 'failed');
+  const failures = (passport.provers || []).filter((p) => p.status === 'failed' && p.kind === 'verify' && p.upstreamRepo);
   if (failures.length === 0) return created;
 
   fs.mkdirSync(outDir, { recursive: true });
@@ -580,7 +449,9 @@ export function writeUpstreamBugPackets(outDir, passport) {
     const ver = fail.version || 'unknown';
     const branchName = `fix/ratum-verify-${slug.slice(0, 32)}`;
 
-    const issueMd = `# [${fail.checker}] Verification finding on ${repo}${rev}
+    const issueMd = `# [${fail.checker}] Possible issue in ${repo}${rev}
+
+> Draft. Send it only after confirming that the checked program is correct and the tool is wrong.
 
 ## Environment
 - **Upstream Repo:** \`${repo}\` (\`${rev}\`)

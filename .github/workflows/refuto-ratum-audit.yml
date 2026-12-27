@@ -54,8 +54,8 @@ jobs:
         with:
           path: |
             ratum-vault/.lake/build
-            ratum-vault/vendor/lean-svm/.lake/build
-          key: ratum-lean-${{ hashFiles('ratum-vault/lean-toolchain', 'ratum-vault/Ratum/**/*.lean', 'ratum-vault/lakefile.toml') }}
+            ratum-vault/.lake/packages
+          key: ratum-lean-${{ hashFiles('ratum-vault/lean-toolchain', 'ratum-vault/Ratum/**/*.lean', 'ratum-vault/lakefile.toml', 'ratum-vault/lake-manifest.json') }}
 
       - name: Build Ratum Vault Lean proofs from scratch (clean-room)
         working-directory: ratum-vault

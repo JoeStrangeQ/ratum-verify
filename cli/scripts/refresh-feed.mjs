@@ -83,7 +83,5 @@ const feed = {
   openPrs,
 };
 const json = JSON.stringify(feed, null, 2) + '\n';
-fs.writeFileSync(path.join(ROOT, 'index/pqc-feed.json'), json);
 fs.writeFileSync(path.join(ROOT, 'web/public/feed.json'), json);
-fs.writeFileSync(path.join(ROOT, 'web/src/data/pqc-feed.json'), json);
 console.log(`\nUpdated feed (${items.length} tracked PQC & prover repos, ${openPrs.length} open PRs).`);

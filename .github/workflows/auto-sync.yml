@@ -1,8 +1,8 @@
-name: Autonomous Network & Prover Sync
+name: Weekly data refresh
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -22,12 +22,12 @@ jobs:
         run: node cli/scripts/auto-sync.mjs
       - name: Commit only if on-chain state or repo commits changed
         run: |
-          if git diff --quiet index/ web/public/ web/src/data/; then
+          if git diff --quiet -I '"generatedAt"' -I '"updatedAt"' -I '^- \*\*Synced:' -- index/ web/public/; then
             echo "No changes detected."
             exit 0
           fi
           git config user.name "ratum-verify-bot"
           git config user.email "bot@ratum.xyz"
-          git add index/ web/public/index.json web/public/feed.json web/src/data/
-          git commit -m "chore(sync): autonomous Mainnet & PQC/prover index update"
+          git add index/ web/public/index.json web/public/feed.json
+          git commit -m "data: weekly mainnet and repo refresh"
           git push

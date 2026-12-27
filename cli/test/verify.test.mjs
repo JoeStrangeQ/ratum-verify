@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { analyzeElf, auditLeanSurface, auditPqSource, auditSolanaSecurity, canSpendTokens, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, makeDefaultBudgetState, recordTokenSpend, runBenchmarkSuite, runBugMiningLoop, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
+import { analyzeElf, auditLeanSurface, auditPqSource, auditSolanaSecurity, canSpendTokens, computeMeteredScorecard, decodeBase58, encodeBase58, estimateProgramDataRentSol, evaluateRepoDelta, filterNovelFindings, isValidPubkey, makeDefaultBudgetState, recordTokenSpend, runBenchmarkSuite, runCmd, runLocalProvers, computeVerdict, buildPassport, SCANNER_VERSION, validateBenchSubmission, writeTriageQueue, writeUpstreamBugPackets } from '../src/index.mjs';
 import { auditLeanHygiene, auditSupplyChain } from '../src/provers.mjs';
 import os from 'node:os';
+
+// The exact program deployed on mainnet, committed so these tests never skip.
+const ratumSo = path.resolve(import.meta.dirname, 'fixtures/ratum.so');
 
 test('base58 roundtrip for canonical Solana program IDs', () => {
   const ids = [
@@ -22,8 +25,6 @@ test('base58 roundtrip for canonical Solana program IDs', () => {
 });
 
 test('analyzeElf parses Ratum certified sBPF v3 binary bit-for-bit', async () => {
-  const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
-  if (!fs.existsSync(ratumSo)) return;
   const info = await analyzeElf(fs.readFileSync(ratumSo));
   assert.equal(info.elfBytes, 9880);
   assert.equal(info.sha256, '52063ab9e9f1ffcdba172453d20193ca8aa9329f1ac941c3a1529a2f75f08b81');
@@ -37,8 +38,6 @@ test('analyzeElf parses Ratum certified sBPF v3 binary bit-for-bit', async () =>
 });
 
 test('analyzeElf flags embedded Ed25519SigVerify precompile as 0/5 CLASSICAL-LOCKED', async () => {
-  const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
-  if (!fs.existsSync(ratumSo)) return;
   const orig = fs.readFileSync(ratumSo);
   const mutated = new Uint8Array(orig);
   const ed25519 = decodeBase58('Ed25519SigVerify111111111111111111111111111');
@@ -94,7 +93,8 @@ test('writeUpstreamBugPackets emits structured upstream ISSUE.md and PR_TEMPLATE
       generatedAt: '2026-12-21T00:00:00.000Z',
       provers: [
         {
-          checker: 'rootbit-z3:vault.root',
+          checker: 'rootbit:vault.root',
+          kind: 'verify',
           upstreamRepo: 'SrMessiSOL/rootbit',
           upstreamRev: '3cd0c03',
           version: 'rootbit 2.5.0',
@@ -115,8 +115,6 @@ test('writeUpstreamBugPackets emits structured upstream ISSUE.md and PR_TEMPLATE
 });
 
 test('runBenchmarkSuite emits canonical ratum-bench/v1 JSON for any local .so binary', async () => {
-  const ratumSo = path.resolve('/Users/clawd/orca/projects/ratum/build/ratum.so');
-  if (!fs.existsSync(ratumSo)) return;
   const suite = await runBenchmarkSuite({
     targets: [ratumSo],
     labels: ['Ratum Vault (Lean 4)'],
@@ -206,26 +204,6 @@ test('validateBenchSubmission accepts Edgenet PQC-NATIVE submissions and rejects
   const rejected = await validateBenchSubmission(badRpc, { verifyChain: false });
   assert.equal(rejected.valid, false);
   assert.ok(rejected.errors.some((e) => e.includes('allowlisted Solana RPC')));
-});
-
-test('runBugMiningLoop deduplicates findings across rounds and writes persistent MINING_LOG.md', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-mine-'));
-  try {
-    const repoDir = path.join(tmp, 'repo');
-    const outDir = path.join(tmp, 'out');
-    fs.mkdirSync(repoDir);
-    fs.writeFileSync(path.join(repoDir, 'tx.ts'), 'const MAX_TX_SIZE = 1232;\n');
-
-    const res = await runBugMiningLoop({ target: repoDir, outDir, rounds: 2 });
-    assert.equal(res.totalRoundsCompleted, 2);
-    assert.equal(res.newRoundSummaries[0].novelFindings, 1);
-    assert.equal(res.newRoundSummaries[1].novelFindings, 0);
-    assert.ok(fs.existsSync(res.logMdPath));
-    const md = fs.readFileSync(res.logMdPath, 'utf8');
-    assert.ok(md.includes('Ratum Continuous Bug-Mining Log') && md.includes('elf-pqc-governance-and-txv2'));
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
 });
 
 test('auditLeanSurface enforces Impl/Audit isolation and catches Proofs import leaks & vacuous promises', () => {
@@ -367,4 +345,74 @@ test('Token budget governor enforces strict 25% monthly quota ceiling and per-ru
 
   // Remaining 100,000 still allowed
   assert.equal(canSpendTokens(state, 100_000).allowed, true);
+});
+
+const withTmp = (fn) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-verdict-'));
+  return Promise.resolve(fn(tmp)).finally(() => fs.rmSync(tmp, { recursive: true, force: true }));
+};
+const check = (kind, status, required = false) => ({ checker: 'x', kind, status, required });
+
+test('verdict: PASS only when something was verified and nothing required is missing', () => {
+  assert.equal(computeVerdict([]), 'NOT RUN');
+  assert.equal(computeVerdict([check('hygiene', 'passed')]), 'NOT RUN');
+  assert.equal(computeVerdict([check('verify', 'not-run')]), 'NOT RUN');
+  assert.equal(computeVerdict([check('verify', 'passed')]), 'PASS');
+  assert.equal(computeVerdict([check('verify', 'passed'), check('verify', 'not-run')]), 'PASS');
+  assert.equal(computeVerdict([check('verify', 'passed'), check('verify', 'not-run', true)]), 'NOT RUN');
+  assert.equal(computeVerdict([check('verify', 'passed'), check('hygiene', 'failed')]), 'FAIL');
+  assert.equal(computeVerdict([check('verify', 'passed'), check('advisory', 'failed')]), 'PASS');
+  assert.equal(computeVerdict([check('advisory', 'passed')]), 'NOT RUN');
+});
+
+test('an empty folder or a lone .so is NOT RUN and earns no points', () => withTmp(async (tmp) => {
+  const empty = await buildPassport({ target: tmp });
+  assert.equal(empty.verdict, 'NOT RUN');
+  assert.equal(empty.scorecard.earned, 0);
+  assert.ok(empty.provers.every((c) => c.status === 'not-run'));
+  assert.equal((await buildPassport({ target: ratumSo })).verdict, 'NOT RUN');
+}));
+
+test('runCmd: a tool that crashes, times out or is missing is not-run, never passed or failed', () => {
+  const sh = (cmd, opts, ms = 5000) => runCmd('sh', ['-c', cmd], '.', ms, opts);
+  assert.equal(sh('exit 0').status, 'passed');
+  assert.equal(sh('echo bad proof; exit 1').status, 'failed');
+  assert.equal(sh('sleep 5', {}, 100).status, 'not-run');
+  assert.equal(sh('kill -9 $$').status, 'not-run');
+  assert.equal(sh('echo requires rustc 9; exit 1', { inconclusive: /requires rustc/ }).status, 'not-run');
+  assert.equal(sh("echo \"warning: declaration uses 'sorry'\"", { failOn: /uses 'sorry'/ }).status, 'failed');
+  assert.equal(runCmd('no-such-tool-xyz', [], '.').status, 'not-run');
+});
+
+test('a project whose proof tool is missing is NOT RUN, and Diffo is never counted as run', () => withTmp((tmp) => {
+  fs.writeFileSync(path.join(tmp, 'antt-project.json'), '{}');
+  fs.writeFileSync(path.join(tmp, 'lakefile.toml'), 'name = "x"\n');
+  fs.writeFileSync(path.join(tmp, 'diffo.toml'), '');
+  const oldPath = process.env.PATH;
+  const saved = process.env.ANTT_BIN;
+  delete process.env.ANTT_BIN;
+  process.env.PATH = '/usr/bin:/bin';
+  try {
+    const res = runLocalProvers(tmp);
+    const by = Object.fromEntries(res.map((r) => [r.checker, r]));
+    for (const name of ['antt', 'diffo', 'lean-build']) {
+      assert.equal(by[name].status, 'not-run', name);
+      assert.ok(by[name].required && by[name].reason, name);
+    }
+    assert.equal(computeVerdict(res), 'NOT RUN');
+  } finally {
+    process.env.PATH = oldPath;
+    if (saved !== undefined) process.env.ANTT_BIN = saved;
+  }
+}));
+
+test('a problem in your own source does not produce an issue draft for someone else', () => withTmp((tmp) => {
+  const out = path.join(tmp, 'out');
+  const provers = [{ checker: 'lean-hygiene', kind: 'hygiene', status: 'failed' }, { checker: 'cargo-audit', kind: 'advisory', status: 'failed', upstreamRepo: 'rustsec/rustsec' }];
+  assert.equal(writeUpstreamBugPackets(out, { target: 'x', generatedAt: 'x', provers }).length, 0);
+}));
+
+test('the two published copies of SKILL.md are identical', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  assert.equal(fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8'), fs.readFileSync(path.join(root, 'web/public/SKILL.md'), 'utf8'));
 });

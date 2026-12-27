@@ -204,7 +204,7 @@ export function computeMeteredScorecard({ onChain = null, localElf = null, pqSou
 
   const earned = meters.reduce((acc, m) => acc + (m.status === 'UNSCANNED' ? 0 : m.points), 0);
   const measurableMax = meters.reduce(
-    (acc, m) => acc + (m.status === 'UNSCANNED' ? 0 : m.maxPoints),
+    (acc, m) => acc + (m.status === 'UNSCANNED' || m.status === 'RESERVED' ? 0 : m.maxPoints),
     0,
   );
   const onChainEarned = meters

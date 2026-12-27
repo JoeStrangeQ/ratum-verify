@@ -104,9 +104,10 @@ export function auditSolanaSecurity(repoDir) {
   }
 
   return {
-    checker: 'solana-rust-security',
-    upstreamRepo: 'JoeStrangeQ/ratum-verify',
-    status: deduped.length === 0 ? 'passed' : 'failed',
+    checker: 'rust-patterns',
+    kind: 'advisory',
+    status: files.length === 0 ? 'not-run' : deduped.length === 0 ? 'passed' : 'failed',
+    ...(files.length === 0 ? { reason: 'no Rust program source found' } : {}),
     filesScanned: files.length,
     findings: deduped,
   };

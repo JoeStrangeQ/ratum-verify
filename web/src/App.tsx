@@ -18,9 +18,9 @@ import {
   PINNED_PQC_ARENA_ENTRIES,
   type BugSegment,
 } from './data/benchmarks';
-import bundledIndex from './data/mainnet-index.json';
-import bundledFeed from './data/pqc-feed.json';
-import { PROVER_STACKS } from './data/provers';
+import bundledIndex from '../public/index.json';
+import bundledFeed from '../public/feed.json';
+import { PROOF_CHECKS } from './data/provers';
 import {
   computeOnChainScorecard,
   extractGithubSlug,
@@ -602,7 +602,7 @@ export function App() {
             desktop={makeDesktop('verify')}
             note={
               <span className="muted" style={{ fontSize: 10.5 }}>
-                Audits don&apos;t scale. Auto-updated Solana ELF, PQC &amp; multi-prover verification — fix your code &amp; fix the provers.
+                Check any Solana program: who can upgrade it, what is in its bytecode, and how ready it is for post-quantum signatures.
               </span>
             }
           >
@@ -992,7 +992,7 @@ export function App() {
               </div>
               <div className="v-pane" style={{ fontSize: 10 }}>
                 <span className="muted">
-                  Auto-synced every 6h via live Solana Mainnet RPC ({shortDate(indexSyncedAt)} · {exposureStats.totalRentSol} SOL rent). <strong>PQC:</strong> <code>3/5</code> ({exposureStats.p3}) · <code>2/5</code> ({exposureStats.p2}) · <code>1/5</code> ({exposureStats.p1}) · <code>0/5</code> ({exposureStats.p0}) · <code>5/5</code> PQC-Native (2 on Edgenet).
+                  Updated weekly from Solana Mainnet RPC ({shortDate(indexSyncedAt)} · {exposureStats.totalRentSol} SOL rent). <strong>PQC:</strong> <code>3/5</code> ({exposureStats.p3}) · <code>2/5</code> ({exposureStats.p2}) · <code>1/5</code> ({exposureStats.p1}) · <code>0/5</code> ({exposureStats.p0}) · <code>5/5</code> PQC-Native (2 on Edgenet).
                 </span>
               </div>
               <div className="v-table-wrap" style={{ maxHeight: 370, overflowY: 'auto' }}>
@@ -1165,7 +1165,7 @@ export function App() {
                   VM / JIT Arena
                 </button>
                 <button type="button" className={`button${benchTab === 'provers' ? ' primary' : ''}`} onClick={() => setBenchTab('provers')}>
-                  Provers ({PROVER_STACKS.length})
+                  Proof checks ({PROOF_CHECKS.length})
                 </button>
               </div>
             }

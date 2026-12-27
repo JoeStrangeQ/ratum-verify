@@ -26,7 +26,7 @@ export function VerifyStatusBar({
       <div className="status-bar-row">
         <span className="status-bar-field status-bar-cluster v-mono status-bar-hide-sm">
           <span className="status-bar-dot" aria-hidden="true" />
-          AUTO-SYNC 6H · {indexedCount} PROGRAMS
+          WEEKLY SYNC · {indexedCount} PROGRAMS
         </span>
         <a
           className="status-bar-field status-bar-x-link v-mono"

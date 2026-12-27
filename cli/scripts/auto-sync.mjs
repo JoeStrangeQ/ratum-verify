@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Autonomous zero-manual-input sync for Ratum Verify.
+ * Weekly data refresh for ratum.xyz. Writes web/public/{index,feed}.json and index/MAINNET_EXPOSURE.md.
  * 1. Re-scans every tracked Solana Mainnet program via JSON-RPC + OtterSec
  *    (detects upgrades, burned upgrade authorities, ELF SHA-256 changes, and PQC score shifts).
  * 2. Computes aggregate Mainnet Exposure statistics (immutable %, OtterSec %, sBPF v3 %,
@@ -18,7 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
 const RPC_URL = process.env.SOLANA_RPC_URL || 'https://solana-rpc.publicnode.com';
 
-const indexPath = path.join(ROOT, 'index/mainnet-index.json');
+const indexPath = path.join(ROOT, 'web/public/index.json');
 const prevIndex = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
 const changes = [];
 const updatedPrograms = [];
@@ -117,15 +117,13 @@ const summary = {
 const nextIndex = {
   ...prevIndex,
   generatedAt: new Date().toISOString(),
-  autoSyncInterval: '6h',
+  autoSyncInterval: '7d',
   summary,
   programs: updatedPrograms,
 };
 
 const indexJson = JSON.stringify(nextIndex, null, 2) + '\n';
 fs.writeFileSync(indexPath, indexJson);
-fs.writeFileSync(path.join(ROOT, 'web/public/index.json'), indexJson);
-fs.writeFileSync(path.join(ROOT, 'web/src/data/mainnet-index.json'), indexJson);
 
 // Emit reproducible Markdown exposure report
 const p0List = updatedPrograms.filter((p) => p.pqc?.score === 0);

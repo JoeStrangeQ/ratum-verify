@@ -10,7 +10,7 @@ import {
   type ProvenanceTier,
   type VmRuntimeBench,
 } from '../data/benchmarks';
-import { PROVER_STACKS } from '../data/provers';
+import { PROOF_CHECKS, PROOF_CHECKS_DATE } from '../data/provers';
 import {
   analyzeElf,
   DEFAULT_MAINNET_RPC,
@@ -485,18 +485,16 @@ export function BenchmarkArena({
       <div className="v-table-wrap" style={{ maxHeight: 380, overflowY: 'auto' }}>
         <table>
           <thead>
-            <tr><th>Prover / Compiler</th><th>Paradigm</th><th>Axioms</th><th>Status</th></tr>
+            <tr><th>Run on Ratum's proofs, {PROOF_CHECKS_DATE}</th><th>What it checks</th><th>Result</th></tr>
           </thead>
           <tbody>
-            {PROVER_STACKS.map((s) => (
-              <tr key={s.id}>
+            {PROOF_CHECKS.map((c) => (
+              <tr key={c.name}>
                 <td style={{ whiteSpace: 'nowrap' }}>
-                  <a href={s.repo} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{s.name} ↗</a>
-                  <div className="v-mono muted" style={{ fontSize: 9.5 }}>{s.author}</div>
+                  <a href={c.repo} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: 11 }}>{c.name} ↗</a>
                 </td>
-                <td style={{ fontSize: 10.5 }}>{s.paradigm}</td>
-                <td className="muted" style={{ fontSize: 10 }}>{s.axioms}</td>
-                <td><span className={`v-tag${s.ratumStatus === 'PASSED' || s.ratumStatus === 'COMPATIBLE' ? ' emerald' : ''}`} style={{ fontSize: 9.5 }}>{s.ratumStatus}</span></td>
+                <td style={{ fontSize: 10.5 }}>{c.checks}</td>
+                <td><span className="v-tag emerald" style={{ fontSize: 9.5 }}>PASS</span></td>
               </tr>
             ))}
           </tbody>

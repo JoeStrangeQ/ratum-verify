@@ -180,8 +180,10 @@ export function auditPqSource(repoDir) {
   const failedChecks = Object.values(checks).filter((c) => c.status === 'FAIL');
 
   return {
-    checker: 'ratum-pq-source',
-    status: failedChecks.length === 0 ? 'passed' : 'failed',
+    checker: 'pq-patterns',
+    kind: 'advisory',
+    ...(files.length === 0 ? { reason: 'no source files found' } : {}),
+    status: files.length === 0 ? 'not-run' : failedChecks.length === 0 ? 'passed' : 'failed',
     filesScanned: files.length,
     earnedPoints: earnedSourcePoints,
     maxPoints: maxSourcePoints,

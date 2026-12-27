@@ -12,11 +12,13 @@ description: Clean-room audit of any Solana Mainnet/Devnet program or repo acros
    - Zero `sorry`, zero custom axioms, zero unpinned git dependencies.
 2. **Always run canonical upstream `main` — never stale forks.**
    - Clone or `git pull --ff-only` every prover fresh from upstream (`aeyakovenko/lean-svm`, `anthropics/rattle` + `aeyakovenko/svm-antt`, `SrMessiSOL/rootbit`, `emberian/trjitt`, `Solizardking/Crust`) in a clean checkout with `git status --porcelain` empty.
-3. **Every failure emits a clean-room upstream PR/Issue packet.**
-   - Run with `--bug-loop ./bug-loop-out` so every failed prover emits `ISSUE.md`, `PR_TEMPLATE.md`, and a standalone `repro/` pinned to the exact upstream repo & commit SHA.
-4. **Minimal Human Audit Surface & Anti-Vacuity (`Impl/` + `Audit/` vs `Proofs/`, `lean-svm#128` + `pae-labs/Refuto`):**
+3. **Report verdicts exactly as printed.**
+   - `PASS`: something was verified and nothing failed. `FAIL`: a check ran and found a problem. `NOT RUN`: nothing was verified, or a needed check did not run. Never describe `NOT RUN` as a pass.
+   - Pattern matches listed under "Worth a look" are leads, not bugs. Reproduce one before calling it a bug.
+   - `--bug-loop ./bug-loop-out` writes draft issue and PR files for each failed proof tool. Rule out a bug in the checked program before sending one.
+4. **Minimal Human Audit Surface (`Impl/` + `Audit/` vs `Proofs/`, `lean-svm#128` pattern):**
    - For Lean 4 / AnTT programs, strictly isolate tiny declarative `Impl/` + human-readable `Audit/` promises (with 1-to-1 `*NV` non-vacuity existential witnesses) away from machine-checked `Proofs/`.
-   - Never import `Proofs/` or `LeanSVM.Verify.*` inside `Impl/` or `Audit/`, and reject vacuous `True` / `False ->` promises. On Linux CI (`bwrap`), run **`pae-labs/Refuto`** (`refuto test . --steps hypotheses`) to catch contradictory hypotheses via fresh Lean kernel replay, pair executable Lean models with **`pae-labs/Diffo`** differential fuzzing, and certify multi-transaction temporal safety & fair liveness (timelocks, PQ recovery, anti-bricking) with **`verse-lab/Lasso`**.
+   - Never import `Proofs/` or `LeanSVM.Verify.*` inside `Impl/` or `Audit/`, and reject vacuous `True` / `False ->` promises. Humans audit only `Impl + Audit`; agents churn out `Proofs/` verified under `[propext, Classical.choice, Quot.sound]`.
 
 ## Commands
 
@@ -29,7 +31,7 @@ git clone --depth 1 https://github.com/JoeStrangeQ/ratum-verify.git "$CLEAN_DIR/
 # 1. Audit any live Solana program (immutability + ELF64 + 0-5 PQC scorecard + .so SHA-256 parity)
 node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check <PROGRAM_ID> --local "$CLEAN_DIR/target/build/program.so"
 
-# 2. Run all upstream provers + Edgenet TxV2 / off-curve source audit & emit upstream PR/Issue packets
+# 2. Run the proof tools the repo uses, plus source pattern scans (add --strict to exit 2 on NOT RUN)
 node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" check "$CLEAN_DIR/target" --report "$CLEAN_DIR/findings.md" --bug-loop "$CLEAN_DIR/bug-loop-out"
 
 # 3. Benchmark any .so binaries or live Program IDs into ratum-bench/v1 JSON (importable at https://ratum.xyz)
@@ -55,24 +57,3 @@ Apply ZTS to every multi-step verification, proof port, or upstream prover patch
 4. **Recurse:** Re-estimate Half 2 after Half 1 lands and bisect again if still `> 2h`. If Half 1 overruns its budget, bisect Half 1 instead of brute-forcing.
 5. **Checkpoints, not cancellation:** At every budget/time boundary, save everything that passes clean-room checks (`0 sorry`) and re-estimate the rest. Nothing verified is discarded.
 6. **Calibration log (`ZTS.md`):** Keep `ZTS.md` in your own repo (or `./bug-loop-out/ZTS.md` — **never commit `ZTS.md` into third-party upstream PRs**) logging: `Task | Initial Est | Split | Actual Time & LOC | Re-Est After Half 1`. Seed priors: **~2× underestimate** on unfamiliar provers/compilers, **~0.5–1×** when threading an existing proved pattern.
-
-## Optional Mode: Continuous Bug-Mining (`--mine` / Persistent Adversarial Loop)
-Agent-driven bug discovery is **probabilistic** — an agent can miss an invariant on Pass 1 and catch it on Pass 12, on a newer model, or after an upstream prover update. By default, `ratum` runs a **single clean-room pass**. Developers may explicitly opt into **Continuous Bug-Mining Mode** to converge toward higher coverage over time:
-
-> **⚠️ TOKEN & COMPUTE CONSUMPTION WARNING:** Continuous Bug-Mining runs multiple adversarial rounds and **consumes significant LLM tokens and local CPU on YOUR account** (zero compute runs on Ratum). **NEVER activate this mode without explicit user opt-in and a hard cap** (`max_rounds`, `max_hours`, or a fixed USD/token budget). Stop immediately when the cap is hit and checkpoint all green findings via ZTS.
-
-### Self-Improving Mining Loop Protocol (Opt-In Only)
-1. **Confirm hard budget upfront:** Ask the user for `max_rounds` (recommended starter: `3–5`) and/or a token/USD ceiling before starting Round 1.
-2. **Maintain persistent memory (`MINING_LOG.md` + `MINING_LOG.json`):** Record `{round, model, targetSha, proverShas, angle, hypothesis, outcome}` in your local workspace (never commit into third-party upstream PRs). Before each new round, read `MINING_LOG.md` so the agent **never wastes tokens repeating already-exhausted hypotheses**.
-3. **Rotate adversarial angles across rounds:**
-   - **Angle 1:** Live ELF / PQC / upgrade-governance & Edgenet TxV2 / off-curve source audit.
-   - **Angle 2:** Account confusion, PDA seed collisions, signer/owner/delegate/close-authority Trojan paths.
-   - **Angle 3:** Arithmetic overflow, rounding bias, dust/zero-amount edge cases, CPI re-entrancy & privilege escalation.
-   - **Angle 4:** Cross-prover differential checks (`lean-svm` vs `AnTT` vs `Rootbit Z3` vs `trjitt` vs `Kani` vs `Radar` + `pae-labs/Refuto` vacuity refutation + `pae-labs/Diffo` model-vs-runtime fuzzing + `verse-lab/Lasso` multi-tx LTL liveness) — any disagreement surfaces either a program bug, a vacuous spec, a liveness deadlock, or an upstream prover bug.
-   - **Angle 5:** Re-sync canonical upstream prover `main` checkouts (`git pull --ff-only`) and re-mine when a new prover commit or newer LLM model drops.
-4. **Zero-hallucination gate:** Only promote a surfaced hypothesis into `MINING_LOG.md` or `--bug-loop` PR packets after reproducing it cleanly from scratch (`0 sorry`, failing test, or minimal standalone repro).
-
-```bash
-# Optional bounded CLI bug-mining loop (tracks novel findings across rounds in MINING_LOG.md)
-node "$CLEAN_DIR/ratum/cli/bin/ratum-verify.mjs" mine "$CLEAN_DIR/target" --rounds 5 --out "$CLEAN_DIR/mining-out"
-```
