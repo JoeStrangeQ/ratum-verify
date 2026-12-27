@@ -2,51 +2,51 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-27T05:12:06.734Z",
+  "updatedAt": "2026-12-27T17:56:15.226Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "a7d72d084c0b8cf25203b760559d4c8c485a5043",
+      "headSha": "707e0cef98fca9e2bc5a8cc45b83e3891f66db81",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T05:11:59.020Z",
-      "lastAction": "scanned (code_delta:3ce73c7->a7d72d0)",
+      "lastScannedAt": "2026-12-27T17:56:04.425Z",
+      "lastAction": "scanned (code_delta:a7d72d0->707e0ce)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
       "mode": "clone",
-      "headSha": "8504f03c9fceba94c1f2bf6dcb0d2b74b3236329",
+      "headSha": "26b0e06d26e6dd5a732229a7dab22d486603645c",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T13:06:47.943Z",
-      "lastAction": "scanned (code_delta:ee48b34->8504f03)",
+      "lastScannedAt": "2026-12-27T17:56:05.721Z",
+      "lastAction": "scanned (code_delta:8504f03->26b0e06)",
       "lastFindingCount": 20
     },
     "SrMessiSOL/rootbit": {
       "track": "Prover · Rootbit Z3",
       "mode": "clone",
-      "headSha": "edb5bdbec46167ffed0070bd94c6560a10797a40",
+      "headSha": "49716e2324cba6de6d7d4d36b0e456d018923550",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:08.832Z",
-      "lastAction": "scanned (code_delta:33beeb1->edb5bdb)",
+      "lastScannedAt": "2026-12-27T17:56:07.507Z",
+      "lastAction": "scanned (code_delta:edb5bdb->49716e2)",
       "lastFindingCount": 1
     },
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "eeb1c2c4c627f724b46b9ed574010952c4f938fa",
+      "headSha": "1feaec9266f766bd0ad6c52015b12d1addc9fbd4",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T05:12:00.918Z",
-      "lastAction": "scanned (code_delta:3c7cf77->eeb1c2c)",
+      "lastScannedAt": "2026-12-27T17:56:09.396Z",
+      "lastAction": "scanned (code_delta:eeb1c2c->1feaec9)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "60f8e76fb49f2a428615a8aafa5f17914f391848",
+      "headSha": "3d5820f0ec65b653d6a69070778e326276954e49",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T05:12:05.520Z",
-      "lastAction": "scanned (code_delta:c8d25d7->60f8e76)",
+      "lastScannedAt": "2026-12-27T17:56:13.743Z",
+      "lastAction": "scanned (code_delta:60f8e76->3d5820f)",
       "lastFindingCount": 18
     },
     "blueshift-gg/vector": {
@@ -232,10 +232,10 @@
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "d4daba8e8304515b3914f77537b6753072439210",
+      "headSha": "9d919e87405428dcc1b641ff47e6d8a8086f2f31",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T05:12:06.376Z",
-      "lastAction": "scanned (code_delta:7539753->d4daba8)",
+      "lastScannedAt": "2026-12-27T17:56:14.700Z",
+      "lastAction": "scanned (code_delta:d4daba8->9d919e8)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
@@ -705,6 +705,19 @@
         "prover_delta:emberian/trjitt@60f8e76",
         "novel_findings:aeyakovenko/lean-svm(1)",
         "novel_findings:emberian/trjitt(1)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-27T17:56:15.226Z",
+      "scanned": 6,
+      "skipped": 29,
+      "novel": 0,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@707e0ce",
+        "prover_delta:aeyakovenko/percolator-lean@26b0e06",
+        "prover_delta:SrMessiSOL/rootbit@49716e2",
+        "prover_delta:Solizardking/Crust@1feaec9",
+        "prover_delta:emberian/trjitt@3d5820f"
       ]
     }
   ],
