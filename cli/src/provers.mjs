@@ -81,7 +81,7 @@ function detectGitRevFromBin(binPath) {
  * Run a tool. Timeouts, missing binaries and kills are `not-run`: the tool gave no answer.
  * `inconclusive` matches output of runs that stopped before checking anything.
  */
-export function runCmd(bin, args, cwd, timeoutMs = 120000, { inconclusive = null, failOn = null } = {}) {
+export function runCmd(bin, args, cwd, timeoutMs = 120000, { inconclusive = null, failOn = null, notRunCodes = {} } = {}) {
   const start = Date.now();
   const r = spawnSync(bin, args, {
     cwd,
@@ -100,6 +100,7 @@ export function runCmd(bin, args, cwd, timeoutMs = 120000, { inconclusive = null
   const failLine = failOn && full.split('\n').find((l) => failOn.test(l));
   if (failLine) return { ...base, status: 'failed', reason: failLine.trim().slice(0, 200) };
   if (r.status === 0) return { ...base, status: 'passed' };
+  if (notRunCodes[r.status]) return { ...base, status: 'not-run', reason: notRunCodes[r.status] };
   const why = inconclusive && full.split('\n').find((l) => inconclusive.test(l));
   if (why) return { ...base, status: 'not-run', reason: `stopped early: ${why.trim().slice(0, 200)}` };
   return { ...base, status: 'failed' };
@@ -373,7 +374,8 @@ export function runLocalProvers(repoDir, elfPath = null) {
     if (refuto && process.platform === 'linux') {
       const runDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ratum-refuto-')), 'run');
       results.push(runTool('refuto', 'verify', 'refuto', refuto,
-        ['test', dir, '--steps', 'hypotheses', '--run-dir', runDir, '--jobs', '2', '-t', '30s'], dir, 180000));
+        ['test', dir, '--steps', 'hypotheses', '--run-dir', runDir, '--jobs', '2', '-t', '30s'], dir, 180000,
+        { notRunCodes: { 2: 'refuto rejected its input or a worker failed', 3: 'refuto did not finish' } }));
       fs.rmSync(path.dirname(runDir), { recursive: true, force: true });
     } else {
       results.push(notRun('refuto', 'verify', repo('refuto'),

@@ -82,7 +82,7 @@ jobs:
             --steps hypotheses \
             --tier fast \
             --run-dir /tmp/refuto-ratum-run \
-            --workers 3 \
+            --workers 2 \
             --jobs 2 \
             -t 15s
 

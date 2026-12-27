@@ -381,6 +381,7 @@ test('runCmd: a tool that crashes, times out or is missing is not-run, never pas
   assert.equal(sh('kill -9 $$').status, 'not-run');
   assert.equal(sh('echo requires rustc 9; exit 1', { inconclusive: /requires rustc/ }).status, 'not-run');
   assert.equal(sh("echo \"warning: declaration uses 'sorry'\"", { failOn: /uses 'sorry'/ }).status, 'failed');
+  assert.equal(sh('exit 3', { notRunCodes: { 3: 'did not finish' } }).status, 'not-run');
   assert.equal(runCmd('no-such-tool-xyz', [], '.').status, 'not-run');
 });
 
