@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-28T03:37:51.867Z",
+  "generatedAt": "2026-12-28T15:03:21.167Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -5859,16 +5859,16 @@
         "repoUrl": null,
         "commit": null
       },
-      "lastDeployedSlot": 169658954,
-      "elfBytes": 1162504,
-      "sbpfVersion": "sBPF v0",
+      "lastDeployedSlot": 486978040,
+      "elfBytes": 532320,
+      "sbpfVersion": "sBPF v3",
       "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 1051864,
-      "rodataBytes": 21007,
-      "instructionSlots": 131483,
-      "relocationCount": 4872,
-      "writableBytes": 10128,
-      "sha256": "5a086ad2a968c86ef6381895212b2a40f097b9a2adcd87a675a54b0410b71e3b",
+      "textBytes": 510336,
+      "rodataBytes": 21464,
+      "instructionSlots": 63792,
+      "relocationCount": 0,
+      "writableBytes": 21464,
+      "sha256": "91d5b3030269e9a1fd97999d41a81198ee07935a7e6e314ff9e6bbb56b48e1bf",
       "syscallCount": 13,
       "syscalls": [
         "abort",
@@ -5903,7 +5903,7 @@
         "usesO1Pda": false,
         "usesFindPdaLoop": true,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "risks": [
@@ -5920,7 +5920,7 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 10128 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 21464 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -10309,8 +10309,8 @@
     "mutablePct": 91,
     "otterSecVerified": 9,
     "otterSecPct": 9,
-    "sbpfV3Count": 19,
-    "sbpfV3Pct": 19,
+    "sbpfV3Count": 20,
+    "sbpfV3Pct": 20,
     "cleanRiskCount": 1,
     "pqcCounts": {
       "p0": 8,
@@ -10326,7 +10326,7 @@
       "UNFUNDED-EOA-OR-PDA": 5,
       "PROGRAM-PDA": 1
     },
-    "totalElfMiB": 88.91,
-    "totalRentSol": 648.97
+    "totalElfMiB": 88.31,
+    "totalRentSol": 644.58
   }
 }
