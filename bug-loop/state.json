@@ -2,15 +2,15 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-27T17:56:15.226Z",
+  "updatedAt": "2026-12-28T05:42:46.033Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "707e0cef98fca9e2bc5a8cc45b83e3891f66db81",
+      "headSha": "001cbc5f0896f3eb99f862a0b2251ddb08bdff17",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T17:56:04.425Z",
-      "lastAction": "scanned (code_delta:a7d72d0->707e0ce)",
+      "lastScannedAt": "2026-12-28T05:42:37.322Z",
+      "lastAction": "scanned (code_delta:707e0ce->001cbc5)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
@@ -34,19 +34,19 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "1feaec9266f766bd0ad6c52015b12d1addc9fbd4",
+      "headSha": "1868c40854837ea5e86263f07893fd6886def8de",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T17:56:09.396Z",
-      "lastAction": "scanned (code_delta:eeb1c2c->1feaec9)",
+      "lastScannedAt": "2026-12-28T05:42:39.450Z",
+      "lastAction": "scanned (code_delta:1feaec9->1868c40)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "3d5820f0ec65b653d6a69070778e326276954e49",
+      "headSha": "421a4db72b41fb8080c2f73aee737a414159d5eb",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T17:56:13.743Z",
-      "lastAction": "scanned (code_delta:60f8e76->3d5820f)",
+      "lastScannedAt": "2026-12-28T05:42:43.753Z",
+      "lastAction": "scanned (code_delta:3d5820f->421a4db)",
       "lastFindingCount": 18
     },
     "blueshift-gg/vector": {
@@ -214,10 +214,10 @@
     "anza-xyz/solana-sdk": {
       "track": "Core · Rust SDK",
       "mode": "clone",
-      "headSha": "939e8246440cd3ea9544f4df40f06d1f6dfa9ea9",
+      "headSha": "938fca9e49cd56f0ae3db2344f6d6ec2cf180953",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:40.992Z",
-      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastScannedAt": "2026-12-28T05:42:44.474Z",
+      "lastAction": "scanned (code_delta:939e824->938fca9)",
       "lastFindingCount": 15
     },
     "solana-program/token-2022": {
@@ -232,10 +232,10 @@
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "9d919e87405428dcc1b641ff47e6d8a8086f2f31",
+      "headSha": "f0357708ae43079d795d408e063df80afceba215",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T17:56:14.700Z",
-      "lastAction": "scanned (code_delta:d4daba8->9d919e8)",
+      "lastScannedAt": "2026-12-28T05:42:45.512Z",
+      "lastAction": "scanned (code_delta:9d919e8->f035770)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
@@ -313,10 +313,10 @@
     "aeyakovenko/lean-svm-jit": {
       "track": "Prover · Lean JIT",
       "mode": "api-watch",
-      "headSha": "1e990a401ed007862235244849d52fef482a143a",
+      "headSha": "d6846390b88e73b277e4f839dda05cba80b930e2",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T05:11:59.161Z",
-      "lastAction": "scanned (code_delta:15ff460->1e990a4)",
+      "lastScannedAt": "2026-12-28T05:42:37.427Z",
+      "lastAction": "scanned (code_delta:1e990a4->d684639)",
       "lastFindingCount": 0
     }
   },
@@ -718,6 +718,18 @@
         "prover_delta:SrMessiSOL/rootbit@49716e2",
         "prover_delta:Solizardking/Crust@1feaec9",
         "prover_delta:emberian/trjitt@3d5820f"
+      ]
+    },
+    {
+      "timestamp": "2026-12-28T05:42:46.033Z",
+      "scanned": 6,
+      "skipped": 29,
+      "novel": 0,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@001cbc5",
+        "prover_delta:aeyakovenko/lean-svm-jit@d684639",
+        "prover_delta:Solizardking/Crust@1868c40",
+        "prover_delta:emberian/trjitt@421a4db"
       ]
     }
   ],
