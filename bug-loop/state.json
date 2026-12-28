@@ -2,24 +2,24 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-28T05:42:46.033Z",
+  "updatedAt": "2026-12-28T22:13:59.923Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "001cbc5f0896f3eb99f862a0b2251ddb08bdff17",
+      "headSha": "d1d6d0bd7aa637d52ed6c32d1d0d50cbece9981a",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-28T05:42:37.322Z",
-      "lastAction": "scanned (code_delta:707e0ce->001cbc5)",
+      "lastScannedAt": "2026-12-28T22:13:51.740Z",
+      "lastAction": "scanned (code_delta:001cbc5->d1d6d0b)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
       "mode": "clone",
-      "headSha": "26b0e06d26e6dd5a732229a7dab22d486603645c",
+      "headSha": "1ca436a9cfbe688bbb1c8f89a90acb5bc5bb0419",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-27T17:56:05.721Z",
-      "lastAction": "scanned (code_delta:8504f03->26b0e06)",
+      "lastScannedAt": "2026-12-28T22:13:53.007Z",
+      "lastAction": "scanned (code_delta:26b0e06->1ca436a)",
       "lastFindingCount": 20
     },
     "SrMessiSOL/rootbit": {
@@ -34,19 +34,19 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "1868c40854837ea5e86263f07893fd6886def8de",
+      "headSha": "59196cc3153c6a4037e114ae66a1405e618bb561",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-28T05:42:39.450Z",
-      "lastAction": "scanned (code_delta:1feaec9->1868c40)",
+      "lastScannedAt": "2026-12-28T22:13:54.690Z",
+      "lastAction": "scanned (code_delta:1868c40->59196cc)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "421a4db72b41fb8080c2f73aee737a414159d5eb",
+      "headSha": "fdad82a446a3660010a2aa91e0233c093ac07edc",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-28T05:42:43.753Z",
-      "lastAction": "scanned (code_delta:3d5820f->421a4db)",
+      "lastScannedAt": "2026-12-28T22:13:58.463Z",
+      "lastAction": "scanned (code_delta:421a4db->fdad82a)",
       "lastFindingCount": 18
     },
     "blueshift-gg/vector": {
@@ -187,10 +187,10 @@
     "firedancer-io/firedancer": {
       "track": "Core · Validator C",
       "mode": "api-watch",
-      "headSha": "4f0b9cee92f3d68f9efb16cd107e62779ecf6da6",
+      "headSha": "8961993cb639c3633f4bcd8e79ede9512c1ec9cd",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-25T18:18:38.480Z",
-      "lastAction": "scanned (scanner_delta:2026-12-21.2->2026-12-25.1)",
+      "lastScannedAt": "2026-12-28T22:13:58.679Z",
+      "lastAction": "scanned (code_delta:4f0b9ce->8961993)",
       "lastFindingCount": 1
     },
     "anza-xyz/kit": {
@@ -232,10 +232,10 @@
     "0xNyk/solana-pq-readiness": {
       "track": "PQC Index",
       "mode": "clone",
-      "headSha": "f0357708ae43079d795d408e063df80afceba215",
+      "headSha": "3e4d1b51d6c9a9a130e1714365889de0902f98fc",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-28T05:42:45.512Z",
-      "lastAction": "scanned (code_delta:9d919e8->f035770)",
+      "lastScannedAt": "2026-12-28T22:13:59.632Z",
+      "lastAction": "scanned (code_delta:f035770->3e4d1b5)",
       "lastFindingCount": 14
     },
     "Squads-Protocol/v4": {
@@ -730,6 +730,18 @@
         "prover_delta:aeyakovenko/lean-svm-jit@d684639",
         "prover_delta:Solizardking/Crust@1868c40",
         "prover_delta:emberian/trjitt@421a4db"
+      ]
+    },
+    {
+      "timestamp": "2026-12-28T22:13:59.923Z",
+      "scanned": 6,
+      "skipped": 29,
+      "novel": 0,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@d1d6d0b",
+        "prover_delta:aeyakovenko/percolator-lean@1ca436a",
+        "prover_delta:Solizardking/Crust@59196cc",
+        "prover_delta:emberian/trjitt@fdad82a"
       ]
     }
   ],
