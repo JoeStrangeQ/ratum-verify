@@ -2,24 +2,24 @@
   "schema": "ratum-delta-loop/v1",
   "scannerVersion": "2026-12-25.1",
   "modelGeneration": "frontier-2026-q4",
-  "updatedAt": "2026-12-29T06:42:53.361Z",
+  "updatedAt": "2026-12-29T19:48:31.015Z",
   "repos": {
     "aeyakovenko/lean-svm": {
       "track": "Prover · Lean 4",
       "mode": "clone",
-      "headSha": "b763dfb5d887d012d1ef55ed38ba75dd2ddfe39a",
+      "headSha": "35f7814156a77bf780c7204ec5cdd4add2c430e4",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-29T06:42:41.453Z",
-      "lastAction": "scanned (code_delta:d1d6d0b->b763dfb)",
+      "lastScannedAt": "2026-12-29T19:48:22.144Z",
+      "lastAction": "scanned (code_delta:b763dfb->35f7814)",
       "lastFindingCount": 25
     },
     "aeyakovenko/percolator-lean": {
       "track": "Prover · Lean DSL",
       "mode": "clone",
-      "headSha": "46d0be2d2f85fe24987f4424a7b0d1309871d558",
+      "headSha": "a6c7e9d12f5b183a3a4e83139a90475af8ca1416",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-29T06:42:42.861Z",
-      "lastAction": "scanned (code_delta:1ca436a->46d0be2)",
+      "lastScannedAt": "2026-12-29T19:48:23.521Z",
+      "lastAction": "scanned (code_delta:46d0be2->a6c7e9d)",
       "lastFindingCount": 20
     },
     "SrMessiSOL/rootbit": {
@@ -34,19 +34,19 @@
     "Solizardking/Crust": {
       "track": "Prover · CRUST",
       "mode": "clone",
-      "headSha": "51cc5d198bd567d684ab4f23488f94421ef79a0d",
+      "headSha": "393ec52c330f71d5f71b5c73f7c80bab952cbc78",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-29T06:42:47.089Z",
-      "lastAction": "scanned (code_delta:59196cc->51cc5d1)",
+      "lastScannedAt": "2026-12-29T19:48:25.443Z",
+      "lastAction": "scanned (code_delta:51cc5d1->393ec52)",
       "lastFindingCount": 5
     },
     "emberian/trjitt": {
       "track": "Prover · sBPF JIT",
       "mode": "clone",
-      "headSha": "6cd1ea9e9f0a4108f31760b07a9c9c846faaa1ba",
+      "headSha": "d4705351543bee11a0c889a69591e6e75f63a284",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-29T06:42:51.192Z",
-      "lastAction": "scanned (code_delta:fdad82a->6cd1ea9)",
+      "lastScannedAt": "2026-12-29T19:48:29.445Z",
+      "lastAction": "scanned (code_delta:6cd1ea9->d470535)",
       "lastFindingCount": 18
     },
     "blueshift-gg/vector": {
@@ -70,10 +70,10 @@
     "blueshift-gg/sbpf": {
       "track": "Core · sBPF ASM",
       "mode": "clone",
-      "headSha": "881451e07c606e5b63d97f449d3603d9793ee658",
+      "headSha": "c8807e5982f8db59aa99bdb69fccc963ba41cdc8",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-26T05:25:14.560Z",
-      "lastAction": "scanned (code_delta:c8bd520->881451e)",
+      "lastScannedAt": "2026-12-29T19:48:30.042Z",
+      "lastAction": "scanned (code_delta:881451e->c8807e5)",
       "lastFindingCount": 2
     },
     "0xNyk/solana-pq-recovery-vault": {
@@ -187,11 +187,11 @@
     "firedancer-io/firedancer": {
       "track": "Core · Validator C",
       "mode": "api-watch",
-      "headSha": "099e1acc9240f01eb7e40c9cc83c3aa5e0d937e8",
+      "headSha": "257c69b2e0603d6bdf2947b0657bc1133a655436",
       "scannerVersion": "2026-12-25.1",
-      "lastScannedAt": "2026-12-29T06:42:51.662Z",
-      "lastAction": "scanned (code_delta:8961993->099e1ac)",
-      "lastFindingCount": 2
+      "lastScannedAt": "2026-12-29T19:48:30.447Z",
+      "lastAction": "scanned (code_delta:099e1ac->257c69b)",
+      "lastFindingCount": 1
     },
     "anza-xyz/kit": {
       "track": "Core · Kit v2 SDK",
@@ -762,6 +762,19 @@
         "prover_delta:emberian/trjitt@6cd1ea9",
         "novel_findings:SrMessiSOL/rootbit(4)",
         "novel_findings:firedancer-io/firedancer(1)"
+      ]
+    },
+    {
+      "timestamp": "2026-12-29T19:48:31.015Z",
+      "scanned": 6,
+      "skipped": 29,
+      "novel": 0,
+      "triggers": [
+        "prover_delta:aeyakovenko/lean-svm@35f7814",
+        "prover_delta:aeyakovenko/percolator-lean@a6c7e9d",
+        "prover_delta:Solizardking/Crust@393ec52",
+        "prover_delta:emberian/trjitt@d470535",
+        "prover_delta:blueshift-gg/sbpf@c8807e5"
       ]
     }
   ],
