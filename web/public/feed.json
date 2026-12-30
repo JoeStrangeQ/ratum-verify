@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-27T03:02:57.119Z",
+  "updatedAt": "2026-12-30T13:19:48.947Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -31,12 +31,12 @@
       "figure": "0xNyk / Vardek",
       "track": "PQC / TxV2",
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
-      "url": "https://github.com/0xNyk/solana-pq-readiness",
+      "url": "https://github.com/vardekxyz/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-27T03:01:07Z",
-      "latestSha": "f9c21e8",
-      "latestMsg": "Merge pull request #248 from 0xNyk/research/lifi-replay",
-      "latestDate": "2026-12-27T03:01:06Z"
+      "pushedAt": "2026-12-30T12:14:53Z",
+      "latestSha": "25f9caf",
+      "latestMsg": "Compare direct SPL and Squads v4 signing across matched transfers (#332)",
+      "latestDate": "2026-12-30T12:14:53Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -69,10 +69,10 @@
       "focus": "Direct sBPF assembly toolchain for ultra-minimal Solana programs",
       "url": "https://github.com/blueshift-gg/sbpf",
       "stars": 139,
-      "pushedAt": "2026-12-26T05:11:24Z",
-      "latestSha": "881451e",
-      "latestMsg": "fix: reject jumps to labels outside the i16 range (#227)",
-      "latestDate": "2026-12-26T05:11:23Z"
+      "pushedAt": "2026-12-29T15:11:25Z",
+      "latestSha": "c8807e5",
+      "latestMsg": "fix: avoid redeploying programs already deployed locally during TS e2e (#224)",
+      "latestDate": "2026-12-29T15:11:25Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
@@ -80,11 +80,11 @@
       "track": "Lean 4 → sBPF",
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
-      "stars": 91,
-      "pushedAt": "2026-12-27T03:00:42Z",
-      "latestSha": "e25460d",
-      "latestMsg": "CpiSafeRaw: the data-length check has one conjunct fewer (lean-svm#173)",
-      "latestDate": "2026-12-27T02:42:07Z"
+      "stars": 92,
+      "pushedAt": "2026-12-30T12:51:56Z",
+      "latestSha": "0a1b19e",
+      "latestMsg": "Meaning.svm_same: x - (a + b) + b is x - a in the normal form of words (lean-svm#173)",
+      "latestDate": "2026-12-30T12:40:30Z"
     },
     {
       "repo": "aeyakovenko/lean-svm-jit",
@@ -93,10 +93,10 @@
       "focus": "Formally verified sBPF v0..v3 → x86-64 JIT & drop-in LiteSVM (6.32× faster lazy setup)",
       "url": "https://github.com/aeyakovenko/lean-svm-jit",
       "stars": 17,
-      "pushedAt": "2026-12-27T01:42:58Z",
-      "latestSha": "1e990a4",
-      "latestMsg": "Merge pull request #25 from aeyakovenko/fix/mainnet-rent",
-      "latestDate": "2026-12-27T01:42:58Z"
+      "pushedAt": "2026-12-30T05:37:33Z",
+      "latestSha": "db72d6b",
+      "latestMsg": "Merge pull request #51 from aeyakovenko/fix/reentrancy",
+      "latestDate": "2026-12-30T05:37:33Z"
     },
     {
       "repo": "aeyakovenko/percolator-lean",
@@ -104,11 +104,11 @@
       "track": "Lean 4 DSL",
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
-      "stars": 28,
-      "pushedAt": "2026-12-27T02:40:16Z",
-      "latestSha": "8504f03",
-      "latestMsg": "pin lean-svm f2dc7945, all nine programs smaller, new hashes, no source change",
-      "latestDate": "2026-12-26T09:39:17Z"
+      "stars": 31,
+      "pushedAt": "2026-12-30T06:02:45Z",
+      "latestSha": "a6c7e9d",
+      "latestMsg": "OPS.md, AUDIT.md: full round green on 46d0be2d, lines counted again (#386)",
+      "latestDate": "2026-12-29T07:48:32Z"
     },
     {
       "repo": "aeyakovenko/svm-antt",
@@ -140,7 +140,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 33572,
+      "stars": 34489,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -152,11 +152,11 @@
       "track": "Rootbit Z3",
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
-      "stars": 51,
-      "pushedAt": "2026-12-27T03:00:23Z",
-      "latestSha": "edb5bdb",
-      "latestMsg": "Merge pull request #72 from SrMessiSOL/experiment/action-ir",
-      "latestDate": "2026-12-25T19:19:23Z"
+      "stars": 53,
+      "pushedAt": "2026-12-30T01:53:23Z",
+      "latestSha": "6167fde",
+      "latestMsg": "Merge pull request #98 from SrMessiSOL/experiment/record-byte-store",
+      "latestDate": "2026-12-29T04:27:21Z"
     },
     {
       "repo": "Solizardking/Crust",
@@ -164,11 +164,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 97,
-      "pushedAt": "2026-12-27T02:50:05Z",
-      "latestSha": "e1c26a3",
-      "latestMsg": "Merge pull request #827 from Solizardking/research/crust-arb-offline-benchmark",
-      "latestDate": "2026-12-27T02:50:05Z"
+      "stars": 169,
+      "pushedAt": "2026-12-30T09:20:56Z",
+      "latestSha": "8a46e63",
+      "latestMsg": "Merge pull request #1206 from Solizardking/bounties/persistent-wave-creasy-beeholde-dec2",
+      "latestDate": "2026-12-30T01:43:57Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -177,10 +177,10 @@
       "focus": "Universally verified sBPF v3 ELF loader + dual-ISA JIT",
       "url": "https://github.com/emberian/trjitt",
       "stars": 4,
-      "pushedAt": "2026-12-27T02:11:48Z",
-      "latestSha": "cf9f48e",
-      "latestMsg": "Backend/X64EmitOps, *SkewFull, *SkewPrepare: open lazy rows at a negative prepaid meter,",
-      "latestDate": "2026-12-27T02:11:46Z"
+      "pushedAt": "2026-12-29T10:01:22Z",
+      "latestSha": "d470535",
+      "latestMsg": "Decouple C ABI shared library from proof modules and split Lake library targets",
+      "latestDate": "2026-12-29T10:01:21Z"
     },
     {
       "repo": "pae-labs/Refuto",
@@ -212,7 +212,7 @@
       "track": "Lean 4 LTL",
       "focus": "Certified Lean 4.36.0 LTL model checker with fairness hoisting & lasso counterexamples",
       "url": "https://github.com/verse-lab/Lasso",
-      "stars": 7,
+      "stars": 11,
       "pushedAt": "2026-12-10T13:03:22Z",
       "latestSha": "221eed6",
       "latestMsg": "chore: bump toolchain to Lean v4.36.0",
@@ -221,13 +221,13 @@
   ],
   "openPrs": [
     {
-      "repo": "SrMessiSOL/rootbit",
-      "track": "Rootbit Z3",
-      "number": 84,
-      "title": "Propagate checked ranges across native calls, reuse stack loads and compare 140,000 matched inputs",
-      "author": "SrMessiSOL",
-      "url": "https://github.com/SrMessiSOL/rootbit/pull/84",
-      "updatedAt": "2026-12-27T03:00:38Z"
+      "repo": "blueshift-gg/sbpf",
+      "track": "sBPF Assembly",
+      "number": 228,
+      "title": "fix: keep unlabelled data lines in rodata",
+      "author": "Fahad-Dezloper",
+      "url": "https://github.com/blueshift-gg/sbpf/pull/228",
+      "updatedAt": "2026-12-30T13:07:16Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -236,16 +236,142 @@
       "title": "No Thanks",
       "author": "Hashim1999164",
       "url": "https://github.com/anthropics/rattle/pull/1702",
-      "updatedAt": "2026-12-27T02:45:20Z"
+      "updatedAt": "2026-12-30T11:09:51Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1707,
+      "title": "fixed CLAUDE.md 🥀",
+      "author": "not-mentally-stable",
+      "url": "https://github.com/anthropics/rattle/pull/1707",
+      "updatedAt": "2026-12-30T10:04:42Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 823,
-      "title": "Bounty board: GOV-01–04 and consolidated BTC-R2 / DEFAI-07 reconciliation",
+      "number": 1228,
+      "title": "Percolator M23: check who signed the stored SOL/USD price",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/823",
-      "updatedAt": "2026-12-27T02:35:34Z"
+      "url": "https://github.com/Solizardking/Crust/pull/1228",
+      "updatedAt": "2026-12-30T09:21:50Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 1227,
+      "title": "research(cv16): calls between programs and program addresses",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/1227",
+      "updatedAt": "2026-12-30T08:52:08Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 1226,
+      "title": "Percolator M22: prove the whole SOL/USD price gate for every input",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/1226",
+      "updatedAt": "2026-12-30T08:31:10Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 1225,
+      "title": "CV-16: let programs change lamports, owner and length",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/1225",
+      "updatedAt": "2026-12-30T08:03:35Z"
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "track": "CRUST / PQ",
+      "number": 1224,
+      "title": "CV-16: match Agave on memory faults",
+      "author": "Solizardking",
+      "url": "https://github.com/Solizardking/Crust/pull/1224",
+      "updatedAt": "2026-12-30T07:39:11Z"
+    },
+    {
+      "repo": "0xNyk/solana-pq-readiness",
+      "track": "PQC / TxV2",
+      "number": 312,
+      "title": "compat: add runtime V2, 12 KiB, and ML-DSA-44 probe for Nagesy7/qubitstead-policy-vault",
+      "author": "Nagesy7",
+      "url": "https://github.com/vardekxyz/solana-pq-readiness/pull/312",
+      "updatedAt": "2026-12-30T05:58:48Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 284,
+      "title": "Reject conditional jumps with dst = r10 in verifyProgram",
+      "author": "meridian-dev-33",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/284",
+      "updatedAt": "2026-12-29T17:56:25Z"
+    },
+    {
+      "repo": "blueshift-gg/sbpf",
+      "track": "sBPF Assembly",
+      "number": 229,
+      "title": "fix: skip macro definitions in inactive conditional blocks",
+      "author": "rishavmehra",
+      "url": "https://github.com/blueshift-gg/sbpf/pull/229",
+      "updatedAt": "2026-12-29T16:56:35Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm-jit",
+      "track": "sBPF JIT",
+      "number": 57,
+      "title": "sol_poseidon refuses inputs that are not 32 bytes (#55)",
+      "author": "aeyakovenko",
+      "url": "https://github.com/aeyakovenko/lean-svm-jit/pull/57",
+      "updatedAt": "2026-12-29T08:51:49Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm-jit",
+      "track": "sBPF JIT",
+      "number": 56,
+      "title": "Run upgraded code, use up the nonce of a failed transaction, check who pays the fee (#52, #53, #54)",
+      "author": "aeyakovenko",
+      "url": "https://github.com/aeyakovenko/lean-svm-jit/pull/56",
+      "updatedAt": "2026-12-29T08:48:18Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 271,
+      "title": "Verify.Hygiene: a witness tied by a bounded quantifier is no false alarm (#223)",
+      "author": "DragonSlayer0123",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/271",
+      "updatedAt": "2026-12-27T21:54:50Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 279,
+      "title": "Verify the producer and payload of a fixed-size CPI reply",
+      "author": "arnabnandikgp",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/279",
+      "updatedAt": "2026-12-27T21:17:33Z"
+    },
+    {
+      "repo": "aeyakovenko/lean-svm",
+      "track": "Lean 4 → sBPF",
+      "number": 277,
+      "title": "Verify: DslPubkeyQuery builds each key predicate as its own `Query` record (#161)",
+      "author": "DragonSlayer0123",
+      "url": "https://github.com/aeyakovenko/lean-svm/pull/277",
+      "updatedAt": "2026-12-27T16:33:10Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1705,
+      "title": "Improved with COBOL",
+      "author": "Casdmo",
+      "url": "https://github.com/anthropics/rattle/pull/1705",
+      "updatedAt": "2026-12-27T16:31:09Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
@@ -255,105 +381,6 @@
       "author": "DragonSlayer0123",
       "url": "https://github.com/aeyakovenko/lean-svm/pull/274",
       "updatedAt": "2026-12-27T02:04:41Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 819,
-      "title": "DEFAI-07 reBase independent evidence and exit assurance — approved bounty",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/819",
-      "updatedAt": "2026-12-27T01:43:44Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 818,
-      "title": "Bounty board: reconcile BTC-R2 scoped acceptance (93 accepted)",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/818",
-      "updatedAt": "2026-12-27T01:30:13Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 237,
-      "title": "Show where modeled 8 and 12 KiB overflows cluster across sampled blocks",
-      "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/237",
-      "updatedAt": "2026-12-27T01:23:04Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 817,
-      "title": "DEFAI-01: Read-only native stake lifecycle adapter and deterministic fixtures (#811)",
-      "author": "Arch1ve",
-      "url": "https://github.com/Solizardking/Crust/pull/817",
-      "updatedAt": "2026-12-27T01:12:43Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 234,
-      "title": "Credit active research infrastructure providers below the SolPQ hero",
-      "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/234",
-      "updatedAt": "2026-12-27T00:54:51Z"
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "track": "CRUST / PQ",
-      "number": 809,
-      "title": "evidence(perps-01): align tape parser with schemas, structured rejection (#759)",
-      "author": "Mamco1ntrg",
-      "url": "https://github.com/Solizardking/Crust/pull/809",
-      "updatedAt": "2026-12-27T00:50:20Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 233,
-      "title": "Explore block losses and Token-2022 sensitivity on the research page",
-      "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/233",
-      "updatedAt": "2026-12-27T00:45:28Z"
-    },
-    {
-      "repo": "aeyakovenko/lean-svm",
-      "track": "Lean 4 → sBPF",
-      "number": 271,
-      "title": "Verify.Hygiene: a witness tied by a bounded quantifier is no false alarm (#223)",
-      "author": "DragonSlayer0123",
-      "url": "https://github.com/aeyakovenko/lean-svm/pull/271",
-      "updatedAt": "2026-12-26T23:54:24Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 221,
-      "title": "Shard browser checks from a checked static artifact",
-      "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/221",
-      "updatedAt": "2026-12-26T23:00:59Z"
-    },
-    {
-      "repo": "aeyakovenko/lean-svm",
-      "track": "Lean 4 → sBPF",
-      "number": 270,
-      "title": "certify: follow compiler-made callees in MeaningGen (#269)",
-      "author": "DragonSlayer0123",
-      "url": "https://github.com/aeyakovenko/lean-svm/pull/270",
-      "updatedAt": "2026-12-26T22:36:31Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1707,
-      "title": "fixed CLAUDE.md 🥀",
-      "author": "not-mentally-stable",
-      "url": "https://github.com/anthropics/rattle/pull/1707",
-      "updatedAt": "2026-12-26T21:37:16Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -385,29 +412,11 @@
     {
       "repo": "SrMessiSOL/rootbit",
       "track": "Rootbit Z3",
-      "number": 62,
-      "title": "R0 | Compare an independent reference evaluator with the main Counter ELF",
-      "author": "SrMessiSOL",
-      "url": "https://github.com/SrMessiSOL/rootbit/pull/62",
-      "updatedAt": "2026-12-25T17:16:55Z"
-    },
-    {
-      "repo": "SrMessiSOL/rootbit",
-      "track": "Rootbit Z3",
-      "number": 61,
-      "title": "RFC 0001–0007 | Design Rootbit around Solana account and execution semantics",
-      "author": "SrMessiSOL",
-      "url": "https://github.com/SrMessiSOL/rootbit/pull/61",
-      "updatedAt": "2026-12-25T16:53:02Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1705,
-      "title": "Improved with COBOL",
-      "author": "Casdmo",
-      "url": "https://github.com/anthropics/rattle/pull/1705",
-      "updatedAt": "2026-12-25T07:28:38Z"
+      "number": 29,
+      "title": "feat(devnet): support configurable --max-tx-size (TxV2/SIMD-0784) and --rpc",
+      "author": "JoeStrangeQ",
+      "url": "https://github.com/SrMessiSOL/rootbit/pull/29",
+      "updatedAt": "2026-12-25T18:52:12Z"
     },
     {
       "repo": "SrMessiSOL/rootbit",
@@ -417,24 +426,6 @@
       "author": "SrMessiSOL",
       "url": "https://github.com/SrMessiSOL/rootbit/pull/60",
       "updatedAt": "2026-12-25T00:26:47Z"
-    },
-    {
-      "repo": "aeyakovenko/lean-svm",
-      "track": "Lean 4 → sBPF",
-      "number": 243,
-      "title": "certify: --kernel-proof accepts sol_sha256 over 1 to 8 slices",
-      "author": "MonteCrypto999",
-      "url": "https://github.com/aeyakovenko/lean-svm/pull/243",
-      "updatedAt": "2026-12-24T13:09:11Z"
-    },
-    {
-      "repo": "aeyakovenko/lean-svm",
-      "track": "Lean 4 → sBPF",
-      "number": 242,
-      "title": "certify: the certificate writer indexes the source once",
-      "author": "MonteCrypto999",
-      "url": "https://github.com/aeyakovenko/lean-svm/pull/242",
-      "updatedAt": "2026-12-24T13:05:49Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -464,6 +455,15 @@
       "updatedAt": "2026-12-21T07:46:46Z"
     },
     {
+      "repo": "SrMessiSOL/rootbit",
+      "track": "Rootbit Z3",
+      "number": 22,
+      "title": "Refine the compiler diagram and add Vercel Web Analytics and Speed Insights to static builds",
+      "author": "SrMessiSOL",
+      "url": "https://github.com/SrMessiSOL/rootbit/pull/22",
+      "updatedAt": "2026-12-21T06:48:19Z"
+    },
+    {
       "repo": "aeyakovenko/percolator-rattle",
       "track": "AnTT Port",
       "number": 5,
@@ -491,15 +491,6 @@
       "updatedAt": "2026-12-19T09:07:49Z"
     },
     {
-      "repo": "blueshift-gg/sbpf",
-      "track": "sBPF Assembly",
-      "number": 224,
-      "title": "fix: prevent duplicate deployments and scope ts e2e to the selected program",
-      "author": "rishavmehra",
-      "url": "https://github.com/blueshift-gg/sbpf/pull/224",
-      "updatedAt": "2026-12-18T17:35:42Z"
-    },
-    {
       "repo": "blueshift-gg/vector",
       "track": "PQC Signing",
       "number": 47,
@@ -507,15 +498,6 @@
       "author": "L0STE",
       "url": "https://github.com/blueshift-gg/vector/pull/47",
       "updatedAt": "2026-12-18T14:25:17Z"
-    },
-    {
-      "repo": "blueshift-gg/sbpf",
-      "track": "sBPF Assembly",
-      "number": 175,
-      "title": "test: cover ALU32 rewrites across control flow",
-      "author": "akshitj11",
-      "url": "https://github.com/blueshift-gg/sbpf/pull/175",
-      "updatedAt": "2026-10-05T18:55:58Z"
     },
     {
       "repo": "blueshift-gg/sbpf",

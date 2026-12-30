@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/index/v3",
-  "generatedAt": "2026-12-27T03:02:51.737Z",
+  "generatedAt": "2026-12-30T13:19:42.229Z",
   "cluster": "mainnet-beta",
   "programs": [
     {
@@ -2076,24 +2076,23 @@
       "loader": "BPFLoaderUpgradeable (v3)",
       "immutable": false,
       "upgradeAuthority": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW",
-      "lastDeployedSlot": 478596751,
-      "elfBytes": 2554024,
-      "sbpfVersion": "sBPF v0",
+      "lastDeployedSlot": 487055247,
+      "elfBytes": 2100960,
+      "sbpfVersion": "sBPF v3",
       "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 2224688,
-      "rodataBytes": 80355,
-      "instructionSlots": 278086,
-      "relocationCount": 13516,
-      "writableBytes": 30864,
-      "sha256": "13013bdc567acb9bb464750702ee0ad7c3e263fd63854e2991077fdf793764ee",
-      "syscallCount": 17,
+      "textBytes": 1989488,
+      "rodataBytes": 110952,
+      "instructionSlots": 248686,
+      "relocationCount": 0,
+      "writableBytes": 110952,
+      "sha256": "a1d0daf6d680d6ec1003f855f5be117e000469355bc236c0d249f3d54468936c",
+      "syscallCount": 16,
       "syscalls": [
         "abort",
         "sol_create_program_address",
-        "sol_get_clock_sysvar",
-        "sol_get_rent_sysvar",
         "sol_get_return_data",
         "sol_get_stack_height",
+        "sol_get_sysvar",
         "sol_invoke_signed_rust",
         "sol_log_",
         "sol_log_compute_units_",
@@ -2102,8 +2101,8 @@
         "sol_memcpy_",
         "sol_memmove_",
         "sol_memset_",
+        "sol_panic_",
         "sol_set_return_data",
-        "sol_sha256",
         "sol_try_find_program_address"
       ],
       "surfaces": {
@@ -2114,20 +2113,19 @@
         ],
         "pdaAndHash": [
           "sol_create_program_address",
-          "sol_sha256",
           "sol_try_find_program_address"
         ],
         "sysvars": [
-          "sol_get_clock_sysvar",
-          "sol_get_rent_sysvar"
+          "sol_get_sysvar"
         ],
         "panic": [
-          "abort"
+          "abort",
+          "sol_panic_"
         ],
         "usesO1Pda": true,
         "usesFindPdaLoop": true,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "pqc": {
@@ -2154,8 +2152,8 @@
       "otterSec": {
         "checked": true,
         "verified": true,
-        "repoUrl": "https://github.com/Kamino-Finance/klend/tree/c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
-        "commit": "c3258aaab68c1820fb0e34cab33d0d5e09ebf118"
+        "repoUrl": "https://github.com/Kamino-Finance/klend/tree/412225a7feb01dde9eca7bb282279b21228ae595",
+        "commit": "412225a7feb01dde9eca7bb282279b21228ae595"
       },
       "risks": [
         {
@@ -2166,12 +2164,12 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 30864 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 110952 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
           "severity": "low",
-          "reason": "Imports abort — unstripped panic/abort paths remain in bytecode"
+          "reason": "Imports abort, sol_panic_ — unstripped panic/abort paths remain in bytecode"
         }
       ]
     },
@@ -5859,16 +5857,16 @@
         "repoUrl": null,
         "commit": null
       },
-      "lastDeployedSlot": 169658954,
-      "elfBytes": 1162504,
-      "sbpfVersion": "sBPF v0",
+      "lastDeployedSlot": 486978040,
+      "elfBytes": 532320,
+      "sbpfVersion": "sBPF v3",
       "toolchain": "Rust / Anchor (LLVM)",
-      "textBytes": 1051864,
-      "rodataBytes": 21007,
-      "instructionSlots": 131483,
-      "relocationCount": 4872,
-      "writableBytes": 10128,
-      "sha256": "5a086ad2a968c86ef6381895212b2a40f097b9a2adcd87a675a54b0410b71e3b",
+      "textBytes": 510336,
+      "rodataBytes": 21464,
+      "instructionSlots": 63792,
+      "relocationCount": 0,
+      "writableBytes": 21464,
+      "sha256": "91d5b3030269e9a1fd97999d41a81198ee07935a7e6e314ff9e6bbb56b48e1bf",
       "syscallCount": 13,
       "syscalls": [
         "abort",
@@ -5903,7 +5901,7 @@
         "usesO1Pda": false,
         "usesFindPdaLoop": true,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "risks": [
@@ -5920,7 +5918,7 @@
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 10128 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 21464 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -7009,17 +7007,17 @@
         "repoUrl": "https://github.com/solendprotocol/solana-program-library",
         "commit": null
       },
-      "lastDeployedSlot": 350614570,
-      "elfBytes": 603440,
-      "sbpfVersion": "sBPF v0",
+      "lastDeployedSlot": 487083668,
+      "elfBytes": 395168,
+      "sbpfVersion": "sBPF v3",
       "toolchain": "Rust (LLVM)",
-      "textBytes": 513328,
-      "rodataBytes": 30343,
-      "instructionSlots": 64166,
-      "relocationCount": 2910,
-      "writableBytes": 11680,
-      "sha256": "99713cadb9d6ea38622a00f5e5ba3e9d20535b8166ac460f3bc7257a68838db1",
-      "syscallCount": 12,
+      "textBytes": 366400,
+      "rodataBytes": 28248,
+      "instructionSlots": 45800,
+      "relocationCount": 0,
+      "writableBytes": 28248,
+      "sha256": "5d51971c6498d6827c184700a5b4d32ed21a75f2ea0afebac1b873ef0a93acea",
+      "syscallCount": 10,
       "syscalls": [
         "abort",
         "sol_create_program_address",
@@ -7028,10 +7026,8 @@
         "sol_get_stack_height",
         "sol_invoke_signed_rust",
         "sol_log_",
-        "sol_memcmp_",
         "sol_memcpy_",
         "sol_memmove_",
-        "sol_memset_",
         "sol_try_find_program_address"
       ],
       "surfaces": {
@@ -7052,14 +7048,14 @@
         "usesO1Pda": true,
         "usesFindPdaLoop": true,
         "zeroWritableGlobals": false,
-        "zeroRelocations": false,
+        "zeroRelocations": true,
         "zeroPanicSyscalls": false
       },
       "risks": [
         {
           "code": "WRITABLE_GLOBALS",
           "severity": "medium",
-          "reason": "Contains 11680 B of writable .data/.bss globals — check for cross-invocation state leakage"
+          "reason": "Contains 28248 B of writable .data/.bss globals — check for cross-invocation state leakage"
         },
         {
           "code": "PANIC_SURFACE",
@@ -10309,8 +10305,8 @@
     "mutablePct": 91,
     "otterSecVerified": 9,
     "otterSecPct": 9,
-    "sbpfV3Count": 19,
-    "sbpfV3Pct": 19,
+    "sbpfV3Count": 22,
+    "sbpfV3Pct": 22,
     "cleanRiskCount": 1,
     "pqcCounts": {
       "p0": 8,
@@ -10326,7 +10322,7 @@
       "UNFUNDED-EOA-OR-PDA": 5,
       "PROGRAM-PDA": 1
     },
-    "totalElfMiB": 88.91,
-    "totalRentSol": 648.97
+    "totalElfMiB": 87.67,
+    "totalRentSol": 639.98
   }
 }
