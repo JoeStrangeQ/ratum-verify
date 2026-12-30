@@ -9,6 +9,7 @@ import os from 'node:os';
 // The exact program deployed on mainnet, committed so these tests never skip.
 const ratumSo = path.resolve(import.meta.dirname, 'fixtures/ratum.so');
 
+import { CHECK_KEYS, trimSolpq } from '../scripts/refresh-solpq.mjs';
 test('base58 roundtrip for canonical Solana program IDs', () => {
   const ids = [
     'raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe',
@@ -234,10 +235,12 @@ test('auditLeanSurface enforces Impl/Audit isolation and catches Proofs import l
   }
 });
 
-test('public index.json v3 schema contract remains backwards-compatible for external consumers (e.g. pq.vardek.xyz)', () => {
+test('public index.json v3 schema contract remains backwards-compatible for external consumers (e.g. solpq.xyz)', () => {
   const idxPath = path.resolve(import.meta.dirname, '../../web/public/index.json');
   const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
   assert.equal(idx.schema, 'ratum-verify/index/v3');
+  assert.match(idx.autoSyncInterval, /^\d+h$/, 'solpq.xyz reads the interval in hours only');
+  assert.ok(idx.cluster && idx.pqcRubric && Number.isFinite(idx.summary.cleanRiskCount));
   assert.ok(typeof idx.generatedAt === 'string' && idx.generatedAt.length > 10);
   assert.ok(idx.summary && typeof idx.summary.totalPrograms === 'number' && idx.summary.totalPrograms >= 100);
   for (const k of ['immutableCount', 'immutablePct', 'mutableCount', 'mutablePct', 'otterSecVerified', 'otterSecPct', 'sbpfV3Count', 'sbpfV3Pct', 'pqcCounts', 'totalElfMiB', 'totalRentSol']) {
@@ -416,4 +419,20 @@ test('a problem in your own source does not produce an issue draft for someone e
 test('the two published copies of SKILL.md are identical', () => {
   const root = path.resolve(import.meta.dirname, '../..');
   assert.equal(fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8'), fs.readFileSync(path.join(root, 'web/public/SKILL.md'), 'utf8'));
+});
+
+test('SolPQ copy keeps published scores unchanged and refuses a broken feed', () => {
+  const checks = Object.fromEntries(CHECK_KEYS.map((k) => [k, { status: 'PASS', summary: 'x' }]));
+  const row = (i, extra = {}) => ({ name: `P${i}`, repo: `org/p${i}`, short_sha: 'abc', score: i % 100, runtime_status: 'UNTESTED', checks, ...extra });
+  const feed = { generated_at: '2026-12-30T14:34:40Z', repos: Array.from({ length: 120 }, (_, i) => row(i)) };
+  const out = trimSolpq(feed);
+  assert.deepEqual(out.repos.map((r) => r.score), feed.repos.map((r) => r.score));
+  assert.equal(out.repos[0].checks.off_curve.status, 'PASS');
+  assert.throws(() => trimSolpq({ ...feed, repos: feed.repos.slice(0, 5) }));
+  assert.throws(() => trimSolpq({ ...feed, repos: [...feed.repos, row(1, { score: 101 })] }));
+  assert.throws(() => trimSolpq({ ...feed, repos: [...feed.repos, row(1, { repo: 'javascript:alert(1)' })] }));
+  assert.throws(() => trimSolpq({ ...feed, repos: [...feed.repos, row(1, { checks: {} })] }));
+
+  const saved = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../web/public/solpq.json'), 'utf8'));
+  assert.equal(trimSolpq(saved).repos.length, saved.repos.length);
 });

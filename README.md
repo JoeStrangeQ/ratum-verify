@@ -61,6 +61,13 @@ Solana Mainnet L1 transactions are still signed with Ed25519 today — so claimi
 | **`1/5`** | `P1` | `CURVE-EXPOSED` | Invokes elliptic-curve or ElGamal syscalls vulnerable to Shor's algorithm — requires cryptographic review. |
 | **`0/5`** | `P0` | `CLASSICAL-LOCKED` | Hardcodes `Ed25519SigVerify`, `KeccakSecp256k1`, `Secp256r1SigVerify`, `sol_secp256k1_recover`, or `alt_bn128` directly inside the ELF — remains broken even after L1 upgrades to PQC. |
 
+## Quantum readiness rankings
+
+The Quantum window on [ratum.xyz](https://ratum.xyz) ranks Solana projects using the checks and scores published by [nyk](https://github.com/0xNyk) at [solpq.xyz](https://solpq.xyz) (MIT). We copy the scores and do not recalculate them. The page loads the live feed and falls back to a weekly copy in [`web/public/solpq.json`](web/public/solpq.json).
+
+- Wallets, SDKs and apps are ranked separately from programs and tools, because the two are scored differently.
+- These scores (0-100) are about source code and test runs. Our own 0-5 score above is about the program that is live on mainnet.
+
 ## Mainnet data
 
 [`web/public/index.json`](web/public/index.json) (served at [ratum.xyz/index.json](https://ratum.xyz/index.json)) covers 100 mainnet programs and is refreshed weekly. The summary is in [`index/MAINNET_EXPOSURE.md`](index/MAINNET_EXPOSURE.md).

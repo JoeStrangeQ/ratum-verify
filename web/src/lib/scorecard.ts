@@ -77,7 +77,7 @@ function mapVardekStatus(raw?: string): MeterStatus {
 /**
  * Browser-side Dual-Layer Metered Scorecard (mirrors cli/src/scorecard.mjs).
  * - On-chain layer (60 pts): live Ratum ELF64 + RPC governance + build integrity.
- * - Source layer (30 pts): populated live from pq.vardek.xyz/data.json when matched 1-to-1 by GitHub repo,
+ * - Source layer (30 pts): populated live from solpq.xyz/data.json when matched 1-to-1 by GitHub repo,
  *   or transparently marked UNSCANNED (run CLI on repo) otherwise.
  * - Active PQC layer (10 pts): strictly RESERVED until live on-chain PQC is active (classical max = 90/100).
  */
@@ -172,7 +172,7 @@ export function computeOnChainScorecard(
         : 'Compile to sBPF v3, zero writable .data/.bss & panic syscalls, and verify build on OtterSec.',
   });
 
-  // 4 & 5. Source-Level Edgenet / TxV2 Checks (30 pts total — live via pq.vardek.xyz/data.json or CLI)
+  // 4 & 5. Source-Level Edgenet / TxV2 Checks (30 pts total — live via solpq.xyz/data.json or CLI)
   let sourceEarned: number | null = null;
   if (vardekRepo?.checks?.off_curve && vardekRepo?.checks?.wire_limit && vardekRepo?.checks?.txv2_config) {
     const oc = vardekRepo.checks.off_curve;
@@ -195,7 +195,7 @@ export function computeOnChainScorecard(
       points: ocPts,
       maxPoints: 15,
       status: mapVardekStatus(oc.status),
-      summary: `${oc.summary} (via pq.vardek.xyz)`,
+      summary: `${oc.summary} (via solpq.xyz)`,
       fix: oc.fix || '',
       evidenceUrl: ocEv?.url,
       evidenceLabel: ocEv ? `${ocEv.file}:${ocEv.line}` : undefined,
@@ -213,7 +213,7 @@ export function computeOnChainScorecard(
       points: txTotal,
       maxPoints: 15,
       status: txStatus,
-      summary: `${txSummaries.length > 0 ? txSummaries.join(' · ') : 'Supports TxV2 8 KiB wire & header fee config.'} (via pq.vardek.xyz)`,
+      summary: `${txSummaries.length > 0 ? txSummaries.join(' · ') : 'Supports TxV2 8 KiB wire & header fee config.'} (via solpq.xyz)`,
       fix: [wl.fix, tx.fix].filter(Boolean).join(' '),
       evidenceUrl: txEv?.url,
       evidenceLabel: txEv ? `${txEv.file}:${txEv.line}` : undefined,

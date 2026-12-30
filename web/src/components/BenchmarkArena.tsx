@@ -366,7 +366,7 @@ export function BenchmarkArena({
             <strong style={{ fontSize: 11 }}>Interactive PQ &amp; Edgenet TxV2 Wire / CU Simulator</strong>
             <span className="v-mono muted" style={{ fontSize: 9.5 }}>
               Legacy MTU: 1,232 B · TxV2: 8,192 B · Source Index:{' '}
-              <a href="https://pq.vardek.xyz" target="_blank" rel="noreferrer">pq.vardek.xyz ↗</a>
+              <a href="https://solpq.xyz" target="_blank" rel="noreferrer">solpq.xyz ↗</a>
             </span>
           </div>
 

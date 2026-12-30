@@ -4,6 +4,7 @@ const DOCK_ITEMS: { id: VerifyWindowId; label: string }[] = [
   { id: 'verify', label: 'Verify' },
   { id: 'bugs', label: 'Bug Loop' },
   { id: 'index', label: 'Index' },
+  { id: 'quantum', label: 'Quantum' },
   { id: 'feed', label: 'PQC Feed' },
   { id: 'benchmarks', label: 'Benchmarks' },
 ];

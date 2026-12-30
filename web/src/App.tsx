@@ -20,6 +20,9 @@ import {
 } from './data/benchmarks';
 import bundledIndex from '../public/index.json';
 import bundledFeed from '../public/feed.json';
+import bundledSolpq from '../public/solpq.json';
+import { QuantumRankings } from './components/QuantumRankings';
+import { isSolpqFeed, SOLPQ_FEED, type SolpqFeed } from './lib/solpq';
 import { PROOF_CHECKS } from './data/provers';
 import {
   computeOnChainScorecard,
@@ -97,6 +100,7 @@ function makeInitialLayout(): Record<VerifyWindowId, WinLayout> {
     benchmarks: { open: true, x: heroX, y: arenaY, width: heroW, z: 24 },
     bugs: { open: false, x: Math.max(20, heroX - 16), y: 52, width: Math.min(880, usable - 24), z: 21 },
     index: { open: false, x: Math.max(20, heroX - 8), y: 48, width: Math.min(880, usable - 24), z: 20 },
+    quantum: { open: false, x: Math.max(20, heroX - 4), y: 44, width: Math.min(880, usable - 24), z: 18 },
     feed: { open: false, x: Math.max(20, heroX - 12), y: 56, width: Math.min(860, usable - 24), z: 19 },
   };
 }
@@ -145,16 +149,18 @@ export function App() {
   const [feedLoading, setFeedLoading] = useState(false);
   const [feedTrack, setFeedTrack] = useState('All');
   const [feedView, setFeedView] = useState<'repos' | 'prs'>('repos');
+  const [solpq, setSolpq] = useState<SolpqFeed>(bundledSolpq as SolpqFeed);
   const [vardekMap, setVardekMap] = useState<Map<string, VardekRepoAudit>>(() => new Map());
 
   useEffect(() => {
     let active = true;
-    fetch('https://pq.vardek.xyz/data.json')
+    fetch(SOLPQ_FEED)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!active || !Array.isArray(d?.repos)) return;
+        if (!active || !isSolpqFeed(d)) return;
+        setSolpq(d);
         const m = new Map<string, VardekRepoAudit>();
-        for (const r of d.repos as VardekRepoAudit[]) {
+        for (const r of d.repos as unknown as VardekRepoAudit[]) {
           if (r?.repo) m.set(r.repo.toLowerCase(), r);
         }
         setVardekMap(m);
@@ -548,6 +554,7 @@ export function App() {
                 <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('verify')}><span>Verify Program</span></button>
                 <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('bugs')}><span>Bug Loop ({BUG_FINDINGS.length})</span></button>
                 <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('index')}><span>Mainnet Index ({programs.length})</span></button>
+                <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('quantum')}><span>Quantum Readiness ({solpq.repos.length})</span></button>
                 <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('feed')}><span>PQC &amp; Prover Feed ({feedItems.length})</span></button>
                 <button type="button" role="menuitem" className="ratum-dropdown-item" onClick={() => openOrFocus('benchmarks')}><span>CU / ELF Benchmarks</span></button>
                 <div className="ratum-dropdown-sep" />
@@ -673,7 +680,7 @@ export function App() {
                 </div>
                 <div className="v-stat">
                   <span>Metered Score</span>
-                  <strong style={{ color: pqcColor(result.elf.pqc.score), fontSize: 11 }} title={scorecard.sourceEarned !== null ? `Live dual-layer: ${scorecard.onChainEarned}/60 on-chain + ${scorecard.sourceEarned}/30 source via pq.vardek.xyz (+10 reserved for live PQC)` : '60 live on-chain pts · +30 source TxV2 via CLI or pq.vardek.xyz · +10 reserved for live PQC'}>
+                  <strong style={{ color: pqcColor(result.elf.pqc.score), fontSize: 11 }} title={scorecard.sourceEarned !== null ? `Live dual-layer: ${scorecard.onChainEarned}/60 on-chain + ${scorecard.sourceEarned}/30 source via solpq.xyz (+10 reserved for live PQC)` : '60 live on-chain pts · +30 source TxV2 via CLI or solpq.xyz · +10 reserved for live PQC'}>
                     {scorecard.earned}/{scorecard.measurableMax} · {result.elf.pqc.score}/5
                   </strong>
                 </div>
@@ -771,8 +778,8 @@ export function App() {
                           {scorecard.sourceRepo ? (
                             <>
                               Source:{' '}
-                              <a href="https://pq.vardek.xyz" target="_blank" rel="noreferrer">
-                                pq.vardek.xyz ({scorecard.sourceRepo}@{scorecard.sourceSha}) ↗
+                              <a href="https://solpq.xyz" target="_blank" rel="noreferrer">
+                                solpq.xyz ({scorecard.sourceRepo}@{scorecard.sourceSha}) ↗
                               </a>
                             </>
                           ) : (
@@ -1055,6 +1062,20 @@ export function App() {
           </WindowFrame>
         ) : null}
 
+        {/* QUANTUM READINESS RANKINGS (SolPQ data by nyk) */}
+        {windows.quantum.open ? (
+          <WindowFrame title="Quantum Readiness — Solana Projects Ranked" desktop={makeDesktop('quantum')}>
+            <QuantumRankings
+              feed={solpq}
+              onOpenIndex={() => {
+                setSortBy('pqc');
+                setSortAsc(false);
+                openOrFocus('index');
+              }}
+            />
+          </WindowFrame>
+        ) : null}
+
         {/* WINDOW 4: AUTO-SYNCED PQC & PROVER REPO FEED */}
         {windows.feed.open ? (
           <WindowFrame
@@ -1190,6 +1211,7 @@ export function App() {
           openWindows={openWindowIds}
           indexCount={programs.length}
           bugCount={BUG_FINDINGS.length}
+          quantumCount={solpq.repos.length}
           feedCount={feedItems.length}
           onOpenWindow={openOrFocus}
         />

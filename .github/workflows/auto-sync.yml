@@ -22,12 +22,12 @@ jobs:
         run: node cli/scripts/auto-sync.mjs
       - name: Commit only if on-chain state or repo commits changed
         run: |
-          if git diff --quiet -I '"generatedAt"' -I '"updatedAt"' -I '^- \*\*Synced:' -- index/ web/public/; then
+          if git diff --quiet -I '"generatedAt"' -I '"updatedAt"' -I '"generated_at"' -I '^- \*\*Synced:' -- index/ web/public/; then
             echo "No changes detected."
             exit 0
           fi
           git config user.name "ratum-verify-bot"
           git config user.email "bot@ratum.xyz"
-          git add index/ web/public/index.json web/public/feed.json
+          git add index/ web/public/index.json web/public/feed.json web/public/solpq.json
           git commit -m "data: weekly mainnet and repo refresh"
           git push

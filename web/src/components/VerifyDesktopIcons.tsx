@@ -9,6 +9,7 @@ export type VerifyWindowId =
   | 'verify'
   | 'bugs'
   | 'index'
+  | 'quantum'
   | 'feed'
   | 'benchmarks';
 
@@ -17,6 +18,7 @@ interface VerifyDesktopIconsProps {
   openWindows: VerifyWindowId[];
   indexCount: number;
   bugCount: number;
+  quantumCount: number;
   feedCount: number;
   onOpenWindow: (id: VerifyWindowId) => void;
 }
@@ -46,6 +48,12 @@ const ICONS: {
     title: 'Auto-Updated Live Mainnet Program Scoreboard',
   },
   {
+    id: 'quantum',
+    label: 'Quantum',
+    src: noteIcon,
+    title: 'Solana Projects Ranked by Quantum Readiness',
+  },
+  {
     id: 'feed',
     label: 'PQC Feed',
     src: noteIcon,
@@ -64,6 +72,7 @@ export function VerifyDesktopIcons({
   openWindows,
   indexCount,
   bugCount,
+  quantumCount,
   feedCount,
   onOpenWindow,
 }: VerifyDesktopIconsProps) {
@@ -82,6 +91,8 @@ export function VerifyDesktopIcons({
               ? ` (${bugCount})`
               : ic.id === 'index'
                 ? ` (${indexCount})`
+                : ic.id === 'quantum'
+                  ? ` (${quantumCount})`
                 : ic.id === 'feed'
                   ? ` (${feedCount})`
                   : '';

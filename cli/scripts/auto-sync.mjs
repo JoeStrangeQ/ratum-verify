@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * Weekly data refresh for ratum.xyz. Writes web/public/{index,feed}.json and index/MAINNET_EXPOSURE.md.
+ * Weekly data refresh for ratum.xyz. Writes web/public/{index,feed,solpq}.json and index/MAINNET_EXPOSURE.md.
  * 1. Re-scans every tracked Solana Mainnet program via JSON-RPC + OtterSec
  *    (detects upgrades, burned upgrade authorities, ELF SHA-256 changes, and PQC score shifts).
  * 2. Computes aggregate Mainnet Exposure statistics (immutable %, OtterSec %, sBPF v3 %,
  *    PQC tier breakdown, upgrade governance breakdown, total ProgramData SOL rent) and writes
  *    index/MAINNET_EXPOSURE.md + embeds summary into index.json.
  * 3. Refreshes latest commits, stars & open PRs for all tracked PQC & prover repos via GitHub API.
+ * 4. Saves the latest quantum readiness scores from solpq.xyz.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { estimateProgramDataRentSol } from '../src/bench.mjs';
 import { inspectOnChainProgram } from '../src/rpc.mjs';
+import { refreshSolpq } from './refresh-solpq.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -117,7 +119,7 @@ const summary = {
 const nextIndex = {
   ...prevIndex,
   generatedAt: new Date().toISOString(),
-  autoSyncInterval: '7d',
+  autoSyncInterval: '168h', // weekly, in hours: solpq.xyz only parses "<n>h" and marks us stale otherwise
   summary,
   programs: updatedPrograms,
 };
@@ -157,6 +159,7 @@ fs.writeFileSync(path.join(ROOT, 'index/MAINNET_EXPOSURE.md'), reportLines.join(
 
 // Refresh PQC & Prover repo feed too
 await import('./refresh-feed.mjs');
+await refreshSolpq();
 
 console.log(`\nAuto-sync complete. Programs: ${total} | Immutable: ${immutableCount}/${total} (${summary.immutablePct}%) | OtterSec: ${otterSecVerified}/${total} (${summary.otterSecPct}%) | P0:${pqcCounts.p0} P1:${pqcCounts.p1} P2:${pqcCounts.p2} P3:${pqcCounts.p3} | Rent: ${summary.totalRentSol} SOL`);
 for (const c of changes) console.log(`  - ${c}`);

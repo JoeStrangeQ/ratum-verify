@@ -10296,7 +10296,7 @@
     }
   ],
   "pqcRubric": "0-5 Migration Readiness (5/5 PQC-NATIVE reserved for active on-chain PQC verifiers; max today without on-chain PQC is 3/5 ZERO-MIGRATION)",
-  "autoSyncInterval": "6h",
+  "autoSyncInterval": "168h",
   "summary": {
     "totalPrograms": 100,
     "immutableCount": 9,
