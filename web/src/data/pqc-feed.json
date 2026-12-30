@@ -1,6 +1,6 @@
 {
   "schema": "ratum-verify/pqc-prover-feed/v1",
-  "updatedAt": "2026-12-29T22:55:09.127Z",
+  "updatedAt": "2026-12-30T03:55:21.656Z",
   "items": [
     {
       "repo": "blueshift-gg/vector",
@@ -31,12 +31,12 @@
       "figure": "0xNyk / Vardek",
       "track": "PQC / TxV2",
       "focus": "Edgenet 5.0 ML-DSA-44, TxV2 readiness index & upstream SDK PRs",
-      "url": "https://github.com/0xNyk/solana-pq-readiness",
+      "url": "https://github.com/vardekxyz/solana-pq-readiness",
       "stars": 2,
-      "pushedAt": "2026-12-29T22:51:14Z",
-      "latestSha": "ec23a43",
-      "latestMsg": "Add an offline-first Edgenet lab with fixture replay and bounded validator observations ",
-      "latestDate": "2026-12-29T01:56:27Z"
+      "pushedAt": "2026-12-30T03:16:19Z",
+      "latestSha": "ace88b3",
+      "latestMsg": "Bump axe-core from 4.13.0 to 4.14.1 (#325)",
+      "latestDate": "2026-12-30T02:13:03Z"
     },
     {
       "repo": "0xNyk/solana-pq-recovery-vault",
@@ -81,10 +81,10 @@
       "focus": "Certified Lean 4 to sBPF v3 compiler + #128 Anchor-like prover DSL & Svm.Checker",
       "url": "https://github.com/aeyakovenko/lean-svm",
       "stars": 92,
-      "pushedAt": "2026-12-29T22:49:41Z",
-      "latestSha": "4d7f586",
-      "latestMsg": "svm_same: the tests computed on a whole source are simplified without congruence theorem",
-      "latestDate": "2026-12-29T20:47:19Z"
+      "pushedAt": "2026-12-30T03:53:29Z",
+      "latestSha": "b77a8bb",
+      "latestMsg": "Revert \"svm_same: do not split on a condition that the block only passes on\"",
+      "latestDate": "2026-12-30T03:11:38Z"
     },
     {
       "repo": "aeyakovenko/lean-svm-jit",
@@ -105,7 +105,7 @@
       "focus": "21-op Percolator Core using #128 prover DSL (tiny Impl+Audit vs machine-checked Proofs)",
       "url": "https://github.com/aeyakovenko/percolator-lean",
       "stars": 31,
-      "pushedAt": "2026-12-29T15:36:46Z",
+      "pushedAt": "2026-12-30T03:12:08Z",
       "latestSha": "a6c7e9d",
       "latestMsg": "OPS.md, AUDIT.md: full round green on 46d0be2d, lines counted again (#386)",
       "latestDate": "2026-12-29T07:48:32Z"
@@ -140,7 +140,7 @@
       "track": "AnTT / Rattle",
       "focus": "Verified Rust-like systems language + Cartesian cubical proof checker",
       "url": "https://github.com/anthropics/rattle",
-      "stars": 34348,
+      "stars": 34387,
       "pushedAt": "2026-12-17T18:59:46Z",
       "latestSha": "3237c14",
       "latestMsg": "Initial release",
@@ -153,7 +153,7 @@
       "focus": "Z3-verified Solana DSL & sBPF compiler (Ratum PRs #2 & #3)",
       "url": "https://github.com/SrMessiSOL/rootbit",
       "stars": 53,
-      "pushedAt": "2026-12-29T22:04:12Z",
+      "pushedAt": "2026-12-30T01:53:23Z",
       "latestSha": "6167fde",
       "latestMsg": "Merge pull request #98 from SrMessiSOL/experiment/record-byte-store",
       "latestDate": "2026-12-29T04:27:21Z"
@@ -164,11 +164,11 @@
       "track": "CRUST / PQ",
       "focus": "Proof-oriented Solana language with Lean receipts & PQ roadmap",
       "url": "https://github.com/Solizardking/Crust",
-      "stars": 161,
-      "pushedAt": "2026-12-29T22:53:33Z",
-      "latestSha": "5a90d3a",
-      "latestMsg": "Merge pull request #1188 from Solizardking/bounties/cv-gp04-gp05-dec29",
-      "latestDate": "2026-12-29T22:53:33Z"
+      "stars": 164,
+      "pushedAt": "2026-12-30T02:12:25Z",
+      "latestSha": "8a46e63",
+      "latestMsg": "Merge pull request #1206 from Solizardking/bounties/persistent-wave-creasy-beeholde-dec2",
+      "latestDate": "2026-12-30T01:43:57Z"
     },
     {
       "repo": "emberian/trjitt",
@@ -212,7 +212,7 @@
       "track": "Lean 4 LTL",
       "focus": "Certified Lean 4.36.0 LTL model checker with fairness hoisting & lasso counterexamples",
       "url": "https://github.com/verse-lab/Lasso",
-      "stars": 9,
+      "stars": 10,
       "pushedAt": "2026-12-10T13:03:22Z",
       "latestSha": "221eed6",
       "latestMsg": "chore: bump toolchain to Lean v4.36.0",
@@ -223,11 +223,11 @@
     {
       "repo": "0xNyk/solana-pq-readiness",
       "track": "PQC / TxV2",
-      "number": 320,
-      "title": "Refresh SolPQ scans, reader tests and Edgenet evidence for December 29",
+      "number": 327,
+      "title": "Update Geist browser fonts and retain WOFF for social cards",
       "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/320",
-      "updatedAt": "2026-12-29T22:52:42Z"
+      "url": "https://github.com/vardekxyz/solana-pq-readiness/pull/327",
+      "updatedAt": "2026-12-30T03:14:14Z"
     },
     {
       "repo": "anthropics/rattle",
@@ -236,52 +236,61 @@
       "title": "No Thanks",
       "author": "Hashim1999164",
       "url": "https://github.com/anthropics/rattle/pull/1702",
-      "updatedAt": "2026-12-29T21:39:45Z"
+      "updatedAt": "2026-12-30T03:08:21Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 1187,
-      "title": "Percolator oracle M16: a made-up price record that checks its input",
-      "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/1187",
-      "updatedAt": "2026-12-29T21:16:15Z"
+      "number": 1210,
+      "title": "PO-ABI-01: wrapper account layout and price-scaling review (#1201)",
+      "author": "beeholde",
+      "url": "https://github.com/Solizardking/Crust/pull/1210",
+      "updatedAt": "2026-12-30T02:44:08Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 1186,
-      "title": "CV-16: run 12 syscalls and read-only data",
+      "number": 1209,
+      "title": "M20: runtime-derived clock and account identity canary",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/1186",
-      "updatedAt": "2026-12-29T21:16:13Z"
+      "url": "https://github.com/Solizardking/Crust/pull/1209",
+      "updatedAt": "2026-12-30T02:12:34Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 1184,
-      "title": "Qualification dossier: validator and Percolator oracle",
+      "number": 1208,
+      "title": "M19: standalone Crust policy record with scoped bytecode proofs",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/1184",
-      "updatedAt": "2026-12-29T20:48:38Z"
+      "url": "https://github.com/Solizardking/Crust/pull/1208",
+      "updatedAt": "2026-12-30T02:08:42Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 1183,
-      "title": "CV-16: match Agave custom errors, fees, and rollback",
+      "number": 1207,
+      "title": "M18: Core receiver observation and reference-only perpetuals catalog",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/1183",
-      "updatedAt": "2026-12-29T20:47:42Z"
+      "url": "https://github.com/Solizardking/Crust/pull/1207",
+      "updatedAt": "2026-12-30T02:03:34Z"
     },
     {
       "repo": "Solizardking/Crust",
       "track": "CRUST / PQ",
-      "number": 1180,
-      "title": "CI Win: CTC1 locked Cargo download cache and stale-run cancellation",
+      "number": 1205,
+      "title": "M17: isolated localnet persistence and restart canary",
       "author": "Solizardking",
-      "url": "https://github.com/Solizardking/Crust/pull/1180",
-      "updatedAt": "2026-12-29T20:07:23Z"
+      "url": "https://github.com/Solizardking/Crust/pull/1205",
+      "updatedAt": "2026-12-30T01:14:09Z"
+    },
+    {
+      "repo": "anthropics/rattle",
+      "track": "AnTT / Rattle",
+      "number": 1707,
+      "title": "fixed CLAUDE.md 🥀",
+      "author": "not-mentally-stable",
+      "url": "https://github.com/anthropics/rattle/pull/1707",
+      "updatedAt": "2026-12-30T00:39:40Z"
     },
     {
       "repo": "aeyakovenko/lean-svm",
@@ -300,24 +309,6 @@
       "author": "rishavmehra",
       "url": "https://github.com/blueshift-gg/sbpf/pull/229",
       "updatedAt": "2026-12-29T16:56:35Z"
-    },
-    {
-      "repo": "anthropics/rattle",
-      "track": "AnTT / Rattle",
-      "number": 1707,
-      "title": "fixed CLAUDE.md 🥀",
-      "author": "not-mentally-stable",
-      "url": "https://github.com/anthropics/rattle/pull/1707",
-      "updatedAt": "2026-12-29T16:45:27Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 319,
-      "title": "Separate Go TxV2 support from legacy limits and report unreleased evidence",
-      "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/319",
-      "updatedAt": "2026-12-29T11:58:51Z"
     },
     {
       "repo": "blueshift-gg/sbpf",
@@ -376,19 +367,10 @@
     {
       "repo": "0xNyk/solana-pq-readiness",
       "track": "PQC / TxV2",
-      "number": 318,
-      "title": "Refresh SolPQ repositories and infrastructure evidence",
-      "author": "github-actions[bot]",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/318",
-      "updatedAt": "2026-12-29T05:41:54Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
       "number": 312,
       "title": "compat: add runtime V2, 12 KiB, and ML-DSA-44 probe for Nagesy7/qubitstead-policy-vault",
       "author": "Nagesy7",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/312",
+      "url": "https://github.com/vardekxyz/solana-pq-readiness/pull/312",
       "updatedAt": "2026-12-29T04:25:43Z"
     },
     {
@@ -435,15 +417,6 @@
       "author": "DragonSlayer0123",
       "url": "https://github.com/aeyakovenko/lean-svm/pull/274",
       "updatedAt": "2026-12-27T02:04:41Z"
-    },
-    {
-      "repo": "0xNyk/solana-pq-readiness",
-      "track": "PQC / TxV2",
-      "number": 221,
-      "title": "Shard browser checks from a checked static artifact",
-      "author": "0xNyk",
-      "url": "https://github.com/0xNyk/solana-pq-readiness/pull/221",
-      "updatedAt": "2026-12-26T23:00:59Z"
     },
     {
       "repo": "anthropics/rattle",
