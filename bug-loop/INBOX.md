@@ -1,12 +1,12 @@
 # Ratum Upstream PR & Issue Maintainer Inbox
 
-- **Updated:** `2026-12-26T13:06:30.596Z`
+- **Updated:** `2026-12-31T15:01:35.705Z`
 - **Tracked Upstream Items:** 9
 - **Actionable Events:** 1
 
 | Item | Kind | State | Comments | Latest Reply |
 | :--- | :--- | :--- | ---: | :--- |
-| [`SrMessiSOL/rootbit#29`](https://github.com/SrMessiSOL/rootbit/pull/29) | pr | `open` | 3 | `@JoeStrangeQ` (2026-12-25): Thanks for the detailed review, @SrMessiSOL! Updated in `6ef8a99` (rebased on `main` and SSH-signed): 1. **Refreshed bundle & manifest:** Ra |
+| [`SrMessiSOL/rootbit#29`](https://github.com/SrMessiSOL/rootbit/pull/29) | pr | `closed` | 4 | `@SrMessiSOL` (2026-12-31): Thanks, @JoeStrangeQ. Your follow-up clarified the exact boundaries and the distinction between client-side simulation and validator support |
 | [`igneous-labs/sanctum-spl-stake-pool#2`](https://github.com/igneous-labs/sanctum-spl-stake-pool/pull/2) | pr | `open` | 0 | — |
 | [`kaylum54/lean-directory#154`](https://github.com/kaylum54/lean-directory/pull/154) | pr | `open` | 0 | — |
 | [`kaylum54/lean-directory#167`](https://github.com/kaylum54/lean-directory/pull/167) | pr | `open` | 0 | — |

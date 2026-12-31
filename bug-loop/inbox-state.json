@@ -1,6 +1,6 @@
 {
   "schema": "ratum-inbox/v1",
-  "updatedAt": "2026-12-26T13:06:30.596Z",
+  "updatedAt": "2026-12-31T15:01:35.705Z",
   "items": {
     "SrMessiSOL/rootbit#29": {
       "key": "SrMessiSOL/rootbit#29",
@@ -8,14 +8,14 @@
       "number": 29,
       "kind": "pr",
       "title": "feat(devnet): support configurable --max-tx-size (TxV2/SIMD-0784) and --rpc",
-      "state": "open",
+      "state": "closed",
       "merged": false,
-      "comments": 3,
-      "updatedAt": "2026-12-25T18:52:12Z",
+      "comments": 4,
+      "updatedAt": "2026-12-31T02:58:15Z",
       "url": "https://github.com/SrMessiSOL/rootbit/pull/29",
-      "latestCommentAuthor": "JoeStrangeQ",
-      "latestCommentAt": "2026-12-25T18:49:47Z",
-      "latestCommentSnippet": "Thanks for the detailed review, @SrMessiSOL! Updated in `6ef8a99` (rebased on `main` and SSH-signed): 1. **Refreshed bundle & manifest:** Ra"
+      "latestCommentAuthor": "SrMessiSOL",
+      "latestCommentAt": "2026-12-31T02:58:13Z",
+      "latestCommentSnippet": "Thanks, @JoeStrangeQ. Your follow-up clarified the exact boundaries and the distinction between client-side simulation and validator support"
     },
     "igneous-labs/sanctum-spl-stake-pool#2": {
       "key": "igneous-labs/sanctum-spl-stake-pool#2",
